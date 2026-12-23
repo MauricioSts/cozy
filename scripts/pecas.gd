@@ -77,11 +77,13 @@ static func caixa(tam: Vector3, cor: Color, rug := 0.7) -> MeshInstance3D:
 	var b := BoxMesh.new()
 	b.size = tam
 	m.mesh = b
+	m.material_override = fosco(cor, rug)
+	return m
+static func fosco(cor: Color, rug := 0.7) -> StandardMaterial3D:
 	var s := StandardMaterial3D.new()
 	s.albedo_color = cor
 	s.roughness = rug
-	m.material_override = s
-	return m
+	return s
 static var _farelo: Array[Mesh] = []
 static func migalha(t: float, cor: Color) -> MeshInstance3D: ## farelo irregular, nunca um cubo
 	if _farelo.is_empty():

@@ -62,7 +62,7 @@ func _paredes() -> void:
 	_bloco(Vector3(-58, T, -8.4), Vector3(ax, 24, -8.08), pa); _bloco(Vector3(bx, T, -8.4), Vector3(34, 24, -8.08), pa)
 	_bloco(Vector3(ax, o.y + h, -8.4), Vector3(bx, 24, -8.08), pa)
 	# friso do azulejo e rodape do balcao
-	var cer := Pecas.caixa(Vector3.ONE, Color(0.93, 0.90, 0.82), 0.25).material_override
+	var cer := Pecas.fosco(Color(0.93, 0.90, 0.82), 0.25)
 	var rod := plano("madeira", Vector2(36.0, 14.5), {"tinta": Color(0.80, 0.72, 0.66)})
 	for x: Array in [[-58.0, ax - 0.6], [bx + 0.6, 34.0]]: _bloco(Vector3(x[0], T - 0.06, -8.1), Vector3(x[1], T + 0.20, -7.80), cer)
 	for x: Array in [[-58.0, -18.15], [-9.05, 34.0]]: _bloco(Vector3(x[0], 0, -8.0), Vector3(x[1], 0.34, -7.78), rod)
@@ -82,7 +82,7 @@ func _janela() -> void:
 	_brinca(v, "", "L_JANELA#", true)
 	_poe("janela", Vector3(o.x, o.y, -8.0))
 	# varao e cortinas
-	var va := _bloco(Vector3(-9.4, 14.72, -6.98), Vector3(11.4, 14.90, -6.80), Pecas.caixa(Vector3.ONE, Color(0.62, 0.42, 0.26), 0.4).material_override)
+	var va := _bloco(Vector3(-9.4, 14.72, -6.98), Vector3(11.4, 14.90, -6.80), Pecas.fosco(Color(0.62, 0.42, 0.26), 0.4))
 	va.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for l: float in [-1.0, 1.0]:
 		var c := MeshInstance3D.new()
@@ -163,7 +163,7 @@ func _lampada() -> void:
 	var c := MeshInstance3D.new()
 	var y := CylinderMesh.new()
 	y.top_radius = 0.05; y.bottom_radius = 0.05; y.height = 9.0; y.radial_segments = 8
-	c.mesh = y; c.position = LUM + Vector3(0, 4.4, 0); c.material_override = Pecas.caixa(Vector3.ONE, Color(0.25, 0.20, 0.17), 0.6).material_override
+	c.mesh = y; c.position = LUM + Vector3(0, 4.4, 0); c.material_override = Pecas.fosco(Color(0.25, 0.20, 0.17), 0.6)
 	add_child(c)
 	var b := MeshInstance3D.new()
 	var e := SphereMesh.new()
@@ -182,12 +182,12 @@ func _lampada() -> void:
 	var f := MeshInstance3D.new()
 	var z := CylinderMesh.new()
 	z.top_radius = 0.035; z.bottom_radius = 0.035; z.height = 2.6; z.radial_segments = 6
-	f.mesh = z; f.position.y = 1.5; f.material_override = Pecas.caixa(Vector3.ONE, Color(0.95, 0.90, 0.78)).material_override
+	f.mesh = z; f.position.y = 1.5; f.material_override = Pecas.fosco(Color(0.95, 0.90, 0.78))
 	cordao.add_child(f)
 	var o := MeshInstance3D.new()
 	var s := SphereMesh.new()
 	s.radius = 0.34; s.height = 0.68
-	o.mesh = s; o.name = "bola"; o.material_override = Pecas.caixa(Vector3.ONE, Color(0.87, 0.33, 0.26), 0.35).material_override
+	o.mesh = s; o.name = "bola"; o.material_override = Pecas.fosco(Color(0.87, 0.33, 0.26), 0.35)
 	cordao.add_child(o)
 	janela_luz.shadow_enabled = false; janela_luz.light_specular = 0.6
 	janela_luz.rotation = Vector3(-0.62, PI - 0.25, 0)

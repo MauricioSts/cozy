@@ -7,10 +7,10 @@ const FIM := 1.0 ## a casca sai inteira, ate o cabinho: nao sobra nada na fruta
 var ini := 0
 var fim := 9
 var tiras := [0.0, 0.0, 0.0]
-var casca := Node3D.new()
+var casca: Node3D ## so existe na banana com casca
 var _t: Array[MeshInstance3D] = []
 var _polpa := MeshInstance3D.new()
-var _cabo := MeshInstance3D.new()
+var _cabo: MeshInstance3D
 var com_casca := true
 func _init(a := 0, b := 9, c := true) -> void:
 	ini = a; fim = b; com_casca = c
@@ -18,9 +18,9 @@ func _init(a := 0, b := 9, c := true) -> void:
 	var s := ShaderMaterial.new()
 	s.shader = load("res://shaders/polpa.gdshader")
 	_polpa.material_override = s
+	if c: casca = Node3D.new(); add_child(casca)
 	refaz()
 	if c:
-		add_child(casca)
 		var k := ShaderMaterial.new()
 		k.shader = load("res://shaders/casca.gdshader")
 		for i in 3:
@@ -29,6 +29,7 @@ func _init(a := 0, b := 9, c := true) -> void:
 			casca.add_child(m)
 			_t.append(m)
 			puxa(i, 0.0)
+		_cabo = MeshInstance3D.new()
 		_cabo.mesh = _faz_cabo(); _cabo.material_override = k
 		var e := eixo(0.985)
 		_cabo.transform = Transform3D(Basis(e[1], Vector3.UP, e[2]), (e[0] as Vector3) + Vector3.UP * R)
@@ -118,7 +119,7 @@ func refaz() -> void:
 	else:
 		var fl := pow(float(fim - ini) * 0.6, 2.0) / (8.0 * L / ARCO)
 		_polpa.position.z += fl * 0.5
-	casca.transform = _polpa.transform
+	if is_instance_valid(casca): casca.transform = _polpa.transform
 const N := 34
 const K := 8
 func puxa(i: int, p: float) -> void:

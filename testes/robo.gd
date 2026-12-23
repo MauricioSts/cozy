@@ -147,6 +147,8 @@ func _perf_etapa() -> void:
 func _exit_tree() -> void: ## a ultima etapa nao muda de numero: mostra ao sair
 	if j.arg.has("perf"): _perf_etapa()
 	else: print("ROBO trava mais funda ", snappedf(_fundo_trava, 0.001))
+	if _orfaos > 0: print("ROBO ORFAOS ", _orfaos, ": objetos criados e esquecidos. A versao exportada quebra ao fechar")
+var _orfaos := 0
 var _visto := {}
 func _vigia() -> void: ## nenhum objeto pode entrar em outro
 	if j.arg.has("forca_cruzado"): ## prova que o fiscal enxerga
@@ -184,6 +186,7 @@ func _roda() -> void:
 	if j.arg.has("desajeitado"): seed(int(j.arg.desajeitado))
 	while true:
 		var dt := await q()
+		_orfaos = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) # so conta no Godot de desenvolvimento
 		var g: Dictionary = j.guia
 		if g.is_empty(): parado = 0.0; continue
 		parado += dt
