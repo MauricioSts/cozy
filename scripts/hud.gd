@@ -197,6 +197,7 @@ func chama(b: Button) -> void: ## o botao que resolve da uns pulinhos
 	t.tween_property(b, "scale", Vector2.ONE * 1.12, 0.22)
 	t.tween_property(b, "scale", Vector2.ONE, 0.30)
 func riscos(p: Vector3) -> void: dica.get_parent().add_child(Riscos.new(j.na_tela(p))) ## tres tracos marcam o clique
+func faiscas(p: Vector3, quantas := 3) -> void: dica.get_parent().add_child(Faiscas.new(j.na_tela(p), quantas))
 func mostra(chave: String) -> void:
 	if chave == _chave: return
 	_chave = chave
@@ -226,7 +227,19 @@ func escolhe_lancheira(l: Array) -> String:
 		b.text = tr(ls[n].nome); b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		b.icon = _mini(ls[n].compartimentos)
 		b.pressed.connect(func() -> void: r[0] = n)
-		h.add_child(b)
+		var co := VBoxContainer.new() # a lancheira e, embaixo, as estrelas que ela ja ganhou com esta
+		co.add_theme_constant_override("separation", 4)
+		co.add_child(b)
+		var es := HBoxContainer.new()
+		es.alignment = BoxContainer.ALIGNMENT_CENTER; es.add_theme_constant_override("separation", 2)
+		for i in 3:
+			var e := TextureRect.new()
+			e.texture = load("res://arte/%s.png" % ("ad_estrela" if i < Salvo.estrelas(n).size() else "estrela_lapis"))
+			e.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; e.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			e.custom_minimum_size = Vector2(46, 46)
+			es.add_child(e)
+		co.add_child(es)
+		h.add_child(co)
 	dica.get_parent().add_child(c)
 	if _lem_t: _lem_t.kill()
 	_lem.hide()

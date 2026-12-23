@@ -2,7 +2,8 @@ extends Node
 ## Progresso local. Nunca quebra o jogo se o armazenamento estiver bloqueado.
 const ARQ := "user://salvo.json"
 var dados := {"versao": 1, "etapa": 0, "enviado": {}, "adesivos": [], "cor": 0, "bilhete": false, "conquistas": [], "moedas": 0,
-	"pedidos": [], "voltas": {}, "estrelas": {}, "gostos": [], "tudo": false, # os cartoes da geladeira: ficam de um dia para o outro. gostos = os de hoje
+	"pedidos": [], "voltas": {}, "estrelas": {}, "tudo": false, # os cartoes da geladeira: ficam de um dia para o outro
+	"gostos": [], "arrumo": [], # a lancheira de hoje: os gostos que ela atendeu e onde ficou cada coisa
 	"op": {"efeitos": 1.0, "musica": 0.7, "ambiente": 0.8, "asmr": false, "clicar": false, "reduzir": false, "legendas": false, "leve": false, "nivel": 2, "texto": 1.0, "lingua": ""}}
 func _ready() -> void:
 	if FileAccess.file_exists(ARQ):
@@ -27,7 +28,7 @@ func muda(k: String, v: Variant) -> void:
 	grava()
 	Som.volumes()
 func zera_fase() -> void:
-	dados.etapa = 0; dados.enviado = {}; dados.adesivos = []; dados.cor = 0; dados.bilhete = false; dados.gostos = []
+	dados.etapa = 0; dados.enviado = {}; dados.adesivos = []; dados.cor = 0; dados.bilhete = false; dados.gostos = []; dados.arrumo = []
 	grava()
 func imagem(nome: String, im: Image) -> void: im.save_png("user://%s.png" % nome)
 func le_imagem(nome: String) -> Image:

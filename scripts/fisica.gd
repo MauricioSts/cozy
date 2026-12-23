@@ -59,7 +59,8 @@ func poe(n: Node3D, som := "mole", massa := 1.0, livre := false, formas: Array =
 	b.transform = _reto(n) # antes de entrar na cena: senao ele passa um instante na origem, dentro da lancheira
 	add_child(b)
 	c[n] = {"corpo": b, "modo": FIXO, "som": som, "livre": livre, "ant": b.global_transform, "atual": b.global_transform, "vel": 0.0, "bateu": 0.0, "lim": Pecas.limites(n)}
-	b.body_entered.connect(_bateu.bind(n))
+	b.set_meta("no", n)
+	b.body_entered.connect(_bateu.bind(b))
 func tira(n: Node3D) -> void:
 	if not c.has(n): return
 	(c[n].corpo as Node).queue_free()
@@ -125,8 +126,9 @@ func _process(_dt: float) -> void:
 			var q := (d.ant as Transform3D).basis.get_rotation_quaternion().slerp((d.atual as Transform3D).basis.get_rotation_quaternion(), f)
 			n.global_basis = Basis(q).scaled_local((n as Node3D).scale)
 		n.global_position = p
-func _bateu(_o: Node, n: Node3D) -> void:
-	if _mudo > 0.0 or not c.has(n): return
+func _bateu(_o: Node, b: RigidBody3D) -> void:
+	var n: Variant = b.get_meta("no") # o objeto pode ter sumido neste mesmo quadro, como a banana na hora do corte
+	if _mudo > 0.0 or not is_instance_valid(n) or not c.has(n): return
 	var d: Dictionary = c[n]
 	if d.modo == FIXO or d.bateu > 0.0 or d.vel < 1.6: return
 	d.bateu = 0.12

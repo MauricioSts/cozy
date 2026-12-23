@@ -10,6 +10,7 @@ func _ready() -> void:
 	v = float(j.arg.get("vel", "1"))
 	if j.arg.has("placa"): _placa(); return
 	if j.arg.has("devolve"): _devolve(); return
+	if j.arg.has("menu"): _menu(); return
 	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
@@ -52,6 +53,18 @@ func _devolve() -> void: ## --devolve --etapa=2: erra o encaixe de cada alimento
 					if not viu.has(x.get_slice(" ", 2)): viu[x.get_slice(" ", 2)] = 1; ruim += 1; print("SOBREPOE volta de ", d.tipo, " vao ", snappedf(k.x, 0.1), ",", snappedf(k.z, 0.1), ": ", x, " em ", j.fis.onde.snappedf(0.1))
 			n += 1
 	print("ROBO TERMINOU devolve: ", n, " voltas, ", ruim, " cruzamentos, pior escolha de caminho em ms ", custo); get_tree().quit(1 if ruim > 0 else 0)
+func _menu() -> void: ## --menu [--fotos=pasta]: vai direto ao fim do dia e escolhe a lancheira de amanha
+	await get_tree().create_timer(1.0).timeout
+	j.hora(1.0); j.olha(Vector3(0.0, 9.4, 14.0), Vector3(-1.0, 7.9, -8), 47.0, 0.0)
+	j.etapas.fim()
+	await get_tree().create_timer(1.5).timeout
+	if j.arg.has("fotos"):
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_jpg("%s/menu.jpg" % j.arg.fotos, 0.9)
+	var l: Array = []
+	for b: Button in j.hud.find_children("*", "Button", true, false):
+		if b.is_visible_in_tree() and b.icon: l.append(b.text)
+	print("ROBO TERMINOU menu ", l); get_tree().quit(0 if l.size() >= 3 else 1)
 func _placa() -> void: ## --placa=vista: quanto custa cada parte da imagem, em ms de placa, com a cena parada
 	var e := j.amb.environment
 	var vp := get_viewport()
@@ -195,6 +208,7 @@ func _roda() -> void:
 		_orfaos = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) # so conta no Godot de desenvolvimento
 		var g: Dictionary = j.guia
 		if g.is_empty(): parado = 0.0; continue
+		if j.arg.has("perfeito") and j.etapa == 2 and j.hud._chave != "CARTOES": g = _perfeita()
 		parado += dt
 		if parado < 0.25 / v: continue
 		parado = 0.0
@@ -247,6 +261,23 @@ func _roda() -> void:
 			s += await q() * minf(v, 1.0); nq += 1
 		j.mao.forca(j.mao.pos, false)
 		await q()
+var _plano: Array = []
+func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, com os lugares de testes/perfeitas.json
+	var e := j.etapas
+	if _plano.is_empty(): _plano = (JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json")) as Dictionary)[j.cartoes.qual()]
+	for d: Dictionary in e.pecas:
+		if d.tipo == "banana" and d.fim - d.ini == 9: return {"no": e.faca, "de": e.meio_de(e.faca), "para": (d.no as Banana).marca(4)}
+	var usadas := {}
+	for x: Array in _plano:
+		var rot := int(x[4])
+		var iguais: Array = e.pecas.filter(func(d: Dictionary) -> bool: return d.tipo == x[0] and not usadas.has(d.id) and (x[0] != "banana" or d.ini == int(x[5])))
+		var posta: Array = iguais.filter(func(d: Dictionary) -> bool: return d.posta and d.c == int(x[1]) and d.pos == Vector2i(int(x[2]), int(x[3])))
+		var d: Dictionary = (posta if not posta.is_empty() else iguais.filter(func(y: Dictionary) -> bool: return not y.posta))[0]
+		usadas[d.id] = true
+		if not posta.is_empty(): continue
+		var q := {"c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "base": 0, "pw": d.w if rot % 2 == 0 else d.h, "ph": d.h if rot % 2 == 0 else d.w}
+		return {"no": d.no, "de": e.meio_de(d.no), "para": e.mundo(q) + Vector3(0, 0.2, 0), "gira": posmod(rot - int(d.rot), 4)}
+	return {"botao": true}
 var _tri := {}
 func _altura(nome: String, em: Vector3, p: Vector3) -> float: ## altura do desenho nesse ponto, olhando de cima; -99 fora dele
 	if not _tri.has(nome): _tri[nome] = Pecas.malha(nome).generate_triangle_mesh()

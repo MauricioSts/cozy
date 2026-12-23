@@ -813,6 +813,7 @@ func encaixar() -> void:
 	j.vai("balcao")
 	j.hud.mostra("ENCAIXA")
 	await arranja()
+	Salvo.dados.arrumo = anota()
 	j.hud.mostra("")
 	await espera(0.4)
 func mundo(d: Dictionary) -> Vector3:
@@ -886,14 +887,22 @@ func espia() -> bool:
 	if not j.hud.quer_geladeira: return false
 	await j.cartoes.visita()
 	return true
+## a mao arruma ate dizer que esta pronto: com tudo dentro, ainda da para trocar o que quiser de lugar
 func arranja() -> void:
 	var falhou := false
-	j.hud.gela.visible = true
+	var h := j.hud
+	h.gela.visible = true
+	if Salvo.estrelas(j.cartoes.qual()).size() < 3: h.chama(h.gela)
+	_agradou = agrada()
+	h.pronto.text = tr("PRONTO"); h.clicou = false
 	while true:
 		var fal := pecas.filter(func(d: Dictionary) -> bool: return not d.posta)
-		if fal.is_empty(): break
-		j.hud.desfaz.visible = not historico.is_empty()
-		_dica_encaixe(fal, falhou)
+		h.pronto.visible = fal.is_empty()
+		if fal.is_empty():
+			if h.clicou: break
+			h.mostra("ARRUMOU"); j.guia = {"botao": true}
+		h.desfaz.visible = not historico.is_empty()
+		if not fal.is_empty(): _dica_encaixe(fal, falhou)
 		var l: Array = []
 		for d in pecas:
 			if not (d.posta and grade.apoiadas(d.id)): l.append(d.no)
@@ -902,7 +911,7 @@ func arranja() -> void:
 		while n == null:
 			await quadro
 			_resgata(l)
-			if await espia(): break
+			if h.clicou or await espia(): break
 			if (m.desfaz or pediu_desfazer) and not historico.is_empty(): cola(); break
 			if m.apertou and not j.hud.ocupado():
 				n = j.escolhe(l, 0.06)
@@ -932,7 +941,7 @@ func arranja() -> void:
 			else: ult[0] = Vector2i(-9, -9))
 		f.queue_free()
 		n.rotation = Vector3(0, -d.rot * PI / 2, 0)
-		if not o[0].is_empty() and o[0].ok: await poe_na(d, o[0])
+		if not o[0].is_empty() and o[0].ok: await poe_na(d, o[0]); _brilha()
 		elif not o[0].is_empty():
 			if d.tipo == "banana" and d.fim - d.ini > 8: falhou = true
 			volta(n, d.espera)
@@ -940,7 +949,51 @@ func arranja() -> void:
 		else:
 			pousa(n, n.global_position, 0.35, 0.16)
 			await espera(0.10)
-	j.hud.desfaz.visible = false; j.hud.gela.visible = false
+	h.desfaz.visible = false; h.gela.visible = false; h.pronto.visible = false
+	h.clicou = false
+## os gostos dela que a arrumacao de agora atende
+func agrada() -> Dictionary:
+	var ps := pecas.filter(func(d: Dictionary) -> bool: return d.posta)
+	return Gostos.conta(j.cartoes.qual(), ps, (j.fase.compartimentos as Array).size(), ps.size() == pecas.size())
+var _agradou := {}
+func _brilha() -> void: ## acertou um gosto: sem uma palavra, as pecas que o formam pulam em ordem, com notas que sobem
+	var antes := _agradou
+	_agradou = agrada()
+	var tudo := false # dois gostos que pegam a lancheira inteira brilham juntos
+	for g: String in _agradou:
+		if antes.has(g): continue
+		var l: Array = _agradou[g]
+		var todas := l.size() == pecas.size()
+		if todas and tudo: continue
+		tudo = tudo or todas
+		for i in l.size():
+			var n: Variant = l[i].no
+			if is_instance_valid(n):
+				j.quica(n, 0.30); j.hud.faiscas(meio_de(n), 1 if todas else 3)
+				Som.nota(i if todas else i * 2, 0.6 if todas else 0.85)
+			await espera(0.09 if todas else 0.16)
+		await espera(0.25)
+func anota() -> Array: ## onde ficou cada coisa, so com numeros: o salvo e JSON
+	return pecas.map(func(d: Dictionary) -> Array: return [d.tipo, d.c, d.pos.x, d.pos.y, d.rot, d.base, d.get("ini", 0), d.get("fim", 0)])
+## a arrumacao guardada, se ainda serve: todos os alimentos, cada um onde cabe
+func _guardada() -> Array:
+	var g := Grade.new(j.fase)
+	var r: Array = []
+	var tem := {"iogurte": 0, "polvilho": 0, "estrela": 0, "banana": 0}
+	for x: Variant in Salvo.dados.arrumo:
+		if not (x is Array and x.size() == 8 and tem.has(x[0])): return []
+		var ban: bool = x[0] == "banana"
+		var f := Grade.forma_banana(int(x[7]) - int(x[6])) if ban else Vector3i(j.alim[x[0]].celulas[0], j.alim[x[0]].celulas[1], j.alim[x[0]].altura)
+		var rot := posmod(int(x[4]), 4)
+		r.append({"tipo": x[0], "c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "rot": rot, "base": int(x[5]), "ini": int(x[6]), "fim": int(x[7]),
+			"pw": f.x if rot % 2 == 0 else f.y, "ph": f.y if rot % 2 == 0 else f.x, "alt": f.z, "forma": f})
+		tem[x[0]] += int(x[7]) - int(x[6]) if ban else 1
+	if tem != {"iogurte": 1, "polvilho": 5, "estrela": 4, "banana": 9}: return []
+	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.base < b.base)
+	for i in r.size():
+		var q: Dictionary = r[i]
+		if q.c < 0 or q.c >= g.comps.size() or g.poe(i, q.c, q.pos, q.pw, q.ph, q.alt, j.alim[q.tipo].fragil) != q.base: return []
+	return r
 func _dica_encaixe(fal: Array, falhou: bool) -> void:
 	var b: Array = fal.filter(func(d: Dictionary) -> bool: return d.tipo == "banana" and d.fim - d.ini == 9)
 	if not b.is_empty() and (falhou or fal.size() == 1):
@@ -1193,6 +1246,9 @@ func fechar() -> void:
 		if n is Trava:
 			await estala(n)
 			presa[j.travas.find(n)] = true
+	Salvo.dados.arrumo = anota()
+	Salvo.dados.gostos = agrada().keys()
+	if j.arg.has("robo"): print("GOSTOS ", Salvo.dados.gostos)
 	await espera(0.5)
 	j.hud.mostra("")
 func estala(n: Trava) -> void: ## a aba sobe, passa do ponto e encaixa
@@ -2126,7 +2182,7 @@ func guardar() -> void:
 func fim() -> void:
 	Plataforma.conquista("PRIMEIRO_DIA")
 	j.hud.mostra("FIM")
-	if j.arg.has("robo"):
+	if j.arg.has("robo") and not j.arg.has("menu"):
 		print("ROBO TERMINOU A FASE")
 		if not OS.has_feature("web"): await espera(3.0); get_tree().quit(0); return
 	var qual: String = await j.hud.escolhe_lancheira(j.fase.lancheiras)
@@ -2154,12 +2210,26 @@ func arruma(n: int) -> void:
 		faca = mesa.faca
 		for x in pecas: j.fis.larga(x.no)
 		return
-	parte(d, 5, false)
-	var ps: Array = []
-	for x in pecas: ps.append({"id": x.id, "w": x.w, "h": x.h, "alt": x.alt, "fragil": x.fragil})
-	var r := grade.resolve(ps)
+	var r := {}
+	var g0 := _guardada()
+	if g0.is_empty(): # salvo de antes de o jogo guardar a arrumacao
+		parte(d, 5, false)
+		var ps: Array = []
+		for x in pecas: ps.append({"id": x.id, "w": x.w, "h": x.h, "alt": x.alt, "fragil": x.fragil})
+		r = grade.resolve(ps)
+	else:
+		pecas.erase(d); b.queue_free()
+		for q: Dictionary in g0:
+			var livre := pecas.filter(func(x: Dictionary) -> bool: return x.tipo == q.tipo and not r.has(x.id))
+			if q.tipo == "banana":
+				var nb := Banana.new(q.ini, q.fim, false)
+				j.add_child(nb)
+				var e := nova("banana", nb, q.forma.x, q.forma.y, q.forma.z, Vector3.ZERO)
+				e.ini = q.ini; e.fim = q.fim
+				livre = [e]
+			r[livre[0].id] = q
 	for x in pecas:
-		x.rot = r[x.id].rot
+		x.rot = r[x.id].rot; x.espera = Vector3(-7.2, 0, 1.0)
 		(x.no as Node3D).rotation.y = -x.rot * PI / 2
 	pecas.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return r[x.id].base < r[y.id].base)
 	for x in pecas: poe_na(x, r[x.id], true)
