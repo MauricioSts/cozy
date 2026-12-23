@@ -8,6 +8,10 @@ var desfaz := Button.new()
 var clicou := false
 var _menu := PanelContainer.new()
 var _leg := Label.new()
+var _leg_t: Tween
+var _lem := PanelContainer.new()
+var _lem_x := Label.new()
+var _lem_t: Tween
 var _cur := Sprite2D.new()
 var _escuro := ColorRect.new()
 var _fonte: FontVariation
@@ -69,15 +73,32 @@ func _ready() -> void:
 	op.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	op.pressed.connect(func() -> void: _menu.visible = not _menu.visible)
 	raiz.add_child(op)
-	_leg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 20)
-	_leg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	var pe := VBoxContainer.new() # legenda de som em cima, lembranca embaixo
+	pe.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 22)
+	pe.grow_horizontal = Control.GROW_DIRECTION_BOTH; pe.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	pe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	raiz.add_child(pe)
+	_leg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _leg.modulate.a = 0.0
 	_leg.add_theme_color_override("font_outline_color", Color(1, 0.97, 0.9)); _leg.add_theme_constant_override("outline_size", 8)
-	raiz.add_child(_leg)
+	pe.add_child(_leg)
+	var fl := FontVariation.new() # levemente inclinada: e um pensamento, nao uma instrucao
+	fl.base_font = _fonte.base_font; fl.variation_opentype = {"wght": 500}; fl.variation_transform = Transform2D(Vector2(1, 0), Vector2(0.14, 1), Vector2.ZERO)
+	_lem_x.add_theme_font_override("font", fl)
+	_lem.add_theme_stylebox_override("panel", _papel(Color(1, 0.975, 0.91)))
+	_lem.size_flags_horizontal = Control.SIZE_SHRINK_CENTER; _lem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lem.visible = false; _lem.modulate.a = 0.0
+	_lem.add_child(_lem_x)
+	pe.add_child(_lem)
 	Som.legenda.connect(func(n: String) -> void:
-		if Salvo.op("legendas"):
-			_leg.text = "[ %s ]" % n.replace("_", " ")
-			_leg.modulate.a = 1.0
-			create_tween().tween_property(_leg, "modulate:a", 0.0, 1.2).set_delay(0.6))
+		if not Salvo.op("legendas"): return
+		var chave := "SOM_" + n.to_upper()
+		var x := tr(chave)
+		if x == chave: return # som pequeno demais para virar legenda
+		_leg.text = "[ %s ]" % x
+		_leg.modulate.a = 1.0
+		if _leg_t: _leg_t.kill() # uma legenda por vez: a nova nao apaga com o tempo da antiga
+		_leg_t = create_tween()
+		_leg_t.tween_property(_leg, "modulate:a", 0.0, 0.8).set_delay(1.4))
 	_monta_menu(raiz)
 	_cur.texture = load("res://arte/cursor.png")
 	_cur.visible = false; _cur.offset = Vector2(14, 14)
@@ -99,10 +120,10 @@ func _monta_menu(r: Control) -> void:
 		s.max_value = 1.0; s.step = 0.05; s.value = Salvo.op(k); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.size_flags_vertical = Control.SIZE_SHRINK_CENTER; s.custom_minimum_size.y = 34
 		s.value_changed.connect(func(x: float) -> void: Salvo.muda(k, x))
 		h.add_child(l); h.add_child(s); v.add_child(h)
-	for k: String in ["asmr", "clicar", "reduzir", "legendas"]:
+	for k: String in ["asmr", "clicar", "reduzir", "leve", "legendas"]:
 		var c := CheckButton.new()
 		c.text = tr(k.to_upper()); c.button_pressed = Salvo.op(k)
-		c.toggled.connect(func(x: bool) -> void: Salvo.muda(k, x))
+		c.toggled.connect(func(x: bool) -> void: Salvo.muda(k, x); j.qualidade())
 		v.add_child(c)
 	var t := CheckButton.new()
 	t.text = tr("TEXTO"); t.button_pressed = Salvo.op("texto") > 1.0
@@ -113,6 +134,17 @@ func _monta_menu(r: Control) -> void:
 		b.text = tr(x[0]); b.pressed.connect(x[1])
 		v.add_child(b)
 	r.add_child(_menu)
+## um pensamento sobre ela, no papel claro embaixo. Nunca e instrucao: as instrucoes ficam no papel amarelo
+func lembra(chave: String) -> void:
+	var x := tr(chave)
+	if x == chave: return
+	if _lem_t: _lem_t.kill()
+	_lem_x.text = x
+	_lem.visible = true
+	_lem_t = create_tween()
+	_lem_t.tween_property(_lem, "modulate:a", 1.0, 0.25)
+	_lem_t.tween_property(_lem, "modulate:a", 0.0, 0.6).set_delay(2.4 + x.length() * 0.05)
+	_lem_t.tween_callback(_lem.hide)
 func recarrega() -> void: j.get_tree().reload_current_scene()
 func mostra(chave: String) -> void:
 	if chave == _chave: return
@@ -145,6 +177,8 @@ func escolhe_lancheira(l: Array) -> String:
 		b.pressed.connect(func() -> void: r[0] = n)
 		h.add_child(b)
 	dica.get_parent().add_child(c)
+	if _lem_t: _lem_t.kill()
+	_lem.hide()
 	c.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 34)
 	c.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	while r[0] == "": await get_tree().process_frame
@@ -157,8 +191,32 @@ func _mini(comps: Array) -> ImageTexture: ## desenho das divisorias
 		var a: float = c.linhas * 0.6 * 20.0
 		im.fill_rect(Rect2i(int(76 + c.x * 20 - w / 2), int(56 + c.z * 20 - a / 2), int(w), int(a)), Color(0.99, 0.95, 0.86))
 	return ImageTexture.create_from_image(im)
+var _tit: Label
+func titulo(v: bool) -> void: ## o nome do jogo, sobre a cozinha, na abertura
+	if v and _tit == null:
+		_tit = Label.new()
+		_tit.text = tr("TITULO")
+		var f := FontVariation.new()
+		f.base_font = _fonte.base_font; f.variation_opentype = {"wght": 800}; f.spacing_glyph = 2
+		_tit.add_theme_font_override("font", f)
+		_tit.add_theme_font_size_override("font_size", 118)
+		_tit.add_theme_color_override("font_color", Color(1.0, 0.975, 0.91))
+		_tit.add_theme_color_override("font_outline_color", Color(0.36, 0.20, 0.11)); _tit.add_theme_constant_override("outline_size", 26)
+		_tit.add_theme_color_override("font_shadow_color", Color(0.20, 0.09, 0.03, 0.40)); _tit.add_theme_constant_override("shadow_offset_y", 9); _tit.add_theme_constant_override("shadow_outline_size", 26)
+		_tit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_tit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _tit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_tit.set_anchors_preset(Control.PRESET_TOP_WIDE); _tit.offset_top = 10; _tit.offset_bottom = 176
+		dica.get_parent().add_child(_tit)
+		_tit.modulate.a = 0.0
+	if _tit == null: return
+	var t := create_tween()
+	t.tween_property(_tit, "modulate:a", 1.0 if v else 0.0, 0.8 if v else 0.45)
+	if not v: t.tween_callback(func() -> void: _tit.queue_free(); _tit = null)
 func escurece(a: float, s: float) -> void: create_tween().tween_property(_escuro, "color:a", a, s)
-func ocupado() -> bool: return _menu.visible
+func ocupado() -> bool: ## o toque em um botao nao pode pegar o que esta atras dele
+	if _menu.visible: return true
+	if j.mao.controle or j.mao.robo: return false
+	return get_viewport().gui_get_hovered_control() is BaseButton
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("ui_cancel"): _menu.visible = not _menu.visible
 	if e is InputEventJoypadButton and e.pressed:

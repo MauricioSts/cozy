@@ -26,6 +26,7 @@ func _input(e: InputEvent) -> void:
 			_aciona(e.pressed)
 		elif e.pressed and e.button_index in [MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_WHEEL_UP]: gira = 1
 		elif e.pressed and e.button_index == MOUSE_BUTTON_WHEEL_DOWN: gira = -1
+	elif e is InputEventScreenTouch and e.index == 1 and e.pressed: gira = 1 ## segundo dedo gira
 	elif e is InputEventKey and e.pressed and not e.echo:
 		if e.keycode == KEY_R: gira = 1
 		if e.keycode == KEY_Z: desfaz = true
@@ -38,6 +39,8 @@ func _input(e: InputEvent) -> void:
 	elif e is InputEventJoypadMotion and e.axis == JOY_AXIS_TRIGGER_RIGHT:
 		var b: bool = e.axis_value > 0.45
 		if b != _bruto: _bruto = b; controle = true; _aciona(b)
+func _notification(q: int) -> void: ## trocar de janela no meio de um gesto solta o objeto
+	if q == NOTIFICATION_APPLICATION_FOCUS_OUT and not robo: _p = false; _bruto = false
 func _aciona(b: bool) -> void:
 	if Salvo.op("clicar"):
 		if b: _p = not _p

@@ -1,0 +1,79 @@
+class_name Contato extends MultiMeshInstance3D
+## Sombra de contato de tudo o que esta sobre o balcao. Custa um desenho so, vale em qualquer placa e no navegador
+## (que nao tem oclusao ambiente) e segue a silhueta da peca, nunca um quadrado.
+const N := 64
+static var imagens := {} ## malha -> desenho feito na importacao
+static var _camada := {} ## malha -> posicao em _tex
+static var _tex: Texture2DArray
+var j: Jogo
+var soltos: Array[Node3D] = [] ## o que nao tem corpo mas tambem pesa no balcao
+var _v := {} ## no -> {malha, camada, meia, meio, ant, sup}
+func _init(jogo: Jogo) -> void:
+	j = jogo
+	if _camada.size() != imagens.size(): _junta() # outra lancheira, outra pegada
+	var q := PlaneMesh.new()
+	q.size = Vector2(2, 2)
+	multimesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_custom_data = true
+	multimesh.mesh = q; multimesh.instance_count = N; multimesh.visible_instance_count = 0
+	material_override = Liquido.mat("contato", {"pegadas": _tex})
+	material_override.render_priority = -20
+	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	custom_aabb = AABB(Vector3(-70, -6, -30), Vector3(140, 40, 60))
+	set_meta("sem_corpo", true)
+	process_priority = 20
+static func _junta() -> void:
+	var l: Array[Image] = [_caixa()]
+	for m: Mesh in imagens: _camada[m] = l.size(); l.append(imagens[m])
+	_tex = Texture2DArray.new()
+	_tex.create_from_images(l)
+static func _caixa() -> Image: ## para o que nao veio do Blender: um bloco de cantos redondos
+	var c := CylinderMesh.new()
+	c.top_radius = 1.0; c.bottom_radius = 1.0; c.height = 1.0; c.radial_segments = 24; c.rings = 1
+	return Pegada.da_malha(c)
+func _ve(n: Node3D) -> Dictionary:
+	var l: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D: l.push_front(n)
+	for m: MeshInstance3D in l:
+		if m.mesh and _camada.has(m.mesh):
+			var a := m.mesh.get_aabb()
+			return {"no": m, "camada": _camada[m.mesh], "caixa": a, "ant": Transform3D(), "sup": 0.0}
+	return {"no": n, "camada": 0, "caixa": Pecas.limites(n), "ant": Transform3D(), "sup": 0.0}
+func _process(_dt: float) -> void:
+	var i := 0
+	var forca := 0.45 if j.amb.environment.ssao_enabled else 0.62 # com oclusao ambiente os dois somam
+	var e := get_world_3d().direct_space_state
+	soltos = soltos.filter(func(n: Variant) -> bool: return is_instance_valid(n))
+	for n: Variant in j.fis.c.keys() + soltos:
+		if i >= N: break
+		if not is_instance_valid(n) or not (n as Node3D).is_visible_in_tree() or (n as Node3D).has_meta("sem_contato"): continue
+		if not _v.has(n): _v[n] = _ve(n)
+		var d: Dictionary = _v[n]
+		if not is_instance_valid(d.no): _v.erase(n); continue
+		var t: Transform3D = (d.no as Node3D).global_transform
+		var cx: AABB = d.caixa
+		var em_pe := absf(t.basis.y.normalized().y) > 0.93
+		var w := t * cx
+		if not d.ant.is_equal_approx(t):
+			d.ant = t
+			var y0 := w.position.y
+			var k := w.get_center()
+			var q := PhysicsRayQueryParameters3D.create(Vector3(k.x, y0 + 0.15, k.z), Vector3(k.x, y0 - 9.0, k.z), 1, [(j.fis.c[n].corpo as RigidBody3D).get_rid()] if j.fis.c.has(n) else [])
+			var r := e.intersect_ray(q)
+			d.sup = y0 if r.is_empty() or y0 - r.position.y < 0.08 else r.position.y + 0.03
+		var h: float = maxf(0.0, w.position.y - d.sup)
+		var f: float = forca * exp(-h * 1.5)
+		if f < 0.02: continue
+		var b: Transform3D
+		var c := w.get_center()
+		if em_pe and d.camada > 0:
+			var m := t * cx.get_center()
+			b = Transform3D(Basis(t.basis.x * (cx.size.x * 0.5 + Pegada.MARGEM), Vector3.UP, t.basis.z * (cx.size.z * 0.5 + Pegada.MARGEM)), Vector3(m.x, d.sup + 0.012, m.z))
+			b.basis.x.y = 0.0; b.basis.z.y = 0.0
+		else: b = Transform3D(Basis.IDENTITY.scaled(Vector3(w.size.x * 0.5 * 1.8, 1.0, w.size.z * 0.5 * 1.8)), Vector3(c.x, d.sup + 0.012, c.z))
+		multimesh.set_instance_transform(i, b)
+		multimesh.set_instance_custom_data(i, Color(d.camada if em_pe else 0, f, minf(4.0, h * 1.6), 0))
+		i += 1
+	multimesh.visible_instance_count = i
+	if _v.size() > 90: _v.clear()

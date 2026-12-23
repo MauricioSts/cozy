@@ -8,11 +8,131 @@ func _init(jogo: Jogo) -> void: j = jogo
 func _ready() -> void:
 	j.mao.robo = true
 	v = float(j.arg.get("vel", "1"))
+	if j.arg.has("placa"): _placa(); return
+	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
+	_vigia()
+	if j.arg.has("perf"): _perf()
+	if j.arg.has("atalho"): _atalho()
+	if j.arg.has("ate"): _ate(int(j.arg.ate))
+	if j.arg.has("toca"): _toca()
+static var _voltas := 0
+func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no meio do jogo, duas vezes, e segue jogando
+	_voltas += 1
+	await get_tree().create_timer(float(j.arg.recarrega)).timeout
+	Salvo.dados.lancheira = ["quatro", "colunas"][_voltas - 1]
+	TranslationServer.set_locale(["en", "pt_BR"][_voltas - 1])
+	print("ROBO recarrega com ", Salvo.dados.lancheira, ", nos soltos ", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
+	j.hud.recarrega()
+func _placa() -> void: ## --placa=vista: quanto custa cada parte da imagem, em ms de placa, com a cena parada
+	var e := j.amb.environment
+	var vp := get_viewport()
+	var ms := func(n: int) -> float: # o menor de todos: outros programas tambem usam a placa e so sabem somar
+		var m := 1e9
+		for i in n + 5:
+			await get_tree().process_frame
+			if i > 4: m = minf(m, RenderingServer.viewport_get_measured_render_time_gpu(vp.get_viewport_rid()))
+		return m
+	for i in 90: await get_tree().process_frame
+	j.vai(j.arg.placa if j.EST.has(j.arg.placa) else "balcao", 0.0)
+	var todo: float = await ms.call(60)
+	print("PLACA tudo %.2f ms (nivel %d)" % [todo, j.nivel])
+	var ms0 := vp.msaa_3d
+	var oc := e.ssao_enabled
+	var testes := {
+		"sombra do sol": func(x: bool) -> void: j.sol.shadow_enabled = x,
+		"sol macio": func(x: bool) -> void: j.sol.light_angular_distance = 0.0 if x else 3.2,
+		"filtro alto": func(x: bool) -> void: RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH if x else RenderingServer.SHADOW_QUALITY_SOFT_LOW),
+		"luz da janela": func(x: bool) -> void: j.casa.janela_luz.visible = x,
+		"oclusao": func(x: bool) -> void: e.ssao_enabled = oc if x else not oc,
+		"contato": func(x: bool) -> void: j.contato.visible = x,
+		"sem suavizacao": func(x: bool) -> void: vp.msaa_3d = ms0 if x else Viewport.MSAA_DISABLED,
+		"suavizacao 2x": func(x: bool) -> void: vp.msaa_3d = ms0 if x else Viewport.MSAA_2X,
+		"casa": func(x: bool) -> void: j.casa.visible = x,
+		"lancheira": func(x: bool) -> void: j.cx.visible = x,
+		"escala 0.77": func(x: bool) -> void: vp.scaling_3d_scale = 1.0 if x else 0.77,
+		"escala 0.77 fsr": func(x: bool) -> void: vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR if x else Viewport.SCALING_3D_MODE_FSR; vp.scaling_3d_scale = 1.0 if x else 0.77,
+		"sem material": func(x: bool) -> void: vp.debug_draw = Viewport.DEBUG_DRAW_DISABLED if x else Viewport.DEBUG_DRAW_UNSHADED,
+	}
+	for k: String in testes:
+		var com := 1e9
+		var sem := 1e9
+		for volta in 3:
+			testes[k].call(false); sem = minf(sem, await ms.call(14))
+			testes[k].call(true); com = minf(com, await ms.call(14))
+		print("PLACA %-16s %.2f ms (com %.2f)" % [k, com - sem, com])
+	print("PLACA desenhos ", RenderingServer.viewport_get_render_info(vp.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME), " triangulos ", RenderingServer.viewport_get_render_info(vp.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME), " na sombra ", RenderingServer.viewport_get_render_info(vp.get_viewport_rid(), RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW, RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME))
+	get_tree().quit(0)
+func _atalho() -> void: ## --atalho: ensaboa tudo de uma vez, para chegar logo ao enxague e a secagem
+	while true:
+		await get_tree().process_frame
+		if j.hud._chave != "ESFREGA": continue
+		for x: MeshInstance3D in [j.base, j.tampa_m, j.etapas.pote.get_child(0)]:
+			var ma: Mascara = x.get_meta("masc")
+			if x == j.etapas.pia.me and ma.soma(0) > 0.0: ma.tudo(0, 0.0); ma.tudo(3, 0.0); ma.tudo(1, 0.95); ma.manda()
+func _toca() -> void: ## --toca: enquanto ela esta na escola, encosta em tudo o que aparece na tela e anota a frase de cada coisa
+	while j.etapa != 8: await get_tree().process_frame
+	await get_tree().create_timer(2.6).timeout
+	var tela := get_viewport().get_visible_rect()
+	for n: Node3D in j.brinq.duplicate():
+		if not is_instance_valid(n) or not n.is_visible_in_tree(): continue
+		var p := j.na_tela(j.etapas.meio_de(n))
+		if j.cam.is_position_behind(j.etapas.meio_de(n)) or not tela.has_point(p): print("TOCA fora da tela: ", n.name); continue
+		j.hud._lem_x.text = ""
+		j.mao.forca(p, false); await j.etapas.quadro
+		j.mao.forca(p, true); await j.etapas.quadro; await j.etapas.quadro
+		j.mao.forca(p, false); await get_tree().create_timer(0.12).timeout
+		print("TOCA ", n.name, " ", n.get_meta("lembra", "-"), " | ", j.hud._lem_x.text)
+func _ate(n: int) -> void: ## --ate=N para o teste ao fim da etapa N
+	while j.etapa < n:
+		await get_tree().process_frame
+		if not is_inside_tree(): return # a cena recarregou
+	print("ROBO TERMINOU ate ", n); get_tree().quit(0)
+const CONTA := [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
+func _perf() -> void: ## --perf: quadros lentos em tempo real (sem --fixed-fps)
+	var ant := Time.get_ticks_usec()
+	var l: Array = []
+	var et := -1
+	var soma := 0.0
+	var gpu := 0.0
+	var n := 0
+	var pant: Array = CONTA.map(func(q: int) -> float: return Performance.get_monitor(q))
+	while true:
+		await get_tree().process_frame
+		gpu += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+		var a := Time.get_ticks_usec()
+		var ms := (a - ant) / 1000.0
+		ant = a
+		if et != j.etapa:
+			if et < 0: print("PERF memoria de placa: texturas %.0f MB, malhas %.0f MB, tudo %.0f MB" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
+			if n > 0: l.sort(); print("PERF etapa %d (gpu %.1f ms, nivel %d): media %.1f ms | p99 %.1f | pior %.1f | acima de 25 ms: %d de %d" % [et + 1, gpu / n, j.nivel, soma / n, l[int(n * 0.99)], l[-1], l.filter(func(x: float) -> bool: return x > 25.0).size(), n])
+			et = j.etapa; l = []; soma = 0.0; n = 0; gpu = 0.0
+		l.append(ms); soma += ms; n += 1
+		var pc: Array = CONTA.map(func(q: int) -> float: return Performance.get_monitor(q))
+		if ms > 40.0:
+			var q := ""
+			for i in CONTA.size(): q += "%d " % (pc[i] - pant[i])
+			print("TRANCO etapa ", et + 1, " ", snappedf(ms, 0.1), " ms dica=", j.hud._chave, " | script ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1), " fisica ", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1), " | pipelines tela/malha/superficie/desenho/especial ", q, "| nos ", j.mochila.ziper, " ", j.guia.keys())
+		pant = pc
+var _visto := {}
+func _vigia() -> void: ## nenhum objeto pode entrar em outro
+	if j.arg.has("forca_cruzado"): ## prova que o fiscal enxerga
+		for i in 40: await get_tree().physics_frame
+		var a: Node3D = j.etapas.pecas[0].no
+		var b: Node3D = j.etapas.pecas[1].no
+		j.fis.modo(a, Fisica.FIXO); j.fis.modo(b, Fisica.FIXO); b.global_position = a.global_position + Vector3(0.5, 0, 0)
+	while true:
+		for i in 24:
+			await get_tree().physics_frame
+			if not is_inside_tree(): return # a cena recarregou
+		for x: String in j.fis.cruzados(0.14):
+			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
+			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " dica=", j.hud._chave)
 func _fotos() -> void:
 	while true:
 		await get_tree().create_timer(float(j.arg.get("passo", "2.5"))).timeout
+		if j.arg.has("so") and not j.hud._chave in (j.arg.so as String).split(","): continue ## --so=VIRA,ENXAGUA fotografa so estas dicas
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/e%02d_%03d.jpg" % [j.arg.fotos, j.etapa + 1, _n], 0.85)
 		_n += 1

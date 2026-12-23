@@ -1,5 +1,7 @@
 # Monta os efeitos: recortes de gravacoes CC0 (ESC-50/Freesound) + sintese provisoria. Ver docs/creditos-audio.md
+# HISTORICO: o som atual sai de gera_audio2.py. Este aqui so fica como registro de como as fontes CC0 foram recortadas e sobrescreveria os arquivos novos.
 import numpy as np,os,subprocess,urllib.request,sys
+if '--forca' not in sys.argv:sys.exit('use audio/gera_audio2.py (este sobrescreve o som novo; --forca para rodar assim mesmo)')
 from scipy.signal import butter,sosfilt,resample_poly
 from scipy.io import wavfile
 SR=44100;D=os.path.dirname(os.path.abspath(__file__));BR='/tmp/esc/';os.makedirs(BR,exist_ok=True);rg=np.random.default_rng(12)

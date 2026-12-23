@@ -1,0 +1,538 @@
+# Gera todo o som do jogo: python3 audio/gera_audio2.py [nome ...]. So numpy + ffmpeg, sem rede.
+# Modelo fisico simples (pulso de contato -> corpo com modos amortecidos -> textura -> sala) misturado com
+# gravacoes CC0 guardadas em fontes_cc0/. Cada nome tem a propria semente: refazer um nao muda os outros.
+import numpy as np,os,sys,subprocess,wave,zlib,tempfile
+from multiprocessing import Pool
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from mede_audio import SR,K,le,db,media,acum,potencia
+D=os.path.dirname(os.path.abspath(__file__));FT=D+'/fontes_cc0/';rg=np.random.default_rng(0);U=lambda a,b:rg.uniform(a,b);TAM=DUR=1.
+def semente(n,varia=0.):# varia: cada variacao e um objeto um pouco maior ou menor, tocado mais duro ou mais macio
+    global rg,TAM,DUR;rg=np.random.default_rng(zlib.crc32(n.encode()));TAM=2**(U(-.16,.16)*varia);DUR=2**(U(-.45,.45)*varia)
+# ---------------------------------------------------------------- filtros e blocos
+def H(n,fl):# resposta complexa de uma cascata de biquads (RBJ) nos pontos da FFT
+    z=np.exp(-2j*np.pi*np.arange(n//2+1)/n);r=np.ones(len(z),complex)
+    for t,f,*p in fl:
+        w=2*np.pi*min(f,SR*.45)/SR;c,s=np.cos(w),np.sin(w)
+        if t in('lp','hp'):
+            al=s/2/(p[0] if p else .707);a=[1+al,-2*c,1-al];b=[(1-c)/2,1-c,(1-c)/2] if t=='lp' else [(1+c)/2,-1-c,(1+c)/2]
+        elif t=='pk':A=10**(p[0]/40);al=s/2/p[1];b=[1+al*A,-2*c,1-al*A];a=[1+al/A,-2*c,1-al/A]
+        elif t=='bp':al=s/2/p[0];b=[al,0,-al];a=[1+al,-2*c,1-al]
+        elif t in('ls','hs'):
+            A=10**(p[0]/40);k=2*np.sqrt(A)*s/2/.707;q=1 if t=='ls' else -1
+            b=[A*((A+1)-q*(A-1)*c+k),2*q*A*((A-1)-q*(A+1)*c),A*((A+1)-q*(A-1)*c-k)];a=[(A+1)+q*(A-1)*c+k,-2*q*((A-1)+q*(A+1)*c),(A+1)+q*(A-1)*c-k]
+        r=r*(b[0]+b[1]*z+b[2]*z*z)/(a[0]+a[1]*z+a[2]*z*z)
+    return r
+def filt(x,*fl,circ=False):
+    n=len(x) if circ else len(x)+int(.25*SR);return np.fft.irfft(np.fft.rfft(x,n)*H(n,fl),n)[:len(x)]
+def conv(x,ir,circ=False,cauda=True):
+    if circ:n=len(x);return np.fft.irfft(np.fft.rfft(x)*np.fft.rfft(ir,n),n)
+    n=len(x)+len(ir)-1;y=np.fft.irfft(np.fft.rfft(x,n)*np.fft.rfft(ir,n),n);return y if cauda else y[:len(x)]
+def N(s):return int(round(s*SR))
+def T(s):return np.arange(N(s))/SR
+def rosa(n,a=1.,g=None):# ruido 1/f^a circular, rms 1 (a=0 branco, 1 rosa, 2 marrom)
+    f=np.fft.rfftfreq(n,1/SR);f[0]=1;m=np.maximum(f,25.)**(-a/2);m[0]=0
+    x=np.fft.irfft(m*np.exp(2j*np.pi*(g or rg).random(len(f)))*(g or rg).rayleigh(1,len(f)),n);return x/x.std()
+def soma(*P):
+    P=[(N(max(o,0)),np.asarray(p)) for o,p in P];x=np.zeros(max(o+len(p) for o,p in P))
+    for o,p in P:x[o:o+len(p)]+=p
+    return x
+def poe(x,i,p):# soma dando a volta no laco
+    i=int(i)%len(x);k=np.arange(i,i+len(p))%len(x);np.add.at(x,k,p)
+def env(n,a,d,c=1.):t=T(n);return (.5-.5*np.cos(np.pi*np.minimum(t/a,1)))**c*np.exp(-np.maximum(t-a,0)/d)
+def sino_(n):return np.hanning(n+2)[1:-1]
+def suave(n,f,g=None):# curva lenta aleatoria circular, media 0, desvio 1
+    x=np.zeros(n);k=max(2,int(f*n/SR));t=np.arange(n)/n
+    for i in range(1,k+1):x+=(g or rg).normal()*np.cos(2*np.pi*(i*t+(g or rg).random()))
+    return x/x.std()
+# ---------------------------------------------------------------- impacto: pulso de Hertz num corpo amortecido
+def corpo(M,n):t=T(n);return sum(g*np.sin(2*np.pi*f*TAM*t)*np.exp(-6.91*t/d) for f,d,g in M)
+def chapa(f0,t60,n=9,am=1.,inc=.6,esp=.05):# modos de placa pequena; am=quanto os agudos morrem antes
+    R=[1,1.52,2.07,2.71,3.33,4.12,4.96,5.9,6.85,7.9,9.1,10.6][:n];return [(f0*r*U(1-esp,1+esp),t60*r**(-.75*am)*U(.8,1.2),r**(-.28*inc)*U(.35,1.3)*(1 if r==1 else rg.choice((-1,1)))) for r in R]# sinal sorteado: o ponto do toque decide a fase de cada modo
+TIQUE=.42
+def bate(ms,M,v=1.,asp=.25,n=None):# ms = duracao do contato: macio e longo, duro e curto. asp = aspereza da superficie
+    ms*=DUR;d=n or max(m[1] for m in M)*1.25+.02;k=max(5,N(ms/(3400 if ms<4 else 2200)));p=np.sin(np.pi*((np.arange(k)+.5)/k)**.7)**1.3;p/=p.sum();e=np.zeros(k*4);e[:k]=p
+    r=filt(rg.standard_normal(k*4),('lp',min(5200/ms,9000)))*np.exp(-np.arange(k*4)/k)*np.minimum(np.arange(k*4)/14,1);e+=asp*3.4*r/np.sqrt(k*4);y=conv(e,corpo(M,d))
+    if ms<4.5:# contato duro: o tiquezinho da superficie chega antes e por cima do corpo; e ele que da definicao
+        q=N(.014);w=filt(rg.standard_normal(q+300),('hp',850),('lp',4600/ms**.6))[300:]*np.exp(-np.arange(q)/N(.0011+.0011*ms))*np.minimum(np.arange(q)/N(.0004),1);y[:q]+=w/abs(w).max()*abs(y).max()*min(1.,asp/.25)*TIQUE*rg.uniform(.75,1.25)
+    return y*v
+def ruido(n,lo,hi,a,d,inc=1.,c=1.):x=filt(rosa(N(n)+400,inc),('hp',lo),('lp',hi))[400:];k=N(n);q=k//3;w=env(n,a,d,c);w[-q:]*=.5+.5*np.cos(np.pi*np.arange(1,q+1)/q);return x[:k]*w/2
+def grao(ms,fc,q=1.2):# microestalo: ruidinho ressonante
+    n=N(ms/1000*5);return filt(rg.standard_normal(n)*np.exp(-np.arange(n)/N(ms/1000))*np.minimum(np.arange(n)/12,1),('bp',fc,q))
+def farelo(n,k,ms,lo,hi,forma=None,q=1.2,a=1.6):# k estalos com amplitude de cauda longa (papel, casca, migalha)
+    x=np.zeros(N(n)+N(.05))
+    for _ in range(k):
+        t=rg.beta(*forma) if forma else rg.random();g=grao(U(*ms),np.exp(U(np.log(lo),np.log(hi))),q)*min((1-rg.random())**(-1/a),5)/5;i=int(t*N(n));m=min(len(g),len(x)-i);x[i:i+m]+=g[:m]
+    return x
+def desliza(n,passo,ms,M,forma,irr=.35,v=1.):# atrito prende-e-solta: um trem de microcontatos
+    x=np.zeros(N(n)+N(.12));t=0.
+    while t<n:
+        g=bate(ms*U(.7,1.4),M[rg.integers(len(M))] if isinstance(M[0],list) else M,forma(t/n)*U(.4,1),.5,.1);i=N(t);m=min(len(g),len(x)-i);x[i:i+m]+=g[:m];t+=passo(t/n)*U(1-irr,1+irr)
+    return x*v
+# ---------------------------------------------------------------- bolhas (Minnaert): o som da agua e bolha, nao chiado
+def bolha(f,sobe=.12,am=1.):
+    r=3./f;d=(.13/r+.0072*r**-1.5)*am;t=T(min(6.5/d,.5));return np.sin(2*np.pi*f*np.cumsum(1+1.5*sobe*(1-np.exp(-.9*d*t)))/SR)*(1-np.exp(-t*f*1.1))*np.exp(-d*t)
+def bolhas(x,taxa,lo,hi,v=1.,inc=1.,forca=None,sobe=(.05,.25),a=2.2,regular=False,ate=None,am=1.):# chuva circular de bolhas; inc>0 favorece as graves; am = liquido grosso amortece mais
+    n=ate or len(x);m=int(taxa*n/SR) if regular else rg.poisson(taxa*n/SR)
+    for j in range(m):
+        i=int((j+rg.random())/m*n)%n if regular else rg.integers(n);u=rg.random()**(1+inc);f=lo*(hi/lo)**u;poe(x,i,bolha(f,U(*sobe),am)*v*min((1-rg.random())**(-1/a),6)/3*(lo/f)**.35*(forca[i] if forca is not None else 1))
+    return x
+def chuva(n,taxa,lo,hi,v=1.,inc=1.,forma=None,**k):# bolhas de um golpe so, com a cauda inteira
+    m=N(n);x=np.zeros(m+N(.5));return bolhas(x,taxa,lo,hi,v,inc,forma(np.arange(m)/m) if forma else None,ate=m,**k)
+def estende(s,n,g=.7,nivela=True):# textura longa e circular a partir de um trecho curto de gravacao
+    k=2*(N(g)//2);h=k//2;q=max(2,round(n/h));w=np.sqrt(sino_(k));y=np.zeros(n);m=np.sqrt((s**2).mean())
+    for j in range(q):
+        i=rg.integers(max(1,len(s)-k));c=s[i:i+k]*w
+        if nivela:c=c*np.clip(m/(c.std()*1.41+1e-9),.5,2)
+        poe(y,j*n/q,c)
+    return y/(y.std()+1e-9)
+def ressoa(y,M,q):ir=corpo(M,max(m[1] for m in M)*1.2);return y+q*y.std()*ganho(conv(y,ir,True))# q = quanto do corpo em relacao ao som direto
+def ganho(x):return x/(x.std()+1e-9)
+def varre(x,u,fl,Q=16):# filtro que anda: copias com filtro fixo cruzadas conforme u (0..1)
+    y=np.zeros(len(x));k=np.clip(u,0,1)*(Q-1)
+    for q in range(Q):
+        w=np.clip(1-abs(k-q),0,1)
+        if w.max()>0:y+=filt(x,*fl(q/(Q-1)),circ=True)*w
+    return y
+def lento(x,q):n=int(len(x)*q);return np.interp(np.linspace(0,len(x)-1,n),np.arange(len(x)),x)
+def some(x):n=len(x);return x*(.5+.5*np.cos(np.pi*np.clip(np.arange(n)/n*1.7-.6,0,1)))# apaga o corte seco no fim do recorte
+def fonte(n):x=le(FT+n);return x/(abs(x).max()+1e-9)
+# ---------------------------------------------------------------- salas: sempre as mesmas, para o jogo todo soar no mesmo lugar
+def _ir(t60,lp,hp,s,ecos=()):
+    g=np.random.default_rng(s);n=N(t60*1.3);t=np.arange(n)/SR;x=np.zeros(n)
+    for f0,f1,k in((hp,500,1.),(500,1600,.85),(1600,lp,.55)):x+=filt(rosa(n,0,g),('hp',f0),('lp',f1))*np.exp(-6.91*t/(t60*k))
+    x*=np.minimum(t/.012,1)**2;x/=np.sqrt((x**2).sum())
+    for ms,v in ecos:x[N(ms/1000)]+=v
+    return filt(x,('lp',lp))
+COZ=_ir(.24,3400,180,7,((3.1,.5),(5.3,-.35),(8.7,.3),(12.4,.22)));CASA=_ir(.62,1500,90,8,((9,.4),(17,.3)))
+def sala(x,q=.13,ir=None):return soma((0,x),(0,conv(x,COZ if ir is None else ir)*q))
+# ---------------------------------------------------------------- acabamento
+def teto(x,p=.6):s=p*.7;a=abs(x);return np.where(a<=s,x,np.sign(x)*(s+(p-s)*np.tanh((a-s)/(p-s))))
+def wav(f,x):
+    x=np.atleast_2d(x);w=wave.open(f,'wb');w.setnchannels(len(x));w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(x,-1,1)*32767).round().astype('<i2').T.tobytes());w.close()
+def brilho(x,alvo,nit,circ=False):# prateleira larga e limitada em 1,5 kHz ate o som ter a nitidez pedida (acum, ver mede_audio.py): nem chiado, nem abafado
+    y=x*10**((alvo-(db(np.sqrt((K(x)**2).mean() if circ else media(K(x)**2,N(.03)).max()))-.7))/20);P,f=potencia(y,circ);a,b=-13.,13.;h=lambda g:abs(H(8192,[('hs',1500,g)]))**2;q=np.fft.rfftfreq(8192,1/SR)
+    for _ in range(10):
+        c=(a+b)/2
+        if acum(P*np.interp(f,q,h(c)),f)<nit:a=c
+        else:b=c
+    return filt(x,('hs',1500,(a+b)/2),circ=circ)
+def acaba(x,alvo,nit=1.):# apara, alisa as pontas e nivela pela janela de 30 ms mais forte (ponderada K)
+    pico=min(.55,10**((alvo+14)/20))# crista limitada: o pico nao passa muito do corpo (no navegador nao ha limitador)
+    x=filt(soma((.004,x),(0,np.zeros(N(.03)))),('hp',70),('ls',210,-6));x=brilho(x,alvo,nit);p=abs(x).max();q=np.where(abs(x)>p*.004)[0][0];x=x[max(0,q-N(.0012)):]
+    e=np.sqrt(media(x**2,441));u=np.where(e>e.max()*.0026)[0][-1];x=x[:u+N(.012)].copy()
+    a=N(.0009);x[:a]*=.5-.5*np.cos(np.pi*np.arange(a)/a);b=min(len(x)//3,N(.03));x[-b:]*=.5+.5*np.cos(np.pi*np.arange(1,b+1)/b)
+    for _ in range(3):
+        x=teto(x*10**((alvo+.7-db(np.sqrt(media(K(x)**2,N(.03)).max())))/20),pico)
+    return x
+def ogg(nome,x,alvo,q=3,pico=.6,nit=None,gira=False):# alvo = volume medio (K) do arquivo todo
+    x=np.atleast_2d(x);x=x-x.mean(1,keepdims=True)
+    if nit:x=np.array([brilho(c,alvo,nit,True) for c in x])
+    if gira:# a emenda cai no instante mais quieto do laco: ali o erro de borda do vorbis nao aparece
+        e=(x**2).sum(0);k=np.concatenate([e[-150:],e,e[:149]]);x=np.roll(x,-int(np.argmin(media(k,300)[150:150+len(e)])),axis=1)
+    for _ in range(3):x=teto(x*10**((alvo+.7-db(np.sqrt(np.mean([(K(c)**2).mean() for c in x]))))/20),pico)
+    f=tempfile.mktemp('.wav');wav(f,x);subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f,'-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-serial_offset','7','-c:a','libvorbis','-q:a',str(q),D+'/%s.ogg'%nome],check=True);os.remove(f)
+EF={};LA={}# nome -> (funcao(i), volume alvo L30, variacoes, quanto de sala)
+def ef(nome,alvo,n=6,q=.13,nit=1.):
+    def r(f):EF[nome]=(f,alvo,n,q,nit);return f
+    return r
+def la(nome):
+    def r(f):LA[nome]=f;return f
+    return r
+def degrau(i,n,a,b):return a*(b/a)**(((i*3)%n+U(.2,.8))/n)# altura sorteada em degraus: duas irmas nunca caem na mesma nota
+MACIO=(('pk',3300,-4,.7),('lp',7500))# tira a mordida de 2 a 5 kHz
+TRAVA=(('pk',3100,-9,.65),('lp',6500))# as travas pedem mais: estalo redondo, sem unha no ouvido
+# corpos
+def caixa(f=205,t=.085):return chapa(f,t,9,1.05,.55)+[(f*.74,t*1.35,.4)]
+def presilha(f=560,t=.034):return chapa(f,t,7,.9,.5)
+def potinho(f=390,t=.06):return chapa(f,t,8,1.,.6)
+def balcao(f=128,t=.10):return chapa(f,t,9,1.05,.55)
+def aco(f=265,t=.42):M=chapa(f,t,9,.7,.5);return [(M[0][0],M[0][1]*.8,.5)]+M[1:]# a fundamental nao domina: metal, nao apito
+def louca(f=880,t=.26):return chapa(f,t,5,.8,.8)
+def carne(f=105,t=.075):return [(f*1.35,t,1),(f*2.4,t*.6,.6),(f*4,t*.36,.38),(f*6.6,t*.2,.2)]
+# ---------------------------------------------------------------- travas e lancheira
+@ef('unha',-32,7,.10,1.25)
+def _(i):return filt(soma((0,bate(U(.7,1.1),presilha(U(965,1290),.02),.8,.14)),(0,bate(U(2,3),carne(U(210,260),.03),.8)),(U(.012,.02),bate(1.2,presilha(850,.018),U(.1,.25)))),*TRAVA)
+@ef('rangido',-28.5,8,.10,1.3)
+def _(i):# plastico cedendo: prende e solta, cada vez mais rapido
+    f=U(240,310);n=U(.055,.10);M=chapa(f,.05,7,.9,.45)
+    return filt(desliza(n,lambda u:.0125-.0055*u,U(1.1,1.6),M,lambda u:.35+.65*u,.25),('pk',900,2,1),*TRAVA)
+@ef('clec',-17.5,8,.13,1.06)
+def _(i):# solta: dentinho escapa, a caixa responde, a aba balanca
+    a=U(.010,.016);b=a+U(.045,.065);c=U(280,335)
+    return filt(soma((0,bate(U(.8,1.05),presilha(U(760,965),.028),.5,.14)),(a,bate(U(1.1,1.5),caixa(c,.08),1.,.12)),(a,bate(4,[(c*.62,.10,1)],.28)),(b,bate(U(1.1,1.6),presilha(U(625,760),.032),U(.22,.34))),(b+U(.05,.07),bate(2.,presilha(470,.03),U(.06,.12))),(0,ruido(.02,400,3300,.006,.006)*.05)),*TRAVA)
+@ef('clac',-17,8,.13,.99)
+def _(i):# fecha: desliza curto e assenta mais grave
+    a=U(.016,.024);c=U(235,280)
+    return filt(soma((0,bate(U(1.1,1.5),presilha(U(650,805),.026),.34,.14)),(0,ruido(.025,350,2850,.012,.006)*.05),(a,bate(U(1.3,1.7),caixa(c,.095),1.,.11)),(a,bate(5,[(c*.62,.12,1)],.35)),(a+U(.03,.045),bate(2.,caixa(c*1.2,.05),U(.12,.22)))),*TRAVA)
+@ef('assenta',-20,6,.13,0.76)
+def _(i):# caixa cheia pousando na madeira
+    a=U(.05,.075);return filt(soma((0,bate(U(5,7),balcao(U(130,160),.13),1.,.12)),(.002,bate(U(2.2,3),caixa(U(255,305),.06),.35)),(a,bate(6,balcao(150,.09),U(.18,.3))),(a+U(.03,.05),bate(3,potinho(370,.04),.06))),('lp',6100))
+@ef('solta_pia',-20,3,.15,0.92)
+def _(i):# a mesma caixa pousando na cuba de aco: baque surdo da chapa, anel curto abafado pelo peso, a outra borda assenta depois
+    a=U(.060,.085);M=aco(U(300,345),.58);C=caixa(U(240,280),.07)
+    return filt(soma((0,bate(U(7,9),[(U(118,136),.17,1),(U(180,205),.13,.65),(U(262,285),.09,.4)],.9,.1)),(0,bate(U(2.4,3.2),C,.6)),(.0015,bate(U(2.6,3.2),M,.52,.10)),(a,bate(U(3,4),C,U(.22,.32))),(a,bate(3.4,M,U(.14,.2),.1)),(a+U(.045,.07),bate(4,C,U(.05,.09)))),('pk',2600,-4,.8),('lp',5600))
+@ef('tampa_bate',-17.5,6,.13,0.88)
+def _(i):# ar saindo, borda macia, corpo oco
+    a=U(.018,.026);b=a+U(.075,.1);return filt(soma((0,ruido(.09,120,1350,a,.018,1.2)*.16),(a,bate(U(3.4,4.6),caixa(U(200,235),.12),1.,.15)),(a,bate(8,[(U(118,138),.15,1)],.38)),(b,bate(4,caixa(240,.08),U(.2,.32))),(b+U(.05,.07),bate(4,caixa(265,.06),U(.06,.12)))),('pk',420,-2,1),*MACIO)
+@ef('dobradica',-31,8,.10,1.2)
+def _(i):M=presilha(U(405,525),.03);return filt(soma((0,bate(U(1.6,2.3),M,.8)),(U(.012,.018),bate(1.7,M,U(.2,.4))),(0,ruido(.04,250,1950,.012,.01)*.06)),('lp',3200),*MACIO)
+@ef('nao_cabe',-23,5,.13,0.8)
+def _(i):a=U(.085,.105);f=U(235,275);return filt(soma((0,bate(5,[(f,.10,.8)]+balcao(f*1.32,.06),.8,.2)),(a,bate(6,[(f*.84,.12,.8)]+balcao(f*1.1,.065),.72,.2))),('lp',2600))
+# ---------------------------------------------------------------- maos e balcao
+@ef('pega',-27.5,7,.08,1.2)
+def _(i):return filt(soma((0,ruido(U(.06,.09),220,1700,U(.018,.03),.016,1.2)*.5),(U(.02,.03),bate(U(4,6),carne(U(170,230),.04),.7))),('lp',5100))
+@ef('arrasta',-28,8,.10,1.2)
+def _(i):# atrito na madeira
+    M=balcao(U(255,325),.04);n=U(.09,.13);return filt(soma((0,desliza(n,lambda u:.0062,1.5,M,lambda u:np.sin(np.pi*min(u+.03,1))**.7,.5)),(0,ruido(n+.05,200,2250,n*.45,.03,1.3)*.4)),('lp',4400))
+@ef('madeira',-21,6,.13,0.95)
+def _(i):g=filt(some(fonte('madeira_%d.flac'%(i%5))[:N(.19)]),('lp',1900));return soma((.001,g/abs(g).max()*.7),(0,bate(U(2.6,3.4),balcao(U(200,250),.09),.5)))
+@ef('toque_madeira',-22,7,.13,1)
+def _(i):a=U(.035,.055);M=balcao(U(325,425),.06);return filt(soma((0,bate(U(1.8,2.6),M,1.)),(0,bate(4,[(U(185,220),.06,1)],.32)),(a,bate(2.4,M,U(.14,.28))),(a+U(.02,.03),bate(2.4,M,U(.03,.09)))),('lp',6100))
+@ef('toque_plastico',-22,7,.13,1.15)
+def _(i):a=U(.028,.045);M=potinho(U(540,715),.05);return filt(soma((0,bate(U(1.3,1.9),M,1.)),(0,bate(3.5,[(U(230,280),.05,1)],.32)),(a,bate(1.7,M,U(.18,.32))),(a+U(.018,.026),bate(1.7,M,U(.05,.12)))),*MACIO)
+@ef('toque_metal',-23.5,7,.16,1.15)
+def _(i):M=(aco(U(335,405),.30) if i%2 else louca(U(760,900),.17));return filt(soma((0,bate(U(1.6,2.3),M,.8,.1)),(0,bate(4,[(U(220,270),.06,1)],.42)),(U(.05,.07),bate(2.2,M,U(.06,.14),.1))),('pk',2800,-4,.8),('lp',8200))
+@ef('toque_mole',-25,7,.08,0.76)
+def _(i):return filt(soma((0,bate(U(8,12),carne(U(125,165),.065),1.,.1)),(.002,ruido(.05,200,1650,.007,.012,1.2)*.12),(U(.012,.02),bolha(U(420,700),.3)*.05)),('lp',2900))
+# ---------------------------------------------------------------- comida
+@ef('polvilho',-23,8,.08,1.7)
+def _(i):# biscoito oco e leve: estalinhos secos sobre um corpo de ar
+    g=filt(fonte('polvilho_%d.flac'%(i%5)),('hp',500),('lp',5200));return filt(soma((0,farelo(U(.05,.09),int(U(16,26)),(.5,1.5),900,3800,(1.1,2.4))*1.6),(.001,g/abs(g).max()*.22),(0,bate(U(1.8,2.5),chapa(U(430,560),.035,6,.9,.6),.6))),('pk',3400,-3,.8),('lp',11000))
+@ef('batata',-20.5,6,.09,0.8)
+def _(i):return filt(soma((0,bate(U(7,10),carne(U(138,172),.08),1.,.1)),(0,ruido(.06,150,1350,.006,.014,1.3)*.14),(U(.016,.024),bolha(U(330,480),.35)*.07),(U(.06,.08),bate(9,carne(155,.055),U(.12,.22)))),('lp',3200))
+@ef('banana',-20.5,6,.09,0.72)
+def _(i):return filt(soma((0,bate(U(9,12),carne(U(118,142),.085),1.,.08)),(.002,ruido(.07,140,1200,.008,.018,1.3)*.14),(U(.07,.09),bate(10,carne(135,.06),U(.15,.25)))),('lp',2600))
+@ef('pote',-20.5,7,.13,1.1)
+def _(i):a=U(.035,.05);M=potinho(U(450,560),.06);return filt(soma((0,bate(U(1.7,2.3),M,.85)),(0,bate(4.5,balcao(U(215,255),.08),.75)),(a,bate(2,M,U(.14,.26))),(a+U(.02,.03),bate(2,M,.07))),*MACIO)
+@ef('descasca',-26,8,.06,1.3)
+def _(i):n=U(.07,.12);return filt(soma((0,farelo(n,int(U(14,24)),(1.,2.6),350,1900,(1.6,1.6))*1.5),(0,ruido(n+.04,220,1950,n*.5,.02,1.2)*.3),(U(.02,.06),bolha(U(500,850),.3)*.08)),('lp',5400))
+@ef('solta_casca',-22.5,6,.08,0.95)
+def _(i):a=U(.06,.08);return filt(soma((0,farelo(a,18,(1.2,3),300,1500,(2.4,1.2))*1.),(0,ruido(.12,200,1650,.05,.02,1.2)*.22),(a,bate(U(7,9),carne(U(125,155),.09),.9,.1)),(a+.006,bolha(U(380,520),.4)*.12)),('lp',4100))
+@ef('faca',-24,6,.08,1.25)
+def _(i):n=U(.12,.16);return filt(soma((0,ruido(n,180,1800,n*.55,.03,1.2)*.7),(0,farelo(n,14,(1.5,3),350,1300,(2,1.6))*.6),(n*.7,ruido(.05,1200,4800,.018,.012)*.08)),('lp',5800))
+@ef('tabua',-19.5,7,.13,1.05)
+def _(i):g=filt(some(fonte('madeira_%d.flac'%(i%5))[:N(.19)]),('lp',2300));M=balcao(U(290,340),.10);return filt(soma((0,bate(U(1.5,2.1),M,1.)),(0,bate(4,[(U(160,190),.09,1)],.35)),(.001,g/abs(g).max()*.35),(U(.045,.06),bate(2.4,M,.1))),('pk',3200,-3,.8),('lp',8800))
+@ef('amassa',-25.5,6,.06,1)
+def _(i):# massa cedendo: bolhinhas graves e atrito umido
+    n=U(.13,.2);x=chuva(n,95,250,1000,.35,1.2,lambda u:np.sin(np.pi*u**.8)**.7,am=2.8);return filt(soma((0,x),(0,ruido(n+.05,160,1350,n*.5,.03,1.3)*.5),(0,farelo(n,10,(2,4),250,900,(2,2))*.9)),('lp',3200))
+@ef('ploc',-19,8,.10,0.82)
+def _(i):f=degrau(i,8,290,415);t=T(.12);y=np.sin(2*np.pi*np.cumsum(f*(1+1.1*(1-np.exp(-t/.022))))/SR)*(1-np.exp(-t/.0025))*np.exp(-t/.021);return filt(soma((0,y),(0,bate(5,carne(U(140,170),.05),.5)),(0,ruido(.03,300,2400,.003,.007)*.1)),('lp',4400))
+@ef('poc',-18.5,7,.11,0.95)
+def _(i):# tampa de pote: ar preso + aro
+    f=U(225,275);t=T(.2);y=np.sin(2*np.pi*np.cumsum(f*(1+.55*np.exp(-t/.012)))/SR)*(1-np.exp(-t/.0015))*np.exp(-t/.036);return filt(soma((0,y*.9),(.002,bate(U(1.6,2.2),potinho(U(380,460),.05),.45)),(U(.03,.04),bate(2,potinho(425,.035),.1))),*MACIO)
+@ef('rosca',-27,8,.08,1.4)
+def _(i):M=presilha(U(695,895),.026);return filt(soma((0,bate(U(1.2,1.7),M,.7)),(0,ruido(.05,250,2100,.016,.012,1.2)*.22),(U(.014,.022),bate(1.4,M,U(.15,.35)))),*MACIO)
+# ---------------------------------------------------------------- papel, tecido, adesivo, ziper
+@ef('papel',-27,7,.07,1.75)
+def _(i):n=U(.16,.26);return filt(soma((0,farelo(n,int(U(34,52)),(.5,2.),800,4600,(1.5,2.),1.,1.4)*1.4),(0,ruido(n+.05,300,3300,n*.4,.05,1.2)*.3)),('pk',4200,-3,.7),('lp',12800))
+@ef('folha',-28,6,.09,1.65)
+def _(i):n=U(.2,.3);return filt(soma((0,farelo(n,int(U(20,32)),(1.2,3.4),800,3800,(1.6,2.),1.,1.6)),(0,ruido(n+.08,350,3000,n*.4,.06,1.2)*.5)),('lp',11000))
+def risco(n,lo,hi,gr,m):# ponta correndo no grao do papel
+    k=N(n);x=filt(rosa(k+600,.8),('hp',lo),('lp',hi))[600:];g=1+m*np.clip(filt(rosa(k+600,0),('lp',gr))[600:]/.05,-2,2)*.45;u=np.arange(k)/k;return x*np.clip(g,.1,2)*np.sin(np.pi*u**.7)**.8/2
+@ef('giz',-31,8,.05,1.5)
+def _(i):n=U(.07,.12);return filt(soma((0,risco(n,420,2600,U(140,220),.6)),(0,bate(3,balcao(470,.03),.15))),('pk',1200,3,1),('lp',8500))
+@ef('lapis',-29.5,8,.06,1.55)
+def _(i):# dois ou tres tracos curtos, com a mesa por baixo
+    P=[];t=0
+    for k in range(int(U(1,4)) if i else 1):n=U(.08,.17);P+=[(t,bate(2.2,balcao(U(370,455),.04),.28)),(t,risco(n,480,3200,U(160,260),.7)*U(.7,1))];t+=n+U(.03,.07)
+    return filt(soma(*P),('pk',1400,3,1),('lp',9500))
+@ef('dobra',-25,6,.07,1.15)
+def _(i):n=U(.2,.26);return filt(soma((0,ruido(n,160,1650,n*.45,.045,1.3)*.8),(n*.7,bate(15,carne(U(100,120),.08),.8,.1)),(0,farelo(n,10,(3,6),300,1000,(2,2))*.4)),('lp',3400))
+@ef('pano',-27,7,.06,1.25)
+def _(i):n=U(.12,.18);return filt(ruido(n+.06,190,1950,n*.45,.035,1.2)*np.clip(1+.35*suave(N(n+.06),45),.3,2),('lp',4100))
+@ef('descola',-27.5,7,.06,1.5)
+def _(i):# cola soltando aos poucos: trrrc macio
+    n=U(.15,.22);M=[chapa(U(480,900),.014,6,.8,.4) for _ in range(9)];return filt(soma((0,desliza(n,lambda u:.0125-.0075*u,1.,M,lambda u:.45+.55*u,.6)),(0,ruido(n+.03,400,3600,n*.7,.015,1.)*.28)),('pk',3600,-3,.7),('lp',11000))
+@ef('alisa',-25.5,6,.07,1.25)
+def _(i):n=U(.18,.25);return filt(soma((0,ruido(n+.05,240,2250,n*.4,.05,1.2)*.8),(0,bate(9,carne(U(105,130),.06),.7,.1))),('lp',4400))
+@ef('zip',-29,8,.05,1.6)
+def _(i):# um dente: tique redondo, com o tecido por baixo
+    return filt(soma((0,bate(U(.75,1.),presilha(U(1400,1790),.014),.8)),(0,bate(2.4,carne(U(260,320),.022),.55)),(0,ruido(.03,350,2700,.005,.007)*.12)),('pk',3500,-5,.7),('lp',8800))
+@ef('mochila',-21,6,.09,0.92)
+def _(i):n=U(.16,.22);return filt(soma((0,ruido(n+.1,130,1350,n*.4,.05,1.3)*.55),(U(.05,.07),bate(16,carne(U(88,106),.11),1.,.08)),(U(.1,.13),bate(2.4,potinho(405,.04),.06))),('lp',3200))
+@ef('mochila_chao',-21.5,2,.16,0.76)
+def _(i):P=[(0,bate(19,carne(U(78,92),.14),1.,.1)),(.003,bate(9,balcao(U(135,155),.12),.45)),(0,ruido(.22,120,1200,.02,.05,1.3)*.35)];P+=[(U(.05,.2),bate(U(2,3),potinho(U(315,470),.05),U(.03,.08))) for _ in range(5)]+[(U(.17,.21),bate(18,carne(92,.09),.28)),(.2,ruido(.2,140,1350,.06,.05,1.3)*.14)];return filt(soma(*P),('lp',3400))
+# ---------------------------------------------------------------- agua e limpeza
+@ef('gota',-26,8,.17,1.15)
+def _(i):# gravacao real bem baixa sob a bolha que sobe
+    g=filt(fonte('gota_%d.flac'%(i%5)),('lp',2600));f=degrau(i,8,600,1080);return filt(soma((0,bate(1.6,[(f*.8,.02,1)],.25)),(U(.009,.016),bolha(f,.35,.75)),(U(.045,.075),bolha(f*U(1.15,1.5),.3)*U(.1,.3)),(0,g/abs(g).max()*.12)),('lp',7100))
+@ef('respingo',-26,7,.12,1.3)
+def _(i):x=chuva(.17,230,430,2400,.5,.9,lambda u:np.exp(-3.4*u),am=1.3);return filt(soma((0,x),(0,ruido(.12,300,3300,.008,.022,1.2)*.3),(0,bate(6,carne(U(190,240),.05),.3))),('lp',6500))
+@ef('esguicho',-26,6,.07,0.88)
+def _(i):# detergente grosso saindo do bico
+    n=U(.18,.26);x=chuva(n,85,270,950,.5,1.,lambda u:np.sin(np.pi*u)**.6,am=2.4);return filt(soma((0,x),(0,ruido(n+.05,220,1650,n*.5,.035,1.2)*np.clip(1+.5*suave(N(n+.05),30),.2,2)*.45)),('lp',3200))
+@ef('espuma',-26.5,8,.06,1.25)
+def _(i):n=U(.12,.2);x=chuva(n,260,700,3000,.28,.7,lambda u:np.sin(np.pi*u**.7));return filt(soma((0,x),(0,ruido(n+.04,200,1650,n*.45,.03,1.3)*.5)),('lp',5800))
+@ef('bolha',-32,8,.08,1.4)
+def _(i):f=degrau(i,8,960,1750);return filt(soma((0,bolha(f,.5,.7)),(.0005,bolha(f*1.6,.2)*.12)),('lp',6100))
+@ef('rangido_limpo',-27,7,.09,1.15)
+def _(i):# dedo no plastico molhado: "nhic" curto e redondo
+    n=U(.09,.15);t=T(n);u=t/n;f=U(780,960)*(1+(.38 if i%3 else -.22)*u**1.3+.025*np.sin(2*np.pi*U(18,26)*t));p=2*np.pi*np.cumsum(f)/SR;y=np.sin(p)+.30*np.sin(2*p+.4)+.12*np.sin(3*p);y*=np.sin(np.pi*u**.8)**1.2*(1+.12*filt(rosa(len(t),0),('lp',120))/.07)
+    return filt(soma((0,y*.6),(0,ruido(n,350,2100,n*.4,.03)*.10),(0,bate(3,carne(240,.03),.2))),('lp',4100))
+@ef('crosta',-28.5,7,.07,1.35)
+def _(i):# casquinha seca soltando sob a esponja
+    n=U(.05,.09);return filt(soma((0,farelo(n,int(U(5,9)),(1.2,2.6),500,2000,(1.3,2.))*2.),(U(0,.02),bate(U(1.4,2),presilha(U(470,625),.022),.5)),(0,ruido(n+.05,220,1650,.02,.025,1.3)*.25)),('lp',5800))
+@ef('registro',-23.5,6,.15,1.1)
+def _(i):M=aco(U(540,670),.18);return filt(soma((0,desliza(U(.07,.1),lambda u:.011,2.2,M,lambda u:.3+.3*u,.4,.35)),(U(.08,.1),bate(U(2.4,3.2),M,.8,.1)),(.09,bate(6,[(205,.07,1)],.35))),('pk',2600,-4,.8),('lp',6100))
+@ef('lixo',-23,6,.16,0.92)
+def _(i):M=aco(U(370,450),.30);return filt(soma((0,bate(U(9,12),carne(U(100,125),.09),1.,.1)),(.002,bate(U(3,4),M,.4,.12)),(U(.06,.09),bate(3.5,M,U(.06,.12),.1))),('pk',2600,-4,.8),('lp',5400))
+@ef('iman',-20.5,6,.12,1.15)
+def _(i):M=aco(U(625,760),.12);a=U(.022,.032);return filt(soma((0,bate(U(1.6,2.1),M,.7,.15)),(0,bate(4,[(U(200,240),.07,1)],.42)),(a,bate(1.8,M,U(.18,.3))),(a*1.6,bate(1.8,M,.07))),*MACIO)
+@ef('interruptor',-20,7,.12,1.2)
+def _(i):a=U(.045,.06);g=filt(fonte('interruptor_%d.flac'%(i%5)),('hp',300),('lp',2600));return filt(soma((0,bate(U(1.1,1.5),presilha(U(450,525),.04),.9)),(0,bate(4,[(U(220,255),.06,1)],.35)),(.001,g/abs(g).max()*.16),(a,bate(1.6,presilha(U(370,425),.035),U(.35,.5)))),*MACIO)
+@ef('pano_molhado',-27,3,.07,0.86)
+def _(i):# pano encharcado arrastando no plastico: atrito grave e agua espremida
+    n=U(.19,.23);x=chuva(n+.03,140,270,1100,.45,1.,lambda u:np.sin(np.pi*u**.8)**1.5,am=2.6)
+    P=[(0,x),(0,ruido(n+.07,130,1020,n*.45,.035,1.4)*np.clip(1+.45*suave(N(n+.07),26),.25,2)*.75),(0,bate(12,carne(U(120,150),.07),.35,.08))]
+    for q in range(2+i%2):d=U(.05,.08);u=T(d)/d;P.append((U(.02,n*.8),np.sin(2*np.pi*np.cumsum(U(210,300)*(1+U(.35,.7)*u))/SR)*np.sin(np.pi*u**.6)**1.4*U(.10,.2)))
+    return filt(soma(*P),('lp',4400))
+@ef('despeja',-22,3,.17,1.2)
+def _(i):# lamina de agua virada da lancheira na cuba: chega de uma vez, vai ficando grave, sobra em pingos
+    n=U(.78,.90);k=N(n);u=np.arange(k)/k;t=u*n;e=(1-np.exp(-(t/.020)**1.5))*np.exp(-(t/(n*U(.36,.44)))**1.7);f=fonte('enxague.ogg')
+    x=chuva(n,430,360,3200,.5,.6,lambda u:np.interp(u,np.arange(k)/k,e))[:k];s=ganho(estende(f[N(.1):N(2.4)],k,.22))*e+ganho(x)*.55+ganho(filt(rosa(k,1.4),('hp',140),('lp',700)))*e*.5
+    y=varre(s,(t/n)**.6,lambda q:[('hp',210-90*q),('lp',5200*.13**q),('pk',820*.42**q,5,1.1)]);y=ressoa(np.concatenate([y,np.zeros(N(.4))]),aco(U(250,295),.22),.28)
+    P=[(0,y),(U(.012,.02),bate(U(16,20),carne(U(95,115),.13),y.std()*3.2,.08)),(0,bate(5,caixa(325,.06),y.std()*.9))];q=n*.78
+    for j in range(3+i%2):v=y.std()*U(1.,2.1)*.86**j;P+=[(q,bolha(U(560,1080),.35,.75)*v),(q,bate(1.8,aco(335,.16),v*.10))];q+=U(.07,.13)
+    return soma(*P)
+@ef('ralo',-24.5,2,.15,0.58)
+def _(i):# redemoinho do ralo: puxa, solta glugs cada vez mais juntos e termina em ar
+    P=[];q=.18;d=U(.44,.48)+.03*(1-i);k=4+i
+    for j in range(k):
+        L=U(.115,.145)*.95**j;u=T(L)/L;f=U(148,185)*1.09**j;p=2*np.pi*np.cumsum(f*(1+U(.5,.8)*u**1.5))/SR;v=U(.75,1)*(.94**j)
+        P.append((q,(np.sin(p)+.22*np.sin(2*p+.5))*np.sin(np.pi*u**.5)**1.4*np.exp(-1.1*u)*v))
+        for _ in range(int(U(3,6))):P.append((q+U(0,L*.8),bolha(U(330,820),U(.2,.45))*U(.04,.12)*v))
+        s=min(d*.8,.24);w=np.linspace(0,1,N(s));P.append((max(0,q-s*.85),varre(filt(rosa(N(s),1.),('hp',180)),w,lambda z:[('bp',250*1.9**z,1.6)],8)*np.sin(np.pi*w**1.6)**1.5*.16*v));q+=d;d*=U(.68,.80)
+    s=.36;w=np.linspace(0,1,N(s));P.append((q-d*.6,varre(filt(rosa(N(s),.8),('hp',250)),w,lambda z:[('bp',430*1.8**z,1.3)],10)*np.sin(np.pi*w**.55)**1.6*.13))
+    return filt(soma(*P),('lp',5100))
+# ---------------------------------------------------------------- a casa: tudo vem de outro comodo
+def longe(x,q=.4,lp=850):return sala(filt(x,('lp',lp),('lp',lp*1.6)),q,CASA)
+@ef('passos',-29,2,0,0.48)
+def _(i):# corridinha leve no assoalho, chegando ou indo
+    P=[];t=.0;k=5
+    for j in range(k):
+        v=(.45+.55*j/k if i==0 else 1-.6*j/k)*U(.85,1.1);f=U(88,104)*(1.08 if j%2 else 1);P+=[(t,bate(U(8,11),balcao(f*1.35,.075),v,.15)),(t+U(.03,.042),bate(6,balcao(f*2.,.05),v*.4,.2))]
+        if j%3==1:P.append((t+.02,desliza(.05,lambda u:.009,2.5,balcao(420,.05),lambda u:.5,.4,v*.10)))
+        t+=U(.185,.21)
+    return longe(soma(*P),.24,1000)
+@ef('porta',-26,2,0,0.67)
+def _(i):
+    M=balcao(U(82,92),.2);tr=lambda v:soma((0,bate(2.2,presilha(330,.05),v)),(U(.03,.045),bate(2.6,presilha(280,.05),v*.7)))
+    ar=filt(rosa(N(.5),1.6),('lp',380))*np.sin(np.pi*np.arange(N(.5))/N(.5))**2
+    if i==0:return longe(soma((0,tr(.4)),(.14,ar*.10),(.2,desliza(.26,lambda u:.022-.006*u,3,balcao(300,.07),lambda u:.5+.4*u,.3,.16))),.5,1100)
+    return longe(soma((0,ar*.12),(.42,bate(14,M,1.,.1)),(.43,tr(.28)),(.5,bate(12,M,.15))),.5,950)
+@ef('sino',-28,1,0,0.85)
+def _(i):# sino de mao da escola, longe: tres toques macios
+    f=622.;S=[(.5,3.,.22),(1,2.3,1),(1.19,1.7,.32),(1.5,1.4,.22),(2.0,1.5,.5),(2.51,.9,.14),(3.01,.7,.12),(4.17,.4,.05)];P=[]
+    for t,v in((0,.8),(.62,1),(1.26,.7)):P.append((t,bate(1.5,[(f*r*U(.9995,1.0005),d,g) for r,d,g in S]+[(f*r*1.0025,d,g*.5) for r,d,g in S[:5]],v,.04,3.4)))
+    return sala(filt(soma(*P),('hp',220),('lp',2100),('lp',3200)),.7,CASA)
+# ---------------------------------------------------------------- lacos: tudo circular, entao a emenda nao existe
+@la('torneira')
+def _():# fio macio numa cuba de aco: gravacao real por baixo, bolhas na frente, corpo da cuba
+    n=N(10);b=filt(estende(fonte('torneira.ogg')[N(.3):N(2.3)],n,.8),('hp',190),('hs',2600,-4),('lp',5200),circ=True);a=np.clip(1+.12*suave(n,3),.6,1.4)
+    x=np.zeros(n);bolhas(x,170,380,2600,.5,.8,a);y=ganho(b)*1.+ganho(x)*.45+ganho(filt(rosa(n,1.4),('hp',150),('lp',420),circ=True))*.22*a
+    y=ressoa(y,aco(250,.12),.22);ogg('torneira',filt(y,('hs',1500,-2.5),('lp',8000),circ=True),-34,nit=1.25,gira=True)
+@la('agua_cuba')
+def _():# poca escorrendo pelo ralo, com gorgolejos espacados
+    n=N(12);x=np.zeros(n);bolhas(x,75,330,1900,.5,.9);g=np.zeros(n);k=9
+    for j in range(k):
+        t=(j+U(.1,.8))/k*n;f=U(170,260);m=int(U(5,11))
+        for q in range(m):poe(g,t+N(q*U(.045,.07)),bolha(f*(1+.05*q)*U(.93,1.07),U(.3,.6),.8)*np.sin(np.pi*(q+.7)/(m+.4))*U(.6,1))
+    b=ganho(filt(estende(fonte('enxague.ogg'),n,.9),('hp',200),('hs',1500,-5),('lp',2800),circ=True))
+    y=ganho(x)*.8+ganho(g)*.75+b*.8;y=ressoa(y,aco(215,.2),.35);ogg('agua_cuba',filt(y,('lp',4200),circ=True),-34,nit=1,gira=True)
+@la('enxague')
+def _():# agua correndo no plastico, em ondas, com pingos
+    n=N(9.6);a=np.clip(1+.32*suave(n,1.4),.35,1.8);b=ganho(filt(estende(fonte('enxague.ogg')[N(.1):N(2.4)],n,.6),('hp',240),('hs',2600,-4),('lp',5200),circ=True))
+    x=np.zeros(n);bolhas(x,200,430,2900,.5,.75,a);p=np.zeros(n)
+    for j in range(16):poe(p,(j+rg.random())/16*n,bolha(U(520,980),.4,.7)*U(.4,1))
+    y=(b*1.+ganho(filt(rosa(n,1.4),('hp',180),('lp',600),circ=True))*.2)*a+ganho(x)*.5+ganho(p)*.4;y=ressoa(y,potinho(300,.06),.25);ogg('enxague',filt(y,('hs',1300,-3.5),('lp',8000),circ=True),-30.5,nit=1.38,gira=True)
+@la('iogurte')
+def _():# grosso e lento: massa que cai em bolotas, ar que escapa
+    n=N(10.4);k=27;x=np.zeros(n);e=np.zeros(n)
+    for j in range(k):
+        t=(j+U(.1,.8))/k*n;v=U(.5,.9);f=U(150,250)
+        poe(x,t,bate(U(12,17),carne(U(95,125),.10),v*.55,.10));d=U(.09,.15);u=T(d)/d
+        poe(x,t+N(U(.02,.05)),np.sin(2*np.pi*np.cumsum(f*(1+U(.5,1.)*u**1.4))/SR)*np.sin(np.pi*u**.45)**1.3*np.exp(-u*1.6)*v*.55)
+        for _ in range(int(U(2,6))):poe(x,t+N(U(0,.07)),bolha(U(380,1050),U(.2,.5))*U(.08,.24)*v)
+        poe(e,t,v*env(.5,.05,.16))
+    c=filt(estende(lento(fonte('coco.ogg')[N(.5):N(4.2)],2.3),n,1.1),('hp',130),('lp',750),('lp',1300),circ=True);m=filt(rosa(n,1.3),('hp',80),('lp',330),circ=True)
+    y=x+(ganho(c)*.085+ganho(m)*.03)*(.5+e)*np.clip(1+.25*suave(n,5),.4,1.8);v=np.sqrt(media(np.tile(y*y,3),N(.09))[n:2*n]);y=y/(v/v.mean()+.12)**.5;ogg('iogurte',filt(y,('hp',85),('ls',190,-4),('lp',2400),circ=True),-29.5,nit=.74,gira=True)
+FUNDO=4.2;CAUDA=2.4# coco: 4.2 s enchendo (0..1) + cauda "cheia" que gira em laco. som.gd usa os mesmos numeros
+@la('coco')
+def _():# fio fino numa garrafa de vidro: a coluna de ar encurta e a nota sobe
+    n=N(FUNDO+CAUDA+.4);b=ganho(filt(estende(fonte('coco.ogg')[N(.5):N(4.2)],n,.5),('hp',260),('lp',5000),circ=True));x=np.zeros(n);bolhas(x,130,560,3600,.5,.6)
+    s=b*.55+ganho(x)*1.+ganho(filt(rosa(n,1.),('hp',250),('lp',1900),circ=True))*.16;AR_=lambda q:343/(4*(.184-.126*q))
+    y=varre(s,np.arange(n)/SR/FUNDO,lambda q:[('hp',210+130*q),('pk',AR_(q),14,4.),('pk',AR_(q)*2.95,3,4),('lp',8000)],26);v=np.sqrt(media(y*y,N(.5)));y=y/(v+1e-6)
+    g=np.zeros(n)
+    for j in range(7):poe(g,N(.25+j*.55+U(-.1,.1)),bolha(AR_(min(1,(.25+j*.55)/FUNDO))*.55,.35,.8)*U(.5,1))
+    y+=ganho(g)*.35;k=N(.4);o=N(FUNDO);y=y[:N(FUNDO+CAUDA)].copy();w=np.linspace(0,1,k);y[-k:]=y[-k:]*np.cos(w*np.pi/2)+y[o-k:o]*np.sin(w*np.pi/2);a=N(.05);y[:a]*=np.linspace(0,1,a)**2;ogg('coco',y,-29.5,nit=1.2)
+@la('encher')
+def _():# agua num potinho que enche. O jogo sobe o tom de .85 a 1.25: trama densa e regular, sem gota que marque a volta, e folga no pico
+    n=N(3.2);b=ganho(filt(estende(fonte('coco.ogg')[N(.5):N(4.2)],n,.32),('hp',260),circ=True));x=np.zeros(n);bolhas(x,210,430,3000,.5,.8,None,(.05,.25),4.,True)
+    y=filt(b*.6+ganho(x),('hp',230),('pk',720,9,2.6),('pk',2050,3,3),('hs',2600,-2),('lp',8000),circ=True);v=np.sqrt(media(np.tile(y*y,3),N(.35))[n:2*n]);ogg('encher',y/v,-31,pico=.32,nit=1.15,gira=True)
+@la('esfrega')
+def _():# esponja com espuma no plastico: atrito macio, corpo da caixa, bolhinhas estourando
+    n=N(8);b=ganho(filt(estende(fonte('esfrega.ogg'),n,.5),('hp',300),('hs',1800,-4),('lp',3600),circ=True));a=1+.28*np.sin(2*np.pi*36*np.arange(n)/n+.8*suave(n,1))
+    x=np.zeros(n);bolhas(x,170,750,2800,.4,.6);r=ganho(filt(rosa(n,1.1),('hp',330),('lp',1300),circ=True))*np.clip(1+.4*suave(n,28),.2,2)
+    y=(b*.6+r*.65)*a+ganho(x)*.5;y=ressoa(y,caixa(330,.04),.25);ogg('esfrega',filt(y,('hp',220),('hs',2600,-3),('lp',4800),circ=True),-31,nit=1.3,gira=True)
+@la('arrasto')
+def _():# lancheira oca arrastada no balcao: toquinhos no veio da madeira, prende e solta macio, a caixa respondendo por dentro
+    n=N(3.4);p=np.zeros(n);x=np.zeros(n);s=np.zeros(n);q=int(17*n/SR);k=int(230*n/SR);M=[caixa(U(270,360),.035) for _ in range(8)]+[balcao(U(200,280),.045) for _ in range(4)]
+    for j in range(q):# cada soltada: um empurrao de atrito e um toque surdo da caixa
+        i=(j+U(-.05,.85))/q*n;v=U(.55,1);poe(p,i,v*env(.16,U(.010,.018),U(.022,.040)));poe(s,i,bate(U(3.6,5.5),caixa(U(215,265),.06),v,.25))
+    p=.42+.85*p
+    for j in range(k):i=int((j+rg.random())/k*n)%n;poe(x,i,bate(U(1.,2.6),M[rg.integers(12)],U(.45,1)*p[i],.7,.05))
+    b=ganho(filt(rosa(n,1.),('hp',230),('lp',1500),circ=True))*p;y=ganho(x)+ganho(s)*.42+ganho(b)*.55
+    y=ressoa(y,[(252,.07,.8),(368,.065,.9),(545,.05,.6),(830,.03,.3)],.30);y=filt(y,('hp',150),('ls',260,-5),('pk',3000,-3,.8),('lp',6500),circ=True)
+    v=np.sqrt(media(np.tile(y*y,3),N(.5))[n:2*n]);ogg('arrasto',y/v,-31,pico=.32,nit=1.12,gira=True)
+@la('casca')
+def _():# fibra umida soltando: rasguinhos curtos, nunca chiado
+    n=N(7.5);x=np.zeros(n);M=[chapa(U(330,480),.020,7,.7,.4) for _ in range(12)]
+    for _ in range(int(46*n/SR)):poe(x,rg.integers(n),bate(U(.9,2.2),M[rg.integers(12)],min((1-rg.random())**(-1/1.7),5)/3,.6,.05))
+    c=fonte('cardboard_cut.wav');b=ganho(filt(estende(lento(c,2.3),n,.45),('hp',240),('hs',1500,-4),('lp',6000),circ=True));u=np.zeros(n);bolhas(u,14,420,1000,.5,.8)
+    m=ganho(filt(rosa(n,1.2),('hp',220),('lp',1100),circ=True));ogg('casca',filt((ganho(x)*1.+b*.5+m*.3)*np.clip(1+.22*suave(n,7),.4,1.7)+ganho(u)*.18,('hp',180),('lp',7000),circ=True),-33,pico=.34,nit=1.25,gira=True)
+def assobio(P,d,v=1.,h=.10):# passarinho: contorno de frequencia por pontos (kHz)
+    n=N(d);u=np.linspace(0,1,n);f=np.interp(u,np.linspace(0,1,len(P)),P)*1000;f=np.convolve(np.pad(f,200,'edge'),sino_(401)/sino_(401).sum(),'valid')[:n];p=2*np.pi*np.cumsum(f)/SR;return (np.sin(p)+h*np.sin(2*p))*np.sin(np.pi*u**.6)**.9*v
+def espalha(x,ir,q):return np.array([c*.8+conv(c,ir[i],True)*q for i,c in enumerate(x)])
+AR=[_ir(1.3,3000,300,21),_ir(1.3,3000,300,22)]
+@la('amb_passaros')
+def _():# 30 s: gravacao real bem baixa + bem-te-vi, sabia e pardais ao longe
+    n=N(30);s=filt(fonte('amb_passaros.ogg'),('hp',2300),('hp',1900),('lp',6000));X=[estende(s,n,1.9,False) for _ in(0,1)];br=[ganho(filt(rosa(n,1.5),('hp',130),('lp',520),circ=True))*np.clip(1+.45*suave(n,.25),.25,2) for _ in(0,1)];A=np.zeros((2,n))
+    def canta(t,pan,y):
+        for c,g in((0,np.cos((pan+1)*np.pi/4)),(1,np.sin((pan+1)*np.pi/4))):poe(A[c],N(t),y*g)
+    for t,pan,v in((3.2,-.5,.8),(5.0,-.5,.65),(17.4,.6,.5),(26.1,-.3,.55)):
+        for o,P,d in((0,(2.0,2.35,2.1),.13),(.17,(2.3,2.6,2.45),.11),(.31,(2.5,3.05,2.75,2.2),.30)):canta(t+o,pan,assobio(P,d,v))
+    for t,pan,v in((8.6,.4,.5),(13.2,.15,.6),(21.3,-.6,.45)):
+        o=0
+        for _ in range(int(U(5,8))):f=U(1.7,2.5);d=U(.12,.24);canta(t+o,pan,assobio((f,f*U(1.02,1.18),f*U(.85,1.05)),d,v*U(.6,1),.05));o+=d+U(.05,.14)
+    for _ in range(9):
+        t=U(0,30);pan=U(-.9,.9);v=U(.08,.2)
+        for q in range(int(U(2,6))):f=U(2.9,3.6);canta(t+q*U(.13,.2),pan,assobio((f,f*1.12,f*.86),.07,v))
+    A=np.array([filt(c,('lp',3300),circ=True) for c in A]);ogg('amb_passaros',espalha(np.array([X[i]*.012+br[i]*.022+A[i]*.5 for i in(0,1)]),AR,.8),-40,2.5,gira=True)
+def ondas(n,P):# cada onda: chega, quebra e puxa a areia
+    e=np.zeros(n);f=np.zeros(n);t=T(9)
+    for o,v in P:poe(e,N(o),v*(t/3.2)**2*np.exp(2-2*t/3.2));poe(f,N(o+.9),v*(t/3.6)**3*np.exp(3-3*t/3.6))
+    return e,f
+def mar(n,P,br=1.):
+    s=fonte('amb_mar.ogg');R=[]
+    for _ in(0,1):e,f=ondas(n,P);R.append(ganho(filt(rosa(n,1.6),('hp',55),('lp',330),circ=True))*(.25+e)*.9+ganho(filt(rosa(n,1.1),('hp',250),('lp',900),circ=True))*(.06+f)*.45*br+ganho(filt(estende(s,n,1.7),('hp',120),('lp',900),circ=True))*(.1+f)*.3*br)
+    return np.array(R)
+@la('amb_mar')
+def _():ogg('amb_mar',mar(N(27),((0,.8),(8.4,1.),(18.2,.9))),-39.5,2,gira=True)
+@la('amb_geladeira')
+def _():
+    n=N(10);t=np.arange(n)/SR;h=sum(g*np.sin(2*np.pi*f*t+U(0,6)) for f,g in((60,.7),(120,1.),(120.3,.35),(180,.35),(240,.22),(300,.08)));x=ganho(h)*(1+.08*np.sin(2*np.pi*.2*t))+ganho(filt(rosa(n,1.5),('hp',90),('lp',380),circ=True))*.45;ogg('amb_geladeira',filt(x,('hp',55),('lp',700),circ=True),-42,gira=True)
+@la('noite')
+def _():# grilos longe, mar quase nada
+    n=N(28);A=np.zeros((2,n))
+    for f,per,pan,v,s in((3650,.83,-.6,1.,3),(3980,1.07,.5,.7,4),(3420,1.31,.1,.45,2)):
+        t=U(0,.5)
+        while t<27.6:
+            if (t*.11+pan)%1<.8:
+                for q in range(s):
+                    k=N(.021);g=np.sin(2*np.pi*f*U(.998,1.002)*np.arange(k)/SR)*sino_(k)*v*U(.8,1)
+                    for c in(0,1):poe(A[c],N(t+q*.036),g*np.sqrt(.5+(-.5 if c==0 else .5)*pan))
+            t+=per*U(.9,1.12)
+    A=np.array([filt(c,('lp',3000),circ=True) for c in A]);m=mar(n,((2,.7),(11.5,.9),(20.8,.8)),.5);ogg('noite',espalha(A*.35,AR,1.1)+m/m.std()*.16,-41,2,gira=True)
+# ---------------------------------------------------------------- musica: a melodia do jogo (composicao propria) e seus instrumentos
+hz=lambda m:440*2**((m-69)/12);MEL=[67,69,72,76,74,72,69,72]# sol la do mi re do la do
+CX=[(98,.12,.7),(187,.10,1.),(262,.07,.6),(410,.05,.35),(590,.03,.2)]# caixa de madeira dos instrumentos
+def parciais(n,L):t=T(n);return sum(a*np.sin(2*np.pi*f*t+U(0,.3))*np.exp(-6.91*t/d) for f,a,d in L if f<9000)
+def liso(x,a):k=N(a);x[:k]*=.5-.5*np.cos(np.pi*np.arange(k)/k);b=len(x)//4;x[-b:]*=np.linspace(1,0,b)**2;return x
+def kalimba(m,v,n=2.6):# lamina: fundamental limpa, sobretom inarmonico curto, polegar e caixa
+    f=hz(m)*U(.9992,1.0008);t6=2.3*(330/f)**.45;x=parciais(n,[(f,1,t6),(f*1.0016,.22,t6*.8),(f*2.004,.10*v,t6*.4),(f*3.01,.035*v,t6*.25),(f*5.42,.17*v,.17),(f*8.1,.05*v,.06)])
+    return soma((0,liso(x*v,.0022)),(0,bate(U(2.4,3.4),CX,.30*v,.2)))
+def piano(m,v,n=5.2):# piano de feltro: duas cordas, martelo macio, agudos morrem antes
+    f=hz(m);B=.00035*(f/262)**1.2;L=[];t6=5.5*(262/f)**.6
+    for k in range(1,13):
+        a=k**-.7*np.exp(-k*(.62-.22*v)*(f/330)**.35)*(.35+abs(np.sin(k*np.pi*.12)))*U(.85,1.15);g=f*k*np.sqrt(1+B*k*k);d=t6/(1+.38*(k-1));L+=[(g*.99975,a,d),(g*1.00028,a*.55,d*1.5)]
+    return soma((0,liso(parciais(n,L)*v*1.05,.006)),(0,bate(U(7,9),[(72,.10,1),(140,.07,.6),(230,.04,.3)],.45*v,.12)))
+def violao(m,v,n=2.6):# nailon: posicao do dedo, corpo e a polpa do dedo na corda
+    f=hz(m);t6=2.6*(196/f)**.55;p=U(.17,.21);L=[(f*k*np.sqrt(1+.00006*k*k),np.sin(np.pi*k*p)/k**1.15*np.exp(-k*(.17-.07*v)),t6/(1+.10*(k-1)**1.35)) for k in range(1,18)]
+    x=parciais(n,L)*1.9*v;x=x+conv(x,corpo([(104,.10,1),(209,.08,.8),(395,.05,.4)],.15),cauda=False)*.01;return soma((0,liso(x,.0028)),(0,ruido(.03,300,1900,.006,.008,1.2)*.16*v),(.004,bate(3,CX,.18*v,.2)))
+def caixinha(m,v,n=3.4):# pente de aco pequenino, bem suave
+    f=hz(m);t6=3.*(1000/f)**.35;return soma((0,liso(parciais(n,[(f,1,t6),(f*1.0012,.35,t6*.9),(f*2.003,.06*v,t6*.4),(f*2.76,.09*v,.5),(f*6.27,.08*v,.12)])*v*.8,.0018)),(0,bate(1.4,presilha(900,.02),.05*v)))
+def baixo(m,v,n=2.6):f=hz(m);return liso(parciais(n,[(f,1,2.4),(f*2,.34,1.3),(f*3,.12,.7),(f*4,.05,.4)])*v,.012)
+def toque(f,m,v):# todo instrumento sai no mesmo volume para a mesma forca, com os agudos um pouco mais leves
+    s=f(m,v);return s*v*2**(-(m-60)/12*.2)*10**((-8-db(np.sqrt(media(K(s)**2,N(.05)).max())))/20)
+INS={'k':(kalimba,-.18,1.),'p':(piano,.10,.95),'v':(violao,-.34,.85),'c':(caixinha,.36,.95),'b':(baixo,0,.8)}
+SL=[_ir(1.9,4200,220,31,((11,.25),(19,.18),(31,.12))),_ir(1.9,4200,220,32,((13,.25),(23,.16),(29,.13)))]# sala da musica, estereo
+def toca(P,bpm,dur,rit=(1e9,0),molhado=.30,brilho=5200):# P=[(tempo,nota,forca,instrumento)]; toque humano: quase no tempo, forca viva
+    y=np.zeros((2,N(dur)));B=60/bpm
+    for b,m,v,k in P:
+        f,pan,g=INS[k];t=.02+B*(b+rit[1]*max(0,b-rit[0])**2)+abs(rg.normal(0,.009));s=toque(f,m,float(np.clip(v*rg.normal(1,.06),.05,1)))*g;pan=np.clip(pan+(m-67)*.008,-.6,.6);i=N(t);q=min(len(s),y.shape[1]-i)
+        if q>0:
+            for c,w in((0,np.cos((pan+1)*np.pi/4)),(1,np.sin((pan+1)*np.pi/4))):y[c,i:i+q]+=s[:q]*w
+    y=np.array([filt(c,('hp',55),('ls',190,-5),('hs',3500,-3),('lp',brilho)) for c in y]);y=np.array([c+conv(filt(y[i]*.7+y[1-i]*.3,('hp',180)),SL[i],cauda=False)*molhado for i,c in enumerate(y)])
+    k=N(min(2.2,dur*.2));y[:,-k:]*=(.5+.5*np.cos(np.pi*np.arange(k)/k))**1.3;return y
+def linha(b,S,v,k,o=0):# S=[(duracao,nota ou None)]
+    R=[];tt=sum(d for d,_ in S);b0=b
+    for d,m in S:
+        if m:R.append((b,m+o,v*(1.05 if d>=1.5 else .95)*(.88+.2*np.sin(np.pi*min(1,(b-b0)/tt+.12))),k))
+        b+=d
+    return R
+def arp(b,ac,v,k,passo=.5,ordem=(0,1,2,3,2,1)):return [(b+i*passo,ac[j%len(ac)],v*(1.12 if i==0 else .86+.05*(i%2)),k) for i,j in enumerate(ordem)]
+def bloco(b,ac,v,k,abre=.045):return [(b+i*abre,m,v*(1 if i in(0,len(ac)-1) else .8),k) for i,m in enumerate(ac)]
+DO=[48,55,60,64];LAm=[45,52,57,60];FA=[41,53,57,64];SOL=[43,55,59,62];REm=[50,57,60,65];DOmi=[52,55,60,67];FA9=[41,53,57,60,67]
+MU={}
+def mu(nome,alvo,q=4):
+    def r(f):MU[nome]=(f,alvo,q);return f
+    return r
+A3=[(1,67),(1,69),(1,72),(2,76),(1,74),(2,72),(1,69),(3,72)]# o tema em tres por quatro
+@mu('musica_0',-30)
+def _():return toca(linha(0,[(1,67),(1,69),(1.5,72),(2.5,76),(1,74),(1,72),(1,69),(3,72)],.75,'k')+[(0,48,.45,'b'),(3.5,45,.4,'b'),(3.5,57,.3,'v'),(4,60,.28,'v'),(7,53,.4,'b'),(8,57,.28,'v'),(9,48,.4,'b'),(9.5,64,.25,'v')],62,16)
+@mu('musica_1',-30)
+def _():return toca(sum([arp(b,a,.42,'v') for b,a in((0,FA),(3,DO),(6,REm),(9,SOL))],[])+bloco(12,[48,55,60,67],.42,'v',.07)+linha(3,[(1.5,76),(1.5,72)],.42,'c')+linha(9,[(1.5,74),(1.5,71),(3,72)],.42,'c'),66,18)
+@mu('musica_2',-30.5)
+def _():return toca(bloco(0,[41,57,60],.42,'p')+linha(.5,[(1,72),(1,69),(2,67)],.5,'p')+bloco(4.5,[40,55,60],.38,'p')+linha(5,[(1,72),(1,74),(2.5,76)],.52,'p')+bloco(9,[45,52,60],.36,'p')+linha(9.5,[(1,74),(1,72),(3,69)],.45,'p')+bloco(14,[41,53,60,67],.34,'p'),58,21,(10,.012))
+@mu('musica_3',-31)
+def _():return toca(linha(0,[(1,79),(1,81),(1.5,84),(3.5,88)],.38,'c')+linha(7,[(1,86),(1,84),(1.5,81),(3,84)],.34,'c')+[(3.5,60,.20,'k'),(4,67,.17,'k'),(10.5,53,.18,'k'),(11,60,.17,'k'),(11.5,69,.15,'k')],64,16)
+@mu('musica_4',-30)
+def _():return toca(linha(0,[(.5,60),(.5,64),(1.5,67),(.5,69),(.5,72),(3,76)],.62,'k')+linha(6.5,[(.5,74),(.5,72),(1.5,69),(.5,67),(.5,64),(3,67)],.55,'k')+[(0,48,.4,'b'),(3.5,57,.28,'v'),(4,60,.26,'v'),(4.5,64,.26,'v'),(6.5,41,.36,'b'),(10,55,.26,'v'),(10.5,60,.25,'v'),(11,48,.34,'b')],60,17)
+@mu('musica_5',-30)
+def _():return toca(sum([arp(b,a,.36,'v') for b,a in((0,DO),(3,LAm),(6,FA),(9,DO))],[])+linha(0,A3,.6,'k')+[(12,48,.34,'b'),(12.1,67,.25,'v')],70,16,(9,.015))
+@mu('musica_6',-30.5)
+def _():return toca(linha(0,[(1.5,76),(.5,74),(2,72)],.5,'p')+bloco(0,[45,57,60],.32,'p')+linha(4,[(1.5,74),(.5,72),(2,69)],.46,'p')+bloco(4,[41,53,60],.32,'p')+linha(8,[(1,67),(1,69),(2.5,72)],.46,'p')+bloco(10,[48,55,64],.30,'p')+linha(11,[(1,84),(2,79)],.24,'c'),60,19,(8,.01))
+@mu('musica_7',-30.5)
+def _():return toca(sum([arp(b,a,.40,'v',.5,(0,2,1,3)) for b,a in((0,LAm),(2,FA),(4,DO),(6,REm),(8,LAm),(10,FA))],[])+linha(4,[(1,67),(1,69),(2,72)],.48,'k')+linha(8,[(1.5,76),(.5,74),(2,72)],.5,'k')+bloco(12,[48,55,60,64],.36,'v',.08)+[(13,79,.22,'c')],62,19)
+@mu('tema_dia',-27,4)
+def _():# manha clara e aguda -> tarde dourada, grave e larga
+    P=linha(0,[(.5,79),(.5,81),(1,84),(1,88),(.5,86),(.5,84)],.46,'c')+linha(0,[(.5,67),(.5,69),(1,72),(1,76),(.5,74),(.5,72)],.60,'k')+arp(0,[60,67,72,76],.42,'v',.5,(0,1,2,3,2,1,2,1))
+    P+=linha(4,[(.5,81),(1.5,84),(.5,86),(.5,84),(1,81)],.40,'c')+linha(4,[(.5,69),(1.5,72),(.5,74),(.5,72),(1,69)],.60,'k')+arp(4,[57,64,69,72],.42,'v',.5,(0,1,2,3,2,1,2,1))
+    P+=linha(8,[(1,72),(1,69),(1,67),(1,69)],.60,'k')+arp(8,[53,57,60,69],.42,'v',.5,(0,1,2,3,2,1,2,1))+[(8,41,.42,'b'),(10,48,.34,'b')]
+    P+=linha(12,[(1,67),(1,64),(2,62)],.50,'p')+arp(12,[43,55,59,62],.38,'v',.5,(0,1,2,3,2,1,2,1))+[(12,43,.42,'b')]
+    P+=bloco(16,[48,55,60,62,64],.46,'p',.07)+bloco(16.1,[48,55,64],.34,'v',.09)+[(16,36,.42,'b'),(17.2,67,.34,'p'),(18.2,72,.30,'k')]
+    return toca(P,112,14.6,(11,.016),.30,5600)
+@mu('tema_desenho',-27.5,4)
+def _():# so piano de feltro: o tema devagar, com um eco de caixinha no fim
+    P=linha(0,[(.75,67),(.75,69),(1,72),(2,76),(.75,74),(.75,72),(1.25,69),(2,72)],.56,'p')+bloco(1.5,[41,53,60],.36,'p',.06)+bloco(4.5,[43,55,62],.32,'p',.06)+bloco(6,[45,52,60],.32,'p',.06)+bloco(7.25,[41,53,57],.34,'p',.06)+bloco(8.75,[48,55,64],.30,'p',.09)+[(3.5,60,.2,'p'),(9.6,79,.20,'c'),(10.2,84,.17,'c')]
+    return toca(P,70,13,(6,.012),.36,4800)
+@mu('tema_fim',-27.5,4)
+def _():# acalanto completo: 16 compassos de tres
+    B3=[(1,67),(1,69),(1,72),(2,76),(1,79),(2,81),(1,79),(3,74)];C3=[(2,76),(1,72),(3,69),(1,69),(1,72),(1,74),(3,67)]
+    AC=[DO,LAm,FA,DO,FA,DOmi,REm,SOL,LAm,FA,REm,SOL,DO,LAm,FA,DO];P=[]
+    BX=[36,45,41,48,41,40,38,43,45,41,38,43,36,45,41,36]
+    for i,a in enumerate(AC):
+        if i<4 or 12<=i<15:P+=[(i*3+1,a[2],.24,'v'),(i*3+2,a[1] if i%2 else a[3],.21,'v')]
+        elif i<15:P+=arp(i*3,a,(.22,.24,.25,.23,.27,.29,.26,.23)[i-4],'v',.5,(0,1,2,3,2,3) if i==4 else (0,1,2,3,2,1) if i%2==0 else (0,2,1,3,2,1))
+        P.append((i*3,BX[i],.26 if i<4 or i>11 else .32,'b'))
+    P+=linha(0,A3,.55,'k')+linha(12,B3,.55,'p')+linha(24,C3,.60,'p')+linha(24,C3,.24,'k',12)+linha(36,A3,.36,'c',12)+linha(36,A3,.40,'p')+bloco(45,[48,55,60,64],.34,'p',.09)+[(46.2,79,.2,'c'),(47,84,.17,'c')]
+    return toca(P,80,43,(39,.011),.34,4800)
+def nota(i):# a mesma kalimba, seca o bastante para o arpejo
+    x=kalimba(MEL[i],.62,1.6);x=filt(x,('hs',3500,-3),('lp',5200));x=sala(x,.10);k=N(.7);x=x[:N(1.35)];x[-k:]*=np.linspace(1,0,k)**2;return x
+# ---------------------------------------------------------------- linha de comando
+TODOS=lambda:list(EF)+list(LA)+list(MU)+['nota']
+def faz(n):
+    if n in EF:
+        f,alvo,k,q,nit=EF[n]
+        for i in range(k):semente('%s_%d'%(n,i),1. if k>2 else .4);x=np.asarray(f(i));wav(D+'/%s_%d.wav'%(n,i),acaba(sala(x,q) if q else x,alvo+(U(-.8,.8) if k>2 else 0),nit))
+    elif n in LA:semente(n);LA[n]()
+    elif n in MU:f,alvo,q=MU[n];semente(n);ogg(n,f(),alvo,q)
+    elif n=='nota':
+        for i in range(8):semente('nota_%d'%i);wav(D+'/nota_%d.wav'%i,acaba(nota(i),-18.5))
+    else:sys.exit('nao conheco: '+n)
+    return n
+if __name__=='__main__':
+    q=sys.argv[1:] or TODOS()
+    with Pool() as p:
+        for n in p.imap_unordered(faz,q,1):print(n,end=' ',flush=True)
+    print()

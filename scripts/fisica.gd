@@ -1,0 +1,204 @@
+class_name Fisica extends Node3D
+## Um corpo rigido por tras de cada objeto. Nada entra em nada.
+## FIXO: o no manda e o corpo acompanha (animacoes). MAO: o corpo persegue a mao. SOLTO: gravidade, empurrao e atrito.
+enum {FIXO, MAO, SOLTO}
+const G := 62.0 ## 1 unidade = 3 cm: gravidade maior que a real pareceria pedra, menor pareceria lua
+const FOLGA := 0.07
+var j: Jogo
+var c := {} ## no -> {corpo, modo, som, livre, r, ant, atual}
+var _estatico := StaticBody3D.new()
+var _mudo := 0.6
+func _init(jogo: Jogo) -> void: j = jogo
+func _ready() -> void:
+	process_priority = -10
+	_estatico.physics_material_override = _mat(0.7, 0.05)
+	add_child(_estatico)
+static func _mat(atrito: float, pulo: float) -> PhysicsMaterial:
+	var m := PhysicsMaterial.new()
+	m.friction = atrito; m.bounce = pulo
+	return m
+func bloco(centro: Vector3, tam: Vector3) -> void: ## parte parada da cozinha
+	var s := CollisionShape3D.new()
+	var b := BoxShape3D.new()
+	b.size = tam
+	s.shape = b; s.position = centro
+	_estatico.add_child(s)
+## forma oca (tigela, caixa): malha exata, so para corpos que nao caem
+static func oca(m: Mesh) -> Shape3D:
+	var f := m.create_trimesh_shape()
+	f.backface_collision = true
+	return f
+static var _cache := {}
+static func _formas(n: Node3D) -> Array: ## [[forma, transformacao local]]
+	if n is Banana: return (n as Banana).formas()
+	var r: Array = []
+	var l: Array = n.find_children("*", "MeshInstance3D", true, false)
+	if n is MeshInstance3D: l.append(n)
+	for m: MeshInstance3D in l:
+		if m.mesh == null or m.has_meta("sem_corpo"): continue
+		if not _cache.has(m.mesh): _cache[m.mesh] = m.mesh.create_convex_shape(true, true)
+		var t := Transform3D.IDENTITY
+		var p: Node3D = m
+		while p != n: t = p.transform * t; p = p.get_parent()
+		r.append([_cache[m.mesh], t])
+	return r
+## som = familia do toque (mole, plastico, madeira, metal). livre = pode tombar
+func poe(n: Node3D, som := "mole", massa := 1.0, livre := false, formas: Array = []) -> void:
+	if c.has(n): return
+	var b := RigidBody3D.new()
+	b.freeze = true; b.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
+	b.mass = massa; b.gravity_scale = G / 9.8
+	b.continuous_cd = true; b.can_sleep = true
+	b.linear_damp = 1.2; b.angular_damp = 4.0
+	b.physics_material_override = _mat(0.55, 0.12)
+	b.contact_monitor = true; b.max_contacts_reported = 4
+	for f: Array in (formas if not formas.is_empty() else _formas(n)):
+		var s := CollisionShape3D.new()
+		s.shape = f[0]; s.transform = f[1]
+		b.add_child(s)
+	b.transform = _reto(n) # antes de entrar na cena: senao ele passa um instante na origem, dentro da lancheira
+	add_child(b)
+	c[n] = {"corpo": b, "modo": FIXO, "som": som, "livre": livre, "ant": b.global_transform, "atual": b.global_transform, "vel": 0.0, "bateu": 0.0, "lim": Pecas.limites(n)}
+	b.body_entered.connect(_bateu.bind(n))
+func tira(n: Node3D) -> void:
+	if not c.has(n): return
+	(c[n].corpo as Node).queue_free()
+	c.erase(n)
+static func _reto(n: Node3D) -> Transform3D: return Transform3D(n.global_basis.orthonormalized(), n.global_position)
+func tem(n: Node3D) -> bool: return c.has(n)
+func modo(n: Node3D, m: int) -> void:
+	if not c.has(n) or c[n].modo == m: return
+	var d: Dictionary = c[n]
+	var b: RigidBody3D = d.corpo
+	d.modo = m
+	# na mao ou no balcao so gira em pe; preso ao no, acompanha qualquer inclinacao
+	b.axis_lock_angular_x = m != FIXO and not d.livre; b.axis_lock_angular_z = m != FIXO and not d.livre
+	if m == FIXO:
+		b.freeze = true
+		b.global_transform = _reto(n)
+	else:
+		b.global_transform = _reto(n)
+		b.freeze = false
+		b.gravity_scale = 0.0 if m == MAO else G / 9.8
+		b.linear_velocity = b.linear_velocity.limit_length(9.0) if m == SOLTO else Vector3.ZERO
+		b.angular_velocity = Vector3.ZERO
+		b.linear_damp = 0.0 if m == MAO else 1.2
+		b.sleeping = false
+	d.ant = b.global_transform; d.atual = d.ant
+func larga(n: Node3D) -> void: modo(n, SOLTO)
+func dorme(n: Node3D, v := true) -> void: ## encaixado na lancheira: a grade ja garante o espaco
+	if c.has(n): c[n]["dorme"] = v; c[n].corpo.process_mode = Node.PROCESS_MODE_DISABLED if v else Node.PROCESS_MODE_INHERIT
+func puxa(n: Node3D, alvo: Vector3, forca := 20.0) -> void: ## a mao puxa com mola, sem teleporte
+	var b: RigidBody3D = c[n].corpo
+	b.sleeping = false
+	b.linear_velocity = ((alvo - b.global_position) * forca).limit_length(95.0)
+func _physics_process(dt: float) -> void:
+	_mudo = maxf(0.0, _mudo - dt)
+	for n: Variant in c.keys():
+		if not is_instance_valid(n) or (n as Node).is_queued_for_deletion():
+			(c[n].corpo as Node).queue_free(); c.erase(n); continue
+		var d: Dictionary = c[n]
+		if d.get("dorme", false): continue
+		var b: RigidBody3D = d.corpo
+		d.ant = d.atual
+		d.bateu = maxf(0.0, d.bateu - dt)
+		match d.modo:
+			FIXO:
+				var v: bool = (n as Node3D).is_visible_in_tree()
+				var q := _reto(n)
+				if not q.is_equal_approx(b.global_transform): b.global_transform = q
+				b.collision_layer = 1 if v else 0; b.collision_mask = 1 if v else 0
+			MAO: b.global_basis = _reto(n).basis
+			SOLTO:
+				if b.global_position.y < -6.0: b.global_position = Vector3(-7.4, 1.0, 1.0); b.linear_velocity = Vector3.ZERO
+		d.vel = b.linear_velocity.length()
+		d.atual = b.global_transform
+func _process(_dt: float) -> void:
+	var f := Engine.get_physics_interpolation_fraction()
+	for n: Variant in c:
+		if not is_instance_valid(n) or c[n].modo == FIXO: continue
+		var d: Dictionary = c[n]
+		var p: Vector3 = (d.ant as Transform3D).origin.lerp((d.atual as Transform3D).origin, f)
+		if d.modo == SOLTO:
+			var q := (d.ant as Transform3D).basis.get_rotation_quaternion().slerp((d.atual as Transform3D).basis.get_rotation_quaternion(), f)
+			n.global_basis = Basis(q).scaled_local((n as Node3D).scale)
+		n.global_position = p
+func _bateu(_o: Node, n: Node3D) -> void:
+	if _mudo > 0.0 or not c.has(n): return
+	var d: Dictionary = c[n]
+	if d.modo == FIXO or d.bateu > 0.0 or d.vel < 1.6: return
+	d.bateu = 0.12
+	Som.toca_em("toque_" + d.som, j.lado(n.global_position), clampf(d.vel * 0.05, 0.12, 0.7))
+# ---------------------------------------------------------------- consultas
+func caixa(n: Node3D) -> AABB: return n.global_transform * ((c[n].lim as AABB) if c.has(n) else Pecas.limites(n))
+## altura do que ha embaixo de n se ele estivesse em p
+func topo(n: Node3D, p: Vector3) -> float:
+	var a := caixa(n)
+	var m := Vector2(a.size.x, a.size.z) * 0.5
+	var of := a.get_center() - n.global_position
+	var t := 0.0
+	for o: Variant in c:
+		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree() or (o as Node).has_meta("ignora_topo") or n.is_ancestor_of(o): continue
+		var b := caixa(o)
+		var k := b.get_center()
+		var dx := absf(k.x - p.x - of.x) - (m.x + b.size.x * 0.5)
+		var dz := absf(k.z - p.z - of.z) - (m.y + b.size.z * 0.5)
+		if dx < 0.25 and dz < 0.25: ## comeca a subir um pouco antes de chegar
+			var perto := 1.0 - clampf(maxf(dx, dz) / 0.25, 0.0, 1.0)
+			t = maxf(t, b.end.y * perto)
+	return t
+func livre(n: Node3D, p: Vector3) -> bool:
+	var a := caixa(n)
+	var m := Vector2(a.size.x, a.size.z) * 0.5
+	var of := a.get_center() - n.global_position
+	for o: Variant in c:
+		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree() or (o as Node).has_meta("chao"): continue
+		var b := caixa(o)
+		var k := b.get_center()
+		if absf(k.x - p.x - of.x) < m.x + b.size.x * 0.5 + FOLGA and absf(k.z - p.z - of.z) < m.y + b.size.z * 0.5 + FOLGA: return false
+	return true
+## lugar vago mais perto de p dentro da area (x0, z0, x1, z1)
+func vaga(n: Node3D, p: Vector3, area: Rect2) -> Vector3:
+	var b := Vector3(clampf(p.x, area.position.x, area.end.x), 0, clampf(p.z, area.position.y, area.end.y))
+	for i in 220:
+		var r := 0.17 * sqrt(float(i)) * 1.6
+		var q := b + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * r
+		if area.has_point(Vector2(q.x, q.z)) and livre(n, q):
+			q.y = chao(q)
+			return q
+	b.y = chao(b)
+	return b
+func chao(p: Vector3) -> float: ## balcao ou tabua
+	for o: Variant in c:
+		if is_instance_valid(o) and (o as Node).has_meta("chao"):
+			var b := caixa(o)
+			if p.x > b.position.x and p.x < b.end.x and p.z > b.position.z and p.z < b.end.z: return b.end.y
+	return 0.0
+## para o robo de teste: pares que se atravessam mais que o tolerado
+var onde := Vector3.ZERO ## ponto do ultimo cruzamento, para o relatorio do teste
+var quem: Node3D
+var outro := Vector3.ZERO
+func cruzados(tol := 0.10) -> Array:
+	var r: Array = []
+	var e := get_world_3d().direct_space_state
+	for n: Variant in c:
+		if not is_instance_valid(n) or not (n as Node3D).is_visible_in_tree() or c[n].get("dorme", false): continue
+		var d: Dictionary = c[n]
+		for s in (d.corpo as Node).get_children():
+			if not s is CollisionShape3D or (s as CollisionShape3D).shape is ConcavePolygonShape3D: continue
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = (s as CollisionShape3D).shape; q.transform = (s as CollisionShape3D).global_transform
+			q.exclude = [(d.corpo as RigidBody3D).get_rid()]
+			var p := e.collide_shape(q, 8)
+			for i in range(0, p.size(), 2):
+				if p[i].distance_to(p[i + 1]) > tol:
+					var g := e.intersect_shape(q, 4)
+					var nomes := g.map(func(x: Dictionary) -> String: return _nome(x.collider))
+					r.append("%s x %s %.2f" % [n.name, ",".join(nomes), p[i].distance_to(p[i + 1])]); onde = p[i]; quem = n; outro = (g[0].collider as Node3D).global_position if not g.is_empty() else Vector3.ZERO
+					break
+	return r
+func _nome(b: Object) -> String:
+	if b == _estatico: return "BALCAO"
+	for n: Variant in c:
+		if is_instance_valid(n) and c[n].corpo == b: return n.name
+	return "?"

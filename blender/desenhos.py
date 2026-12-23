@@ -1,4 +1,4 @@
-# Desenhos 2D do jogo (adesivos, desenho da menina, azulejo, paisagem). uso: python3 blender/desenhos.py
+# Desenhos 2D do jogo (adesivos e bottoms). uso: python3 blender/desenhos.py
 import os,sys,math,random;D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D);import lapis;from lapis import*
 A=D+'/../arte/';random.seed(4)
 def el(x,y,a,b,n=60,r=0,a0=0,a1=6.2832):return[(x+a*math.cos(t)*math.cos(r)-b*math.sin(t)*math.sin(r),y+a*math.cos(t)*math.sin(r)+b*math.sin(t)*math.cos(r))for t in[a0+(a1-a0)*i/n for i in range(n+1)]]
@@ -62,47 +62,6 @@ def _(q):
 for n,f in AD.items():q=Q();f(q);q.salva('ad_'+n)
 for n,(c,b)in{'bottom_a':('#e2513f','estrela'),'bottom_b':('#4fb3a6','sol'),'bottom_c':('#f2b63c','coracao')}.items():
     q=Q();q.f(el(0,0,.92,.92),'#d9d4c8');q.f(el(0,0,.86,.86),c);q.c.save();q.c.scale(.62,.62);AD[b](q);q.c.restore();q.f(el(-.42,.55,.26,.09,r=.6),'#ffffff');q.salva(n,False)
-# desenho da menina, 4 anos: vocês dois
-lapis.PX=150
-t=T(5,3.8,'#FBF6EA');L=lambda p,c,w=.07:t.giz(p,c,w)
-def tr(p,k=.05):return[(x+random.uniform(-k,k)*.4,y+random.uniform(-k,k)*.4)for x,y in p]
-L([(-2.4+i*.05,-1.35+.06*math.sin(i*.4))for i in range(97)],'#5fa04a',.12)
-for i in range(26):x=-2.3+i*.18;L([(x,-1.35),(x+random.uniform(-.08,.08),-1.35-random.uniform(.2,.4))],'#5fa04a',.08)
-L(tr(el(1.95,1.35,.36,.33)),'#f0b63a',.1);[L([(1.95+.5*math.cos(a),1.35+.5*math.sin(a)),(1.95+.75*math.cos(a+.1),1.35+.75*math.sin(a))],'#f0b63a',.08)for a in[i*.7+2.4 for i in range(6)]]
-def gente(x,y,s,c,cab):
-    t.hach(el(x,y-.62*s,.34*s,.42*s),c,.8,.07,.07,.7,1.0);L(tr(el(x,y-.62*s,.36*s,.44*s)),c,.07);L(tr(el(x,y,.34*s,.33*s)),'#7a4a2c',.07)
-    for i in range(16):a=.2+i*.17;L([(x+.3*s*math.cos(a),y+.28*s*math.sin(a)),(x+(.5+.1*random.random())*s*math.cos(a),y+(.42+.12*random.random())*s*math.sin(a))],cab,.07)
-    for d in(-1,1):t.ponto(x+d*.12*s,y+.05*s,.045*s,'#33241c');L([(x+d*.15*s,y-1.0*s),(x+d*.2*s,y-1.5*s)],'#7a4a2c',.07)
-    t.flush(.3);L([(x+.17*s*math.cos(k),y-.06*s+.15*s*math.sin(k))for k in[math.pi*1.05+i/10*math.pi*.9 for i in range(11)]],'#d9533f',.06)
-gente(-.85,.75,1.35,'#3f8f86','#4a2f20');gente(.75,-.15,.82,'#e2607a','#4a2f20');L([(-.4,.05),(0,-.25),(.48,-.55)],'#7a4a2c',.08);L([(-1.3,0),(-1.65,-.35)],'#7a4a2c',.08);L([(1.03,-.55),(1.35,-.3)],'#7a4a2c',.08)
-L(cor(.05,.95,.26),'#d9533f',.07);p=rr_=[(-2.1,-1.0),(-1.75,-1.0),(-1.75,-.75),(-2.1,-.75),(-2.1,-1.0)];t.hach(p,'#3fa596',.3,.05,.06,.8);L(p,'#2f7f74',.05);t.save(A+'desenho_menina.png')
-# azulejo (4x4, um lascado)
-n=1024;im=np.ones((n,n,3),'f4')*np.array([.93,.95,.93],'f4');su=ca.ImageSurface(ca.FORMAT_ARGB32,n,n);c=ca.Context(su);k=n/4
-for i in range(4):
-    for j in range(4):
-        c.save();c.translate((i+.5)*k,(j+.5)*k);c.scale(k/2,k/2);v=random.uniform(-.015,.015);c.rectangle(-.965,-.965,1.93,1.93);c.set_source_rgba(.955+v,.945+v,.90+v,1);c.fill()
-        c.set_source_rgba(.42,.66,.68,.55)
-        for q in range(4):
-            c.save();c.rotate(q*math.pi/2);c.arc(.965,.965,.52,math.pi,math.pi*1.5);c.set_line_width(.07);c.stroke();c.move_to(0,0);c.curve_to(.18,.12,.18,.34,0,.46);c.curve_to(-.18,.34,-.18,.12,0,0);c.fill();c.restore()
-        if(i,j)==(2,1):c.set_source_rgba(.80,.74,.64,1);c.move_to(.965,.965);c.line_to(.965,.60);c.line_to(.80,.68);c.line_to(.74,.82);c.line_to(.55,.965);c.close_path();c.fill()
-        c.restore()
-a=np.frombuffer(su.get_data(),np.uint8).reshape(n,n,4).astype('f4')/255;im=im*0+np.array([.70,.69,.64]);im=im*(1-a[...,3:])+a[...,2::-1];cv2.imwrite(A+'azulejo.webp',(im[...,::-1]*255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88])
-# paisagem: camadas em alfa (mar/areia/casas/coqueiros); o ceu e do shader
-w,h=1400,800;su=ca.ImageSurface(ca.FORMAT_ARGB32,w,h);c=ca.Context(su)
-def pol(p,cr,a=1):c.new_path();[c.line_to(*q)for q in p];c.close_path();c.set_source_rgba(*hx(cr),a);c.fill()
-pol([(0,430),(w,430),(w,640),(0,640)],'#3f9fae')
-for i in range(60):y=440+i*3.2;x=random.uniform(-50,w);l=random.uniform(40,220);pol([(x,y),(x+l,y+1),(x+l,y+3),(x,y+2.5)],'#8fd0d2',.45)
-pol([(0,600)]+[(x,585+14*math.sin(x*.008)+4*math.sin(x*.03))for x in range(0,w+1,10)]+[(w,h),(0,h)],'#eed8a8');pol([(0,604)]+[(x,582+14*math.sin(x*.008)+4*math.sin(x*.03))for x in range(0,w+1,10)][::-1]+[(0,592)],'#ffffff',.7)
-pol([(0,430)]+[(x,430-38*math.exp(-((x-1150)/190)**2)-22*math.exp(-((x-900)/120)**2))for x in range(0,w+1,10)]+[(w,430)],'#7fae86')
-for x,y,l,al,cr,te in((60,640,170,120,'#f0b9a0','#b5593c'),(250,655,140,100,'#a9d3cb','#b5593c'),(1130,650,190,125,'#f3d98f','#a9502f'),(980,670,130,90,'#e8a98d','#b5593c')):
-    pol([(x,y),(x+l,y),(x+l,y+al+80),(x,y+al+80)],cr);pol([(x-14,y+4),(x+l*.5,y-48),(x+l+14,y+4)],te);pol([(x+l*.18,y+34),(x+l*.40,y+34),(x+l*.40,y+74),(x+l*.18,y+74)],'#5f7f86');pol([(x+l*.62,y+40),(x+l*.84,y+40),(x+l*.84,y+al+80),(x+l*.62,y+al+80)],'#7c5a3c')
-def coq(x,y,H,s,cr='#4b8f4c'):
-    pt=[(x+s*30*(i/20)**2,y-H*i/20)for i in range(21)];pol([(a-7+i*.15,b)for i,(a,b)in enumerate(pt)]+[(a+7-i*.15,b)for i,(a,b)in enumerate(pt)][::-1],'#8a6442');tx,ty=pt[-1]
-    for a in(-.35,.25,.8,1.5,2.2,2.8,3.4):
-        up=[];dn=[]
-        for i in range(17):u=i/16;X=tx+125*u*math.cos(a);Y=ty-95*u*math.sin(a)+95*u*u;up.append((X,Y-15*math.sin(math.pi*u)));dn.append((X,Y+(13+9*(i%2))*math.sin(math.pi*u)))
-        pol(up+dn[::-1],cr)
-    for d in(-9,8,0):c.arc(tx+d,ty+8+abs(d)*.3,8,0,7);c.set_source_rgba(*hx('#6f8f3c'),1);c.fill()
-coq(470,800,430,1,'#4b8f4c');coq(860,800,350,-1,'#569a50');coq(395,800,300,-.7,'#5fa457')
-a=np.frombuffer(su.get_data(),np.uint8).reshape(h,w,4);cv2.imwrite(A+'paisagem.png',a)
+# o desenho da menina sai de desenho_menina.py
+# o azulejo agora sai de superficies.py e a vista da janela de paisagem.py (os dois rodam dentro do Blender)
 print('ok')

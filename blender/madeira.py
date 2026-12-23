@@ -1,3 +1,5 @@
+# ANTIGO: substituido por superficies.py. Rodar este arquivo estragaria as texturas novas.
+raise SystemExit("substituido por blender/superficies.py")
 # Balcao: tabuas com veio nitido e marcas de uso (cor, vista de cima). uso: python3 blender/madeira.py
 import os,re;RAIZ=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import sys;sys.argv=['x','1','1','x'];exec(open(RAIZ+'/blender/base_modelagem.py').read())

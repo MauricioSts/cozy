@@ -1,5 +1,5 @@
 {
- "banana": {"nome": "Banana", "som": "banana", "segmentos": 9, "altura": 2, "fragil": false, "sobra": "ponta_casca", "transforma": "cortar"},
+ "banana": {"nome": "Banana", "som": "banana", "segmentos": 9, "altura": 2, "fragil": false, "sobra": "pontinha", "transforma": "cortar"},
  "iogurte": {"nome": "Iogurte natural", "peca": "pote", "som": "pote", "celulas": [4, 4], "altura": 3, "fragil": false, "sobra": "pote_raspado"},
  "polvilho": {"nome": "Biscoito de polvilho", "peca": "polvilho", "som": "polvilho", "celulas": [2, 2], "altura": 1, "fragil": true, "sobra": "farelo"},
  "estrela": {"nome": "Batata-doce em estrelinhas", "peca": "estrela", "som": "batata", "celulas": [2, 2], "altura": 1, "fragil": false, "sobra": "estrela_mordida"},

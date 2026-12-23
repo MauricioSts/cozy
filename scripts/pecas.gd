@@ -7,8 +7,12 @@ static func malha(nome: String) -> Mesh:
 		var c: Node = (load("res://arte/%s.glb" % nome) as PackedScene).instantiate()
 		var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0] if not c is MeshInstance3D else c
 		_malhas[nome] = m.mesh
+		if c.has_meta("forma"): Fisica._cache[m.mesh] = c.get_meta("forma") # feitas na importacao (arte/ao_importar.gd)
+		if c.has_meta("pegada"): Contato.imagens[m.mesh] = c.get_meta("pegada")
 		c.free()
 	return _malhas[nome]
+const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.20, 0.05), "estrela": Color(0.42, 0.20, 0.05), "estrela_mordida": Color(0.42, 0.20, 0.05),
+	"polvilho0": Color(0.22, 0.17, 0.09), "polvilho1": Color(0.22, 0.17, 0.09), "polvilho2": Color(0.22, 0.17, 0.09), "folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03)}
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
@@ -21,18 +25,28 @@ static func material(nome: String) -> StandardMaterial3D:
 		s.metallic_texture = o
 		s.metallic_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_BLUE
 		s.metallic = 1.0
+		s.ao_enabled = true
+		s.ao_texture = o
+		s.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		s.ao_light_affect = 0.2
 		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if nome == "garrafa":
-			s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; s.albedo_color.a = 0.42
-		if nome in ["cuba", "registro"]: s.albedo_color = Color(0.86, 0.95, 1.0)
-		if nome.begins_with("polvilho"): s.albedo_color = Color(1.0, 0.86, 0.72)
+		if nome.begins_with("polvilho"): s.albedo_color = Color(1.0, 0.94, 0.85)
+		if nome in ["trava", "garrafa_tampa"] and Jogo.rico(): s.albedo_color = Color(0.94, 0.60, 0.55) # o tom do computador (AgX) puxa o vermelho para coral
+		if COMIDA.has(nome): # a luz entra um pouco na comida: borda macia e contraluz quente
+			s.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
+			s.backlight_enabled = true; s.backlight = COMIDA[nome]
+			s.rim_enabled = true; s.rim = 0.14; s.rim_tint = 0.8
 		_mats[nome] = s
 	return _mats[nome]
 static func criar(nome: String) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = nome
 	m.mesh = malha(nome)
-	m.material_override = material(nome)
+	if nome == "garrafa":
+		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/garrafa_normal.webp")})
+		m.material_override.render_priority = 2
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	else: m.material_override = material(nome)
 	return m
 ## plastico com cor, sujeira, espuma e agua
 static func lavavel(nome: String, meio: Vector2, centro := Vector2.ZERO) -> MeshInstance3D:
@@ -48,20 +62,13 @@ static func lavavel(nome: String, meio: Vector2, centro := Vector2.ZERO) -> Mesh
 	s.set_shader_parameter("centro", centro)
 	m.material_override = s
 	return m
-static func placa(tex: Texture2D, tam: Vector2, alfa := true) -> MeshInstance3D:
+static func placa(tex: Texture2D, tam: Vector2, alfa := true) -> MeshInstance3D: ## adesivo recortado ou folha de papel
+	if not alfa: return Papelaria.folha(tam, tex)
 	var m := MeshInstance3D.new()
 	var q := PlaneMesh.new()
 	q.size = tam
 	m.mesh = q
-	var s := StandardMaterial3D.new()
-	s.albedo_texture = tex
-	s.roughness = 0.55
-	s.cull_mode = BaseMaterial3D.CULL_DISABLED
-	if alfa:
-		s.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-		s.alpha_scissor_threshold = 0.5
-		s.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
-	m.material_override = s
+	m.material_override = Liquido.mat("adesivo", {"t": tex})
 	return m
 static func caixa(tam: Vector3, cor: Color, rug := 0.7) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
@@ -73,6 +80,62 @@ static func caixa(tam: Vector3, cor: Color, rug := 0.7) -> MeshInstance3D:
 	s.roughness = rug
 	m.material_override = s
 	return m
+static var _farelo: Array[Mesh] = []
+static func migalha(t: float, cor: Color) -> MeshInstance3D: ## farelo irregular, nunca um cubo
+	if _farelo.is_empty():
+		var r := FastNoiseLite.new()
+		r.frequency = 0.9
+		for k in 3:
+			var e := SphereMesh.new()
+			e.radius = 0.5; e.height = 1.0; e.radial_segments = 9; e.rings = 5
+			var ar := e.get_mesh_arrays()
+			var v: PackedVector3Array = ar[Mesh.ARRAY_VERTEX]
+			r.seed = k * 17 + 5
+			for i in v.size(): v[i] *= Vector3(1.2, 0.72, 0.9) * (0.92 + 0.75 * r.get_noise_3dv(v[i] * 2.4))
+			ar[Mesh.ARRAY_VERTEX] = v
+			var st := SurfaceTool.new()
+			st.create_from_arrays(ar)
+			st.generate_normals()
+			_farelo.append(st.commit())
+	var m := MeshInstance3D.new()
+	m.mesh = _farelo[randi() % 3]
+	m.scale = Vector3.ONE * t
+	m.set_meta("migalha", true)
+	var s := StandardMaterial3D.new()
+	s.albedo_color = cor.darkened(randf() * 0.14); s.roughness = 0.95
+	m.material_override = s
+	return m
+## fecha uma grade (a + 1) x (b + 1) de pontos ja postos no SurfaceTool
+static func tece(st: SurfaceTool, a: int, b: int) -> Mesh:
+	for i in a:
+		for j in b:
+			var q := i * (b + 1) + j
+			for x: int in [q, q + 1, q + b + 1, q + 1, q + b + 2, q + b + 1]: st.add_index(x)
+	st.generate_normals(); st.generate_tangents()
+	return st.commit()
+## tira macia ao longo de uma curva: alcas e lacos. lado = para onde vai a largura
+static func fita(pts: Array, larg: float, esp: float, lado := Vector3.RIGHT, n := 34) -> Mesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const V := 18
+	var c := Curve3D.new()
+	c.up_vector_enabled = false
+	for i in pts.size():
+		var d: Vector3 = (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]) * 0.17
+		c.add_point(pts[i], -d, d)
+	var l := c.get_baked_length()
+	for i in n + 1:
+		var o := l * i / n
+		var p := c.sample_baked(o, true)
+		var dir := (c.sample_baked(minf(o + 0.05, l), true) - c.sample_baked(maxf(o - 0.05, 0.0), true)).normalized()
+		var x := (lado - dir * dir.dot(lado)).normalized()
+		var y := x.cross(dir)
+		for k in V + 1:
+			var a := TAU * k / V
+			var u := signf(cos(a)) * pow(absf(cos(a)), 0.55) * larg * 0.5
+			st.set_uv(Vector2(u, o)); st.set_uv2(Vector2(u / larg + 0.5, larg))
+			st.add_vertex(p + x * u + y * signf(sin(a)) * pow(absf(sin(a)), 0.75) * esp * 0.5)
+	return tece(st, n, V)
 static func limites(n: Node3D) -> AABB:
 	var r := AABB()
 	var tem := false
@@ -83,7 +146,7 @@ static func limites(n: Node3D) -> AABB:
 		var t := Transform3D.IDENTITY
 		var p: Node3D = m
 		while p != n: t = p.transform * t; p = p.get_parent()
-		var a := t * m.mesh.get_aabb()
+		var a := t * (m.get_meta("aabb") as AABB if m.has_meta("aabb") else m.mesh.get_aabb())
 		r = r.merge(a) if tem else a
 		tem = true
 	return r

@@ -1,0 +1,9 @@
+float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float n(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { return n(p) * 0.55 + n(p * 2.1 + 7.3) * 0.28 + n(p * 4.3 + 1.7) * 0.17; }
+// distancia ate a borda da bolha mais perto (x) e um numero proprio dela (y)
+vec2 celula(vec2 p) { vec2 i = floor(p), f = fract(p); float d = 9.0, q = 0.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 o = vec2(h(i + g), h(i + g + 7.3)); float r = length(g + o - f) - 0.25 * h(i + g + 3.1); if (r < d) { d = r; q = h(i + g + 1.7); } } return vec2(d, q); }
+// como celula, mas com o vetor ate o centro da bolha (xy): a normal da espuma sai de uma conta so. z = distancia ate a borda, w = numero da bolha
+vec4 bolha(vec2 p) { vec2 i = floor(p), f = fract(p); float d = 9.0; vec3 q = vec3(0.0); for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 v = g + vec2(h(i + g), h(i + g + 7.3)) - f; float r = length(v) - 0.25 * h(i + g + 3.1); if (r < d) { d = r; q = vec3(v, h(i + g + 1.7)); } } return vec4(q.xy, d, q.z); }
+// rede de luz que a agua desenha no fundo: 0 em cima das linhas, cresce para o meio das malhas
+float rede(vec2 p, float t) { p += 0.22 * sin(p.yx * 1.9 + vec2(t * 0.5, -t * 0.4)); vec2 i = floor(p), f = fract(p); float a = 9.0, b = 9.0; for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 g = vec2(float(x), float(y)); vec2 c = i + g; vec2 v = g + 0.5 + 0.40 * sin(t * (0.5 + 0.6 * h(c + 5.1)) + 6.283 * vec2(h(c), h(c + 7.3))) - f; float r = dot(v, v); if (r < a) { b = a; a = r; } else if (r < b) b = r; } return sqrt(b) - sqrt(a); }

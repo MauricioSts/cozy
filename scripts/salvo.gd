@@ -2,7 +2,7 @@ extends Node
 ## Progresso local. Nunca quebra o jogo se o armazenamento estiver bloqueado.
 const ARQ := "user://salvo.json"
 var dados := {"versao": 1, "etapa": 0, "enviado": {}, "adesivos": [], "cor": 0, "bilhete": false, "conquistas": [], "moedas": 0,
-	"op": {"efeitos": 1.0, "musica": 0.7, "ambiente": 0.8, "asmr": false, "clicar": false, "reduzir": false, "legendas": false, "texto": 1.0, "lingua": ""}}
+	"op": {"efeitos": 1.0, "musica": 0.7, "ambiente": 0.8, "asmr": false, "clicar": false, "reduzir": false, "legendas": false, "leve": false, "nivel": 2, "texto": 1.0, "lingua": ""}}
 func _ready() -> void:
 	if FileAccess.file_exists(ARQ):
 		var f := FileAccess.open(ARQ, FileAccess.READ)

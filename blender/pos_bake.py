@@ -1,3 +1,5 @@
+# ANTIGO: substituido por forno.py. Rodar este arquivo estragaria as texturas novas.
+raise SystemExit("substituido por blender/forno.py")
 # Mapa de tinta (onde o jogador pinta) e mascara de metal. Rodar depois do bake.
 import cv2,numpy as np,os;A=os.path.dirname(os.path.abspath(__file__))+'/../arte/'
 for n in('base','base_quatro','base_colunas','tampa'):

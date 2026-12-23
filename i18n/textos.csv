@@ -1,5 +1,6 @@
 keys,pt_BR,en
 TITULO,Lancheira,Lunchbox
+CARGA,"Arrumando a bancada…","Setting the counter…"
 COMECA,Solte as travas para começar,Undo the latches to begin
 CONTINUA,Solte as travas para continuar,Undo the latches to continue
 TAMPA,Levante a tampa,Lift the lid
@@ -26,6 +27,7 @@ RESTO,Falta a garrafinha e o guardanapo,The bottle and napkin too
 ZIPER,Puxe o zíper,Pull the zipper
 ABRE_ZIPER,Ela voltou. Abra a mochila,She's home. Open the backpack
 TIRA,Tire a lancheira,Take the lunchbox out
+ABRE_VOLTA,Abra a lancheira,Open the lunchbox
 OLHA,Tem um papel aqui dentro,There's a piece of paper in here
 GELADEIRA,Prenda com o ímã,Pin it with the magnet
 SOBRAS,Jogue as sobras na composteira,Leftovers go in the compost bowl
@@ -59,3 +61,101 @@ QUATRO,Quatro espaços,Four spaces
 COLUNAS,Colunas estreitas,Narrow columns
 DESCASCA2,Mais duas tiras,Two more strips
 DESCASCA3,Só falta uma,Just one left
+TROCA,Assim não fecha a conta. Tire uma peça e tente de outro jeito,That won't add up. Take one out and try another way
+CORTA_MAIS,Ainda está comprida. Corte mais uma vez,Still too long. Cut it once more
+LEVE,Gráficos leves,Light graphics
+VIRA,Vire para a frente e deixe a água escorrer,Tip it forward and let the water run out
+LEVA_PIA,Arraste até a pia,Slide it over to the sink
+SOM_ALISA,papel alisado,paper smoothed down
+SOM_AMASSA,corte macio,a soft squish
+SOM_ARRASTA,algo desliza no balcão,something slides on the counter
+SOM_ASSENTA,baque surdo,a soft thud
+SOM_BANANA,banana pousa na tábua,banana lands on the board
+SOM_BATATA,batata-doce cai macia,sweet potato plops down
+SOM_BOLHA,bolha estoura,a bubble pops
+SOM_CLAC,trava fecha,a latch snaps shut
+SOM_CLEC,trava solta,a latch clicks open
+SOM_CROSTA,sujeira se solta,the crust comes loose
+SOM_DESCOLA,adesivo descola,a sticker peels off
+SOM_DESPEJA,água despejada,water pours out
+SOM_DOBRA,pano dobrado,cloth folds
+SOM_DOBRADICA,dobradiça range,the hinge creaks
+SOM_ESGUICHO,esguicho de detergente,soap squirts
+SOM_ESPUMA,espuma,foam fizzes
+SOM_FACA,faca corta,the knife slices
+SOM_FOLHA,folhas balançam,leaves rustle
+SOM_GIZ,giz de cera no papel,crayon on paper
+SOM_GOTA,uma gota,a drip
+SOM_IMAN,ímã gruda,the magnet clicks
+SOM_INTERRUPTOR,a luz apaga com um clique,the light clicks off
+SOM_LAPIS,lápis no papel,a pencil scribbles
+SOM_LIXO,cai na composteira,drops into the compost bowl
+SOM_MADEIRA,toque na madeira,a tap on wood
+SOM_MOCHILA,tecido da mochila,the backpack rustles
+SOM_MOCHILA_CHAO,a mochila pousa,the backpack drops
+SOM_MUSICA,♪ música ♪,♪ music ♪
+SOM_NAO_CABE,não encaixa,it doesn't fit
+SOM_PANO,pano,cloth rustles
+SOM_PANO_MOLHADO,pano molhado,wet cloth
+SOM_PAPEL,papel,paper rustles
+SOM_PASSOS,passinhos,little footsteps
+SOM_PLOC,ploc,pop
+SOM_POC,a tampinha encaixa,the lid pops on
+SOM_POLVILHO,biscoito crocante,a crunchy biscuit
+SOM_PORTA,a porta,the front door
+SOM_POTE,louça na madeira,a pot on wood
+SOM_RALO,o ralo gorgoleja,the drain gurgles
+SOM_RANGIDO,a trava range,the latch creaks
+SOM_RANGIDO_LIMPO,tão limpo que canta,squeaky clean
+SOM_REGISTRO,a torneira gira,the tap turns
+SOM_RESPINGO,respingo,a splash
+SOM_ROSCA,a tampa rosqueia,the cap twists
+SOM_SINO,"sino da escola, ao longe","a school bell, far away"
+SOM_SOLTA_CASCA,a casca se solta,the peel comes away
+SOM_SOLTA_PIA,a peça pousa na cuba,set down in the sink
+SOM_TABUA,batida na tábua,a thunk on the board
+SOM_TAMPA_BATE,a tampa fecha,the lid closes
+SOM_TOQUE_MADEIRA,toque de madeira,a wooden tap
+SOM_TOQUE_METAL,toque de metal,a metal tap
+SOM_TOQUE_MOLE,toque macio,a soft tap
+SOM_TOQUE_PLASTICO,toque de plástico,a plastic tap
+SOM_UNHA,a unha engata,a fingernail catches
+SOM_ZIP,zíper,the zipper
+SOM_ESFREGA,a esponja esfrega,the sponge scrubs
+SOM_TORNEIRA,água corrente,running water
+SOM_ENXAGUE,água na lancheira,water on the lunchbox
+SOM_IOGURTE,o iogurte escorre,yogurt pours
+SOM_COCO,a água de coco enche a garrafinha,coconut water fills the bottle
+SOM_CASCA,a casca rasga devagar,the peel tears slowly
+SOM_ENCHER,enchendo de água,filling with water
+SOM_ARRASTO,arrastando pelo balcão,sliding along the counter
+SOM_AGUA_CUBA,água na cuba,water in the sink
+SOM_NOITE,grilos,crickets
+L_QUIETA,A casa fica quieta sem ela.,The house goes quiet without her.
+L_CALENDARIO,Um círculo vermelho em volta de hoje: primeiro dia de aula.,A red circle around today: first day of school.
+L_REGUA,"Dois, três, quatro anos. Um risco a cada aniversário.","Two, three, four. One line for every birthday."
+L_CAPA,"A capa amarela. Se deixar, ela usa até no sol.",The yellow raincoat. She'd wear it in the sun if you let her.
+L_GALOCHA,"As galochas, sempre nos pés trocados.","The boots, always on the wrong feet."
+L_RELOGIO1,Ainda é cedo. Dá para fazer tudo com calma.,It's early. There's time to do it all slowly.
+L_RELOGIO2,Daqui a pouco ela chega.,She'll be home soon.
+L_RELOGIO3,Ela foi brincar no quintal. O banho pode esperar.,She's playing in the yard. Bath time can wait.
+L_RELOGIO4,Já passou da hora de dormir. Ela pediu só mais uma história.,Past bedtime. She asked for just one more story.
+L_JANELA1,Dá para ver a escola daqui. É a do sino.,You can see the school from here. The one with the bell.
+L_JANELA2,A esta hora deve ser o recreio.,It must be about recess by now.
+L_JANELA3,A maré baixou. Amanhã dá para catar concha.,The tide is out. Tomorrow you can look for shells.
+L_JANELA4,O farol acendeu. Ela conta os lampejos até pegar no sono.,The lighthouse is on. She counts the flashes until she falls asleep.
+L_PLANTA,Ela dá bom-dia para esta planta. Todo dia.,She says good morning to this plant. Every day.
+L_PLANTA2,Esta foi ela que plantou. Cresceu mais do que a gente esperava.,She planted this one. It grew more than anyone expected.
+L_CHALEIRA,O café esfriou de novo.,The coffee went cold again.
+L_FRUTEIRA,Banana é a fruta preferida. Pelo menos nesta semana.,"Bananas are her favourite. This week, at least."
+L_IMA,Os ímãs moram na altura dela.,The magnets live at her height.
+L_DESENHO,"Você e ela, de mãos dadas. O sol ela deixou por último.","You and her, hand in hand. She saved the sun for last."
+L_MOCHILA,Ela já tentou caber aqui dentro.,She has already tried to fit inside.
+L_POLVILHO,Biscoito da feira de sábado. Ela usa de anel antes de comer.,From the Saturday market. She wears them as rings before eating them.
+L_CORTADOR,"Cortada em estrela, talvez ela coma.","Cut into stars, she might just eat it."
+L_COCO,O coqueiro do quintal é mais velho do que a casa.,The coconut tree in the yard is older than the house.
+L_JARRA,Iogurte de ontem à noite. Ela ajudou a mexer.,Yogurt from last night. She helped stir.
+L_BILHETE,"Ela grudou o seu bilhete do lado de fora, para todo mundo ver.","She stuck your note on the outside, for everyone to see."
+L_SOBRA_ESTRELA,Três estrelas e meia. Já é um recorde.,Three and a half stars. That's a record.
+L_SOBRA_BANANA,"Da banana, só voltou a pontinha.",Only the very end of the banana came back.
+L_CORACAO,Um coração de iogurte na tampa. Foi com o dedo.,A yogurt heart on the lid. She drew it with her finger.
