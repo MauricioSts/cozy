@@ -198,13 +198,14 @@ func chama(b: Button) -> void: ## o botao que resolve da uns pulinhos
 	t.tween_property(b, "scale", Vector2.ONE, 0.30)
 func riscos(p: Vector3) -> void: dica.get_parent().add_child(Riscos.new(j.na_tela(p))) ## tres tracos marcam o clique
 func faiscas(p: Vector3, quantas := 3) -> void: dica.get_parent().add_child(Faiscas.new(j.na_tela(p), quantas))
-func mostra(chave: String) -> void:
-	if chave == _chave: return
-	_chave = chave
+var _itens: Array = []
+func mostra(chave: String, itens: Array = []) -> void: ## itens = nomes que entram no lugar do %s
+	if chave == _chave and itens == _itens: return
+	_chave = chave; _itens = itens
 	var t := create_tween()
 	t.tween_property(dica, "modulate:a", 0.0, 0.15)
 	if chave == "": return
-	t.tween_callback(func() -> void: _txt.text = tr(chave); dica.reset_size())
+	t.tween_callback(func() -> void: _txt.text = tr(chave) if itens.is_empty() else tr(chave) % ", ".join(itens.map(func(x: String) -> String: return tr(x))); dica.reset_size())
 	t.tween_property(dica, "modulate:a", 1.0, 0.25)
 ## no fim da fase: a mesma manha com outra lancheira, da mais folgada a mais apertada
 func escolhe_lancheira(l: Array) -> String:

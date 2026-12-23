@@ -140,7 +140,7 @@ func _bancada() -> void:
 	_brinca(pl, "folha", "L_PLANTA")
 	var p2 := _poe("planta", Vector3(7.0, 0, -5.9), 1.0, 0.95)
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
-	var rd := _poe("radio", Vector3(-16.3, 0, -5.9), 0.25)
+	var rd := _poe("radio", Vector3(-17.2, 0, -5.9), 0.25)
 	_brinca(rd, "interruptor"); _solido(rd, AABB(Vector3(-1.6, 0, 0), Vector3(3.2, 2.0, 1.2)), "plastico", false)
 	var ch := _poe("chaleira", Vector3(11.3, 0, -6.2), 0.5)
 	_brinca(ch, "toque_metal", "L_CHALEIRA"); _solido(ch, AABB(Vector3(-1.5, 0, -1.5), Vector3(3.0, 2.4, 3.0)))

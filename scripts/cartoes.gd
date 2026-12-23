@@ -146,7 +146,7 @@ func abre(n: String) -> void:
 ## a mao para na frente da geladeira. No comeco do dia, so sai depois de ver o desenho novo
 func visita(obriga := false) -> void:
 	var h := j.hud
-	var antes := [h._chave, h.pronto.visible, h.desfaz.visible, h.pronto.text, j.guia, h.gela.visible]
+	var antes := [h._chave, h.pronto.visible, h.desfaz.visible, h.pronto.text, j.guia, h.gela.visible, h._itens]
 	h.pronto.visible = false; h.desfaz.visible = false; h.gela.visible = false
 	j.guia = {}
 	j.olha(VISTA[0], VISTA[1], VISTA[2], 2.2 if obriga else 1.2)
@@ -171,7 +171,7 @@ func visita(obriga := false) -> void:
 	h.clicou = false; h.quer_geladeira = false; h.gela.visible = antes[5]
 	h.pronto.text = antes[3]; h.pronto.visible = antes[1]; h.desfaz.visible = antes[2]
 	if obriga: return
-	h.mostra(antes[0]); j.guia = antes[4]
+	h.mostra(antes[0], antes[6]); j.guia = antes[4]
 	j.vai(j.vista, 1.1)
 	await j.etapas.espera(0.9)
 ## o cartao que veio na lancheira vai para a porta, ja com as estrelas: a mao so precisa prender com o ima

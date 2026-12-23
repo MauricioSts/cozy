@@ -4,6 +4,11 @@ CARGA,"Arrumando a bancada…","Setting the counter…"
 COMECA,Solte as travas para começar,Undo the latches to begin
 CONTINUA,Solte as travas para continuar,Undo the latches to continue
 TAMPA,Levante a tampa,Lift the lid
+PREPARA,Prepare na ordem que quiser: %s,Get things ready in any order: %s
+N_BATATA,batata-doce,sweet potato
+N_IOGURTE,iogurte,yogurt
+N_COCO,água de coco,coconut water
+N_BANANA,banana,banana
 CORTADOR,Leve o cortador até a batata-doce e solte,Bring the cutter to the sweet potato and let go
 APARAS,As aparas vão para a composteira,Scraps go in the compost bowl
 IOGURTE,Segure o pote grande sobre o potinho,Hold the big jar over the little pot
@@ -36,6 +41,7 @@ VOLTAR_BANCADA,Voltar para a bancada,Back to the counter
 VER_GELADEIRA,Olhar a geladeira (G),Look at the fridge (G)
 SOBRAS,Jogue as sobras na composteira,Leftovers go in the compost bowl
 DETERGENTE,Segure o detergente sobre a esponja,Hold the soap over the sponge
+LAVA_QUAL,Escolha o que vai para a pia,Pick what goes in the sink
 ESFREGA,Esfregue até soltar tudo,Scrub until it all lifts off
 ENXAGUA,Agora a água: segure a mangueirinha e passe por cima,Now the water: hold the hose and go over it
 SECA,Seque com o pano,Dry it with the cloth
