@@ -57,8 +57,9 @@ func abertura() -> void:
 		if j.escolhe(j.brinq) == null: break # tocar no vazio pula a abertura; tocar numa coisa da casa conta algo sobre ela
 		j.brinca(); s = minf(s, 0.4)
 	j.hud.titulo(false)
-	j.vai("abrir", 2.6)
-	await espera(2.5)
+	if j.cartoes.novo(): await j.cartoes.visita(true) # o dia comeca no desenho que ela deixou
+	j.vai("abrir", 2.2)
+	await espera(2.1)
 # ---------------------------------------------------------------- a bancada posta
 ## Tudo o que a manha usa ja esta sobre o balcao desde a abertura. Nada surge: cada coisa sai do seu lugar e, se nao foi usada, volta.
 const MESA := {"jarra": [Vector3(-12.7, 0, 0.75), 0.0, "plastico"], "coco": [Vector3(-16.3, 0, -2.7), 0.0, "madeira"],
@@ -880,8 +881,14 @@ func sai(d: Dictionary) -> void:
 	d.posta = false
 	(d.no as Node3D).reparent(j)
 	j.fis.dorme(d.no, false)
+## com a mao vazia, da para ir ver os cartoes na geladeira e voltar para o mesmo lugar
+func espia() -> bool:
+	if not j.hud.quer_geladeira: return false
+	await j.cartoes.visita()
+	return true
 func arranja() -> void:
 	var falhou := false
+	j.hud.gela.visible = true
 	while true:
 		var fal := pecas.filter(func(d: Dictionary) -> bool: return not d.posta)
 		if fal.is_empty(): break
@@ -895,6 +902,7 @@ func arranja() -> void:
 		while n == null:
 			await quadro
 			_resgata(l)
+			if await espia(): break
 			if (m.desfaz or pediu_desfazer) and not historico.is_empty(): cola(); break
 			if m.apertou and not j.hud.ocupado():
 				n = j.escolhe(l, 0.06)
@@ -932,7 +940,7 @@ func arranja() -> void:
 		else:
 			pousa(n, n.global_position, 0.35, 0.16)
 			await espera(0.10)
-	j.hud.desfaz.visible = false
+	j.hud.desfaz.visible = false; j.hud.gela.visible = false
 func _dica_encaixe(fal: Array, falhou: bool) -> void:
 	var b: Array = fal.filter(func(d: Dictionary) -> bool: return d.tipo == "banana" and d.fim - d.ini == 9)
 	if not b.is_empty() and (falhou or fal.size() == 1):
@@ -1286,13 +1294,14 @@ func personalizar() -> void:
 	entra([folha] + cartela + tintas)
 	Som.toca("papel", 0.8)
 	await espera(0.6)
-	j.hud.pronto.text = tr("PRONTO"); j.hud.pronto.visible = true
+	j.hud.pronto.text = tr("PRONTO"); j.hud.pronto.visible = true; j.hud.gela.visible = true
 	var robo_n := 0
 	while not j.hud.clicou:
 		if robo_n < 2: guia(cartela[[3, 9][robo_n]], meio_de(cartela[[3, 9][robo_n]]), j.cx.global_transform * Vector3([-2.1, 2.2][robo_n], 1.6, [-1.0, 0.9][robo_n]))
 		elif robo_n == 2: guia(tintas[0], tintas[0].position)
 		else: j.guia = {"botao": true}
 		await quadro
+		if await espia(): continue
 		if not m.apertou or j.hud.ocupado(): continue
 		var n := j.escolhe(tintas + j.adesivos.get_children() + cartela, 0.03)
 		if n == null: j.brinca(); continue
@@ -1323,7 +1332,7 @@ func personalizar() -> void:
 			m.treme(0.2, 0.05)
 		else: Som.toca("papel", 0.6)
 	j.hud.clicou = false
-	j.hud.pronto.visible = false
+	j.hud.pronto.visible = false; j.hud.gela.visible = false
 	var l: Array = []
 	for a: Node3D in j.adesivos.get_children(): l.append([a.get_meta("nome"), a.position.x, a.position.z, a.rotation.y])
 	Salvo.dados.adesivos = l
@@ -1539,7 +1548,6 @@ func dia() -> void:
 	await espera(1.4)
 	Som.toca("porta", 0.9)
 	await espera(0.8)
-	j.hud.lembra("L_QUIETA")
 	_passeia()
 	for n: Node3D in [j.mochila, j.cx, garrafa, trouxa]: # foi tudo com ela
 		if is_instance_valid(n): n.visible = false
@@ -1585,6 +1593,8 @@ func ela_volta() -> void:
 	var c := Pecas.placa(load("res://arte/ad_coracao.png"), Vector2(2.0, 2.0))
 	c.position = Vector3(0.1, 0.10, -2.35); c.rotation.y = -0.2
 	bilhete.add_child(c)
+	bilhete.set_meta("som", "papel"); bilhete.set_meta("lembra", "L_BILHETE"); bilhete.set_meta("parado", true) # ela ficou com o bilhete
+	j.brinq.push_front(bilhete)
 # ---------------------------------------------------------------- 10. a volta
 func lugar(tipo: String, k := 0) -> Vector3: ## onde aquela comida viajou, dentro da lancheira
 	var l := pecas.filter(func(d: Dictionary) -> bool: return d.tipo == tipo)
@@ -1671,7 +1681,6 @@ func lancheira_volta() -> void:
 	await ziper(-1.0)
 	j.hud.mostra("TIRA")
 	var sob: Array = j.get_meta("sobras") if j.has_meta("sobras") else await monta_sobras()
-	if bilhete: j.hud.lembra("L_BILHETE") ## ela ficou com o bilhete
 	j.cx.visible = true
 	var b := j.mochila.position
 	j.cx.position = b + (Mochila.LUGAR.lancheira[0] as Vector3); j.cx.rotation = Mochila.LUGAR.lancheira[1]
@@ -1696,9 +1705,7 @@ func lancheira_volta() -> void:
 	await espera(0.9)
 	j.hud.mostra("ABRE_VOLTA")
 	await solta_travas()
-	var pap := Papelaria.desenho(Vector2(5.0, 3.8), {"brilho": 0.20, "vinco": 0.035, "onda": 0.05})
-	j.cx.add_child(pap)
-	pap.scale = Vector3.ONE * 0.52; pap.position = Vector3(0.5, 1.30, 0.0); pap.rotation.y = 0.16
+	var pap := j.cartoes.chega()
 	await levanta_tampa()
 	j.hud.mostra("OLHA")
 	guia(pap, meio_de(pap))
@@ -1706,48 +1713,9 @@ func lancheira_volta() -> void:
 	Som.toca("papel", 1.0)
 	Som.tema("tema_desenho")
 	j.hud.mostra("")
-	pap.reparent(j)
-	var fr := -j.cam.global_basis.z
-	var t := j.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	t.tween_property(pap, "global_position", j.cam.global_position + fr * 12.0, 0.6)
-	t.tween_property(pap, "quaternion", (j.cam.global_basis * Basis(Vector3.RIGHT, PI / 2)).get_rotation_quaternion(), 0.6)
-	t.tween_property(pap, "scale", Vector3.ONE * 0.86, 0.6)
-	while m.segura: await quadro
-	await espera(2.2)
-	guia(pap, j.cam.global_position + fr * 12.0)
-	while not m.apertou: await quadro
-	# vai para a geladeira
+	await j.cartoes.conta(pap)
 	Som.toca("papel", 0.8)
-	j.olha(Vector3(-13.4, 9.4, 9.0), Vector3(-13.4, 8.7, -8), 40.0, 1.2)
-	j.hud.mostra("GELADEIRA")
-	var w := j.create_tween().set_parallel().set_trans(Tween.TRANS_SINE)
-	w.tween_property(pap, "global_position", j.desenho_parede.position, 1.2)
-	w.tween_property(pap, "rotation", Vector3(PI / 2, 0, 0), 1.2)
-	w.tween_property(pap, "scale", Vector3.ONE * 0.8, 1.2)
-	await espera(1.25)
-	pap.visible = false; j.desenho_parede.visible = true
-	var im := Pecas.placa(load("res://arte/bottom_c.png"), Vector2(0.9, 0.9))
-	j.add_child(im)
-	im.rotation.x = PI / 2; im.position = Vector3(-16.4, 6.2, -6.6)
-	var preso := false
-	while not preso:
-		guia(im, im.position, j.desenho_parede.position + Vector3(0, 1.3, 0.1))
-		await pega([im], 0.3)
-		Som.toca("unha", 1.0)
-		while m.segura:
-			var dt: float = await quadro
-			im.position = im.position.lerp(m.plano_z(-6.6), 1.0 - exp(-dt * 16.0))
-			im.rotation.y = sin(Time.get_ticks_msec() * 0.01) * 0.1
-			j.desenho_parede.rotation.z = lerpf(j.desenho_parede.rotation.z, 0.05 * sin(Time.get_ticks_msec() * 0.003), 0.05)
-		var q := im.position - j.desenho_parede.position
-		if absf(q.x) < 2.0 and absf(q.y) < 1.6:
-			preso = true
-			im.position.z = -6.66; im.rotation.y = 0
-			Som.toca("iman", 1.0); m.treme(0.4, 0.04); j.quica(im, 0.2)
-		else: Som.toca("iman", 0.5)
-	Plataforma.conquista("PRIMEIRO_DESENHO")
-	j.hud.mostra("")
-	await espera(1.0)
+	await j.cartoes.prende()
 	j.vai("sobras", 1.3)
 	leva_tigela(Vector3(-7.4, 0, 0.6), 0.8)
 	await espera(1.2)
@@ -1818,7 +1786,6 @@ func lavar() -> void:
 	await lava(j.cx, j.base, 0, j.fase.compartimentos.map(func(c: Dictionary) -> Vector2: return Vector2(c.x, c.z)))
 	arco(j.cx, Jogo.ESC + Vector3(0, 0.62, 0), 1.0)
 	await espera(0.9)
-	j.hud.lembra("L_CORACAO")
 	await _na_pia(j.tampa, Vector3(-36.0, -1.83, 3.0), null, 2.6) # alto: passa por cima da lancheira que seca no escorredor
 	await lava(j.tampa, j.tampa_m, 2, [Vector2(0, 2.9)])
 	arco(j.tampa, Jogo.ESC + Vector3(0, 2.36, 3.0), 1.0)
@@ -2218,7 +2185,7 @@ func arruma(n: int) -> void:
 	if n >= 9: j.hora(0.76); ela_volta()
 	if n == 9: j.set_meta("sobras", await monta_sobras())
 	if n >= 10:
-		j.desenho_parede.visible = true
+		(j.cartoes.no[j.cartoes.resposta()] as Node3D).visible = true
 		j.cx.position = Vector3.ZERO; j.cx.rotation = Vector3.ZERO
 		for t: Trava in j.travas: t.abre(true)
 		j.tampa.rotation.x = -1.90

@@ -24,7 +24,7 @@ var adesivos := Node3D.new()
 var mochila: Mochila
 var casa: Casa
 var brinq: Array[Node3D] = []
-var desenho_parede: MeshInstance3D
+var cartoes: Cartoes
 var etapas: Etapas
 var fis: Fisica
 var contato: Contato

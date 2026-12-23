@@ -62,6 +62,6 @@ def _(q):
 for n,f in AD.items():q=Q();f(q);q.salva('ad_'+n)
 for n,(c,b)in{'bottom_a':('#e2513f','estrela'),'bottom_b':('#4fb3a6','sol'),'bottom_c':('#f2b63c','coracao')}.items():
     q=Q();q.f(el(0,0,.92,.92),'#d9d4c8');q.f(el(0,0,.86,.86),c);q.c.save();q.c.scale(.62,.62);AD[b](q);q.c.restore();q.f(el(-.42,.55,.26,.09,r=.6),'#ffffff');q.salva(n,False)
-# o desenho da menina sai de desenho_menina.py
+# os cartoes dela saem de cartoes.py
 # o azulejo agora sai de superficies.py e a vista da janela de paisagem.py (os dois rodam dentro do Blender)
 print('ok')

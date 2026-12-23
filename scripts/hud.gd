@@ -6,6 +6,11 @@ var _txt := Label.new()
 var pronto := Button.new()
 var desfaz := Button.new()
 var clicou := false
+var gela := Button.new() ## olhar os cartoes na geladeira
+var quer_geladeira := false
+var _fala := PanelContainer.new()
+var _fala_x := Label.new()
+var _fala_t: Tween
 var _menu := PanelContainer.new()
 var _leg := Label.new()
 var _leg_t: Tween
@@ -69,10 +74,23 @@ func _ready() -> void:
 	raiz.add_child(desfaz)
 	var op := Button.new()
 	op.text = "···"; op.tooltip_text = tr("OPCOES")
-	op.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
-	op.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	op.size_flags_horizontal = Control.SIZE_SHRINK_END; op.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	op.pressed.connect(func() -> void: _menu.visible = not _menu.visible)
-	raiz.add_child(op)
+	gela.icon = load("res://arte/icone_geladeira.png"); gela.expand_icon = true; gela.custom_minimum_size = Vector2(62, 62) * k
+	gela.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	gela.tooltip_text = tr("VER_GELADEIRA"); gela.visible = false
+	for c: String in ["normal", "hover", "pressed"]:
+		var s := (th.get_stylebox(c, "Button") as StyleBoxFlat).duplicate() as StyleBoxFlat
+		s.set_content_margin_all(5)
+		gela.add_theme_stylebox_override(c, s)
+	gela.pressed.connect(func() -> void: quer_geladeira = true)
+	var canto := VBoxContainer.new() # opcoes e, logo abaixo, a geladeira
+	canto.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	canto.grow_horizontal = Control.GROW_DIRECTION_BEGIN; canto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canto.add_theme_constant_override("separation", 14)
+	canto.add_child(op); canto.add_child(gela)
+	gela.size_flags_horizontal = Control.SIZE_SHRINK_END
+	raiz.add_child(canto)
 	var pe := VBoxContainer.new() # legenda de som em cima, lembranca embaixo
 	pe.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 22)
 	pe.grow_horizontal = Control.GROW_DIRECTION_BOTH; pe.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -89,6 +107,14 @@ func _ready() -> void:
 	_lem.visible = false; _lem.modulate.a = 0.0
 	_lem.add_child(_lem_x)
 	pe.add_child(_lem)
+	_fala.add_theme_stylebox_override("panel", _papel(Color(1, 0.985, 0.945))) # o que ela ditou para o cartao: maior que um pensamento, entre aspas
+	_fala.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 30)
+	_fala.grow_horizontal = Control.GROW_DIRECTION_BOTH; _fala.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_fala.mouse_filter = Control.MOUSE_FILTER_IGNORE; _fala.modulate.a = 0.0; _fala.rotation = 0.006
+	_fala_x.add_theme_font_size_override("font_size", int(29 * k)); _fala_x.add_theme_color_override("font_color", Color(0.20, 0.30, 0.46))
+	_fala_x.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _fala_x.add_theme_constant_override("line_spacing", -6)
+	_fala.add_child(_fala_x)
+	raiz.add_child(_fala)
 	Som.legenda.connect(func(n: String) -> void:
 		if not Salvo.op("legendas"): return
 		var chave := "SOM_" + n.to_upper()
@@ -145,6 +171,24 @@ func lembra(chave: String) -> void:
 	_lem_t.tween_property(_lem, "modulate:a", 1.0, 0.25)
 	_lem_t.tween_property(_lem, "modulate:a", 0.0, 0.6).set_delay(2.4 + x.length() * 0.05)
 	_lem_t.tween_callback(_lem.hide)
+## fala da filha. Fica ate a proxima; vazia, some
+func fala(chave: String) -> void:
+	if _fala_t: _fala_t.kill()
+	_fala_t = create_tween()
+	if chave == "": _fala_t.tween_property(_fala, "modulate:a", 0.0, 0.25); return
+	if _fala.modulate.a > 0.02: _fala_t.tween_property(_fala, "modulate:a", 0.0, 0.12)
+	_fala_t.tween_callback(func() -> void:
+		var x := "“%s”" % tr(chave)
+		if _fonte.get_string_size(x, HORIZONTAL_ALIGNMENT_LEFT, -1, _fala_x.get_theme_font_size("font_size")).x > 620.0: # em duas linhas: na frase, ou no espaco mais perto do meio
+			var c := x.find(". ") + 1
+			if c <= 0 or absi(c - x.length() / 2) > x.length() * 0.28:
+				var a := x.rfind(" ", x.length() / 2)
+				var b := x.find(" ", x.length() / 2)
+				c = a if b < 0 or x.length() / 2 - a < b - x.length() / 2 else b
+			x = x.left(c) + "\n" + x.substr(c + 1)
+		_fala_x.text = x
+		_fala.reset_size())
+	_fala_t.tween_property(_fala, "modulate:a", 1.0, 0.25)
 func recarrega() -> void: j.get_tree().reload_current_scene()
 func chama(b: Button) -> void: ## o botao que resolve da uns pulinhos
 	if Salvo.op("reduzir"): return
@@ -229,6 +273,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventJoypadButton and e.pressed:
 		if e.button_index == JOY_BUTTON_START: _menu.visible = not _menu.visible
 		if e.button_index == JOY_BUTTON_Y and pronto.visible: clicou = true
+		if e.button_index == JOY_BUTTON_BACK and gela.visible: quer_geladeira = true
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_G and gela.visible: quer_geladeira = true
 	if OS.is_debug_build() and e is InputEventKey and e.pressed and e.keycode >= KEY_F1 and e.keycode <= KEY_F12:
 		Salvo.dados.etapa = e.keycode - KEY_F1
 		recarrega()
@@ -237,3 +283,4 @@ func _process(_dt: float) -> void:
 	_cur.position = j.mao.pos
 	_cur.scale = Vector2.ONE * (0.86 if j.mao.segura else 1.0)
 	if not pronto.visible: clicou = false
+	if not gela.visible: quer_geladeira = false

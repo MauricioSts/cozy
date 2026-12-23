@@ -128,7 +128,7 @@ func aquece(j: Jogo) -> void:
 	l.append(func() -> Node3D: return Liquido.respingos(Color(1, 1, 1, 0.6)))
 	l.append(func() -> Node3D: return Liquido.respingos(Color(1, 1, 1)))
 	l.append(func() -> Node3D: return Pecas.placa(load("res://arte/ad_coracao.png"), Vector2.ONE))
-	l.append(func() -> Node3D: return Pecas.placa(load("res://arte/desenho_menina.png"), Vector2.ONE, false))
+	l.append(func() -> Node3D: return Papelaria.cartao("volta_tres"))
 	l.append(func() -> Node3D: return Papelaria.giz(Color.WHITE))
 	l.append(func() -> Node3D: return Papelaria.bloco(Color.WHITE))
 	l.append(func() -> Node3D: return Papelaria.tinta(Color.WHITE))

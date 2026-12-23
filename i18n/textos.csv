@@ -29,6 +29,10 @@ TIRA,Tire a lancheira,Take the lunchbox out
 ABRE_VOLTA,Abra a lancheira,Open the lunchbox
 OLHA,Tem um papel aqui dentro,There's a piece of paper in here
 GELADEIRA,Prenda com o ímã,Pin it with the magnet
+CARTAO_NOVO,Ela deixou um desenho na geladeira,She left a drawing on the fridge
+CARTOES,Clique num cartão para ver de perto,Click a card to see it up close
+VOLTAR_BANCADA,Voltar para a bancada,Back to the counter
+VER_GELADEIRA,Olhar a geladeira (G),Look at the fridge (G)
 SOBRAS,Jogue as sobras na composteira,Leftovers go in the compost bowl
 DETERGENTE,Segure o detergente sobre a esponja,Hold the soap over the sponge
 ESFREGA,Esfregue até soltar tudo,Scrub until it all lifts off
@@ -36,7 +40,7 @@ ENXAGUA,Agora a água: segure a mangueirinha e passe por cima,Now the water: hol
 SECA,Seque com o pano,Dry it with the cloth
 ESCORRE,Coloque no escorredor,Set it on the rack
 LUZ,Puxe a cordinha da luz,Pull the light cord
-FIM,Fim do primeiro dia,End of the first day
+FIM,Fim do dia,End of the day
 DE_NOVO,Jogar de novo,Play again
 PRONTO,Pronto,Done
 DESFAZ_CORTE,Desfazer corte,Undo cut
@@ -132,8 +136,7 @@ SOM_ENCHER,enchendo de água,filling with water
 SOM_ARRASTO,arrastando pelo balcão,sliding along the counter
 SOM_AGUA_CUBA,água na cuba,water in the sink
 SOM_NOITE,grilos,crickets
-L_QUIETA,A casa fica quieta sem ela.,The house goes quiet without her.
-L_CALENDARIO,Um círculo vermelho em volta de hoje: primeiro dia de aula.,A red circle around today: first day of school.
+L_CALENDARIO,Um círculo vermelho em volta do primeiro dia de aula.,A red circle around the first day of school.
 L_REGUA,"Dois, três, quatro anos. Um risco a cada aniversário.","Two, three, four. One line for every birthday."
 L_CAPA,"A capa amarela. Se deixar, ela usa até no sol.",The yellow raincoat. She'd wear it in the sun if you let her.
 L_GALOCHA,"As galochas, sempre nos pés trocados.","The boots, always on the wrong feet."
@@ -150,7 +153,6 @@ L_PLANTA2,Esta foi ela que plantou. Cresceu mais do que a gente esperava.,She pl
 L_CHALEIRA,O café esfriou de novo.,The coffee went cold again.
 L_FRUTEIRA,Banana é a fruta preferida. Pelo menos nesta semana.,"Bananas are her favourite. This week, at least."
 L_IMA,Os ímãs moram na altura dela.,The magnets live at her height.
-L_DESENHO,"Você e ela, de mãos dadas. O sol ela deixou por último.","You and her, hand in hand. She saved the sun for last."
 L_MOCHILA,Ela já tentou caber aqui dentro.,She has already tried to fit inside.
 L_POLVILHO,Biscoito da feira de sábado. Ela usa de anel antes de comer.,From the Saturday market. She wears them as rings before eating them.
 L_CORTADOR,"Cortada em estrela, talvez ela coma.","Cut into stars, she might just eat it."
@@ -159,4 +161,19 @@ L_JARRA,Iogurte de ontem à noite. Ela ajudou a mexer.,Yogurt from last night. S
 L_BILHETE,"Ela grudou o seu bilhete do lado de fora, para todo mundo ver.","She stuck your note on the outside, for everyone to see."
 L_SOBRA_ESTRELA,Três estrelas e meia. Já é um recorde.,Three and a half stars. That's a record.
 L_SOBRA_BANANA,"Da banana, só voltou a pontinha.",Only the very end of the banana came back.
-L_CORACAO,Um coração de iogurte na tampa. Foi com o dedo.,A yogurt heart on the lid. She drew it with her finger.
+PEDIDO_TRES,A lua dorme no meio de duas estrelas. E nenhuma janela fica no escuro.,The moon sleeps between two stars. And no window is left in the dark.
+PEDIDO_QUATRO,Na frente da escola tem um prédio. Cada um mora na sua janela e ninguém se mistura.,There's a building across from school. Everyone lives in their own window and nobody mixes.
+PEDIDO_COLUNAS,"O trem tem quatro rodas, uma atrás da outra. Quem dirige é a mamãe.","The train has four wheels, one behind the other. Mummy is driving."
+VOLTA_TRES,"Esta é você, mamãe, e esta sou eu. Eu só chorei um pouquinho.","This is you, Mummy, and this is me. I only cried a little."
+VOLTA_QUATRO,A Bia mora lá no prédio. Eu dei um biscoito de anel e ela ficou minha amiga.,Bia lives in that building. I gave her a ring biscuit and now she's my friend.
+VOLTA_COLUNAS,"No recreio a gente virou um trem. Eu fui na frente, igual à mamãe.","At recess we turned into a train. I was in front, just like Mummy."
+TUDO,Esta é a minha mãe. Ela sabe de que jeito eu gosto.,This is my mum. She knows just how I like it.
+G_MANDOU,Comi quase tudo!,I ate almost all of it!
+G_LUA,Tinha uma lua dormindo na minha lancheira!,There was a moon asleep in my lunchbox!
+G_JANELAS,Cada janela tinha uma estrela!,Every window had a star!
+G_CASAS,Cada um estava na sua casa!,Everyone was in their own home!
+G_PREDIO,Estava igualzinho ao prédio!,It was just like the building!
+G_TREM,O trem chegou na hora do recreio!,The train arrived right at recess!
+G_ROSTO,Minha lancheira estava rindo para mim!,My lunchbox was smiling at me!
+G_COMPLETA,Do jeitinho que eu gosto!,Just the way I like it!
+FALTA,Ainda cabe estrela neste cartão.,There's still room for stars on this card.

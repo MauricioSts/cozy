@@ -42,11 +42,12 @@ static func folha(tam: Vector2, tex: Texture2D = null, op := {}, canto := 0.05) 
 	n.material_override = Liquido.mat("papel", u)
 	n.extra_cull_margin = 0.5
 	return n
-## o desenho da menina. A lancheira que ela desenhou tem a cor que o jogador escolheu
-static func desenho(tam: Vector2, op := {}) -> MeshInstance3D:
-	var u := {"area": Vector4(0.045, 0.625, 0.180, 0.810), "area_cor": Jogo.CORES[int(Salvo.dados.cor)] * Color(0.86, 0.86, 0.86), "raio": 1.6}
-	u.merge(op, true)
-	return folha(tam, load("res://arte/desenho_menina.png"), u)
+## um cartao da filha. Nas respostas, a lancheira que ela desenhou no canto tem a cor daquele dia
+static func cartao(nome: String) -> MeshInstance3D:
+	var u := {"raio": 1.6, "vinco": 0.03, "onda": 0.035, "brilho": 0.10}
+	if nome.begins_with("volta"): u.merge({"area": Vector4(0.045, 0.625, 0.180, 0.810), "area_cor": giz_de(int((Salvo.dados.voltas as Dictionary).get(nome.trim_prefix("volta_"), 0)))})
+	return folha(Vector2(5.0, 3.8), load("res://arte/cartao_%s.jpg" % nome), u)
+static func giz_de(cor: int) -> Color: return Jogo.CORES[cor] * Color(0.86, 0.86, 0.86) ## a cor da lancheira, no giz dela
 ## solido de revolucao em volta de y. pf = [raio, altura, tom]; dois pontos iguais = quina viva
 static func torno(pf: Array, gomos := 28, deitado := false) -> Mesh:
 	var st := SurfaceTool.new()

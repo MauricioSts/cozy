@@ -34,7 +34,7 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 1. `blender -b -t 8 -P blender/fase01.py -- [peças]` modela, assa e exporta. Sem nomes, refaz tudo.
 2. `blender -b -P blender/superficies.py -- [madeira azulejo parede tecido]` para o que se repete.
 3. `blender -b -t 8 -P blender/paisagem.py` para a vista da janela.
-4. `python3 blender/desenho_menina.py` e `python3 blender/desenhos.py` para o desenho dela e os adesivos.
+4. `python3 blender/cartoes.py` e `python3 blender/desenhos.py` para os cartões dela e os adesivos.
 5. Importar no Godot, rodar `python3 blender/ajusta_import.py` e importar de novo. Sem isso, o Godot troca as texturas para um formato que cria blocos.
 
 `blender/madeira.py`, `blender/pos_bake.py` e `audio/gera_audio.py` são antigos. Os dois primeiros se recusam a rodar, porque estragariam as texturas novas.

@@ -18,6 +18,7 @@ func _ready() -> void:
 	if j.arg.has("atalho"): _atalho()
 	if j.arg.has("ate"): _ate(int(j.arg.ate))
 	if j.arg.has("toca"): _toca()
+	if j.arg.has("visita"): _visita()
 static var _voltas := 0
 func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no meio do jogo, duas vezes, e segue jogando
 	_voltas += 1
@@ -97,6 +98,11 @@ func _atalho() -> void: ## --atalho: ensaboa tudo de uma vez, para chegar logo a
 		for x: MeshInstance3D in [j.base, j.tampa_m, j.etapas.pote.get_child(0)]:
 			var ma: Mascara = x.get_meta("masc")
 			if x == j.etapas.pia.me and ma.soma(0) > 0.0: ma.tudo(0, 0.0); ma.tudo(3, 0.0); ma.tudo(1, 0.95); ma.manda()
+func _visita() -> void: ## --visita: assim que o botao da geladeira aparece, vai ver os cartoes, abre um por um e volta
+	while not j.hud.gela.visible: await get_tree().process_frame
+	await get_tree().create_timer(0.8).timeout
+	j.hud.quer_geladeira = true; j.guia = {}
+	print("ROBO visita a geladeira")
 func _toca() -> void: ## --toca: enquanto ela esta na escola, encosta em tudo o que aparece na tela e anota a frase de cada coisa
 	while j.etapa != 8: await get_tree().process_frame
 	await get_tree().create_timer(2.6).timeout

@@ -101,21 +101,15 @@ static func _tecido() -> Mesh:
 	return p
 func _geladeira() -> void:
 	_poe("geladeira", Vector3(-13.6, 0, -7.6)).name = "geladeira"
-	var cal := Pecas.placa(load("res://arte/calendario.webp"), Vector2(2.7, 3.5), false)
-	cal.rotation.x = PI / 2; cal.position = Vector3(-15.75, 9.7, -6.74)
+	var cal := Pecas.placa(load("res://arte/calendario.webp"), Vector2(2.25, 2.92), false)
+	cal.rotation.x = PI / 2; cal.position = Vector3(-15.85, 6.75, -6.74)
 	add_child(cal)
 	_brinca(cal, "papel", "L_CALENDARIO")
-	j.desenho_parede = Papelaria.desenho(Vector2(4.0, 3.04), {"vinco": 0.02})
-	j.desenho_parede.rotation.x = PI / 2
-	j.desenho_parede.position = Vector3(-12.1, 9.4, -6.73)
-	j.desenho_parede.visible = false
-	add_child(j.desenho_parede)
-	_brinca(j.desenho_parede, "papel", "L_DESENHO")
-	for x: Array in [["ad_caju", Vector3(-15.2, 7.0, -6.7), 1.1], ["ad_peixe", Vector3(-11.0, 6.2, -6.7), 1.2], ["bottom_a", Vector3(-15.75, 11.25, -6.66), 0.5]]:
-		var i := Pecas.placa(load("res://arte/%s.png" % x[0]), Vector2(x[2], x[2]))
-		i.rotation.x = PI / 2; i.position = x[1]
-		add_child(i)
-		if x[0] != "bottom_a": _brinca(i, "iman", "L_IMA")
+	var i := Pecas.placa(load("res://arte/bottom_a.png"), Vector2(0.5, 0.5))
+	i.rotation.x = PI / 2; i.position = Vector3(-15.85, 8.02, -6.66)
+	add_child(i)
+	j.cartoes = Cartoes.new(j)
+	add_child(j.cartoes)
 func _prateleiras() -> void:
 	_poe("prateleira", Vector3(-23.6, 8.8, -8.05))
 	for x: Array in [["mantimento0", -27.0, 0.0], ["mantimento1", -25.1, 0.3], ["mantimento2", -23.2, -0.2]]: _poe(x[0], Vector3(x[1], 8.8, -7.2), x[2])
