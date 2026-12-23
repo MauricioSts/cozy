@@ -203,7 +203,7 @@ func _lancheira() -> void:
 	adesivos.position = Vector3(0, 0.50, 2.9)
 	tampa.add_child(adesivos)
 	for x: float in [-2.0, 2.0]:
-		var t := Node3D.new()
+		var t := Trava.new()
 		t.position = Vector3(x, 0.42, 2.96)
 		t.add_child(Pecas.criar("trava"))
 		cx.add_child(t)
@@ -259,10 +259,11 @@ func olha(de: Vector3, para: Vector3, fov: float, s := 1.1) -> void:
 	_cam_t.tween_property(cam, "fov", fov, s)
 func balanca(q := 0.03) -> void:
 	if Salvo.op("reduzir"): return
+	var pe := func(r: float) -> void: cx.rotation.x = r; cx.position.y = absf(sin(r)) * 3.03 # balanca sobre a quina: girando no meio, ela entraria no balcao
 	var t := create_tween()
-	t.tween_property(cx, "rotation:x", q, 0.05)
-	t.tween_property(cx, "rotation:x", -q * 0.4, 0.09)
-	t.tween_property(cx, "rotation:x", 0.0, 0.14)
+	t.tween_method(pe, 0.0, q, 0.05)
+	t.tween_method(pe, q, -q * 0.4, 0.09)
+	t.tween_method(pe, -q * 0.4, 0.0, 0.14)
 func quica(n: Node3D, k := 0.16) -> void:
 	if n.has_meta("quica"): n.scale = n.get_meta("quica")
 	else: n.set_meta("quica", n.scale)

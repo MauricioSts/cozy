@@ -1,34 +1,97 @@
 # Progresso
 
-**Estado (23/12/2026):** fase 1 jogável do começo ao fim, nas 12 etapas, com três lancheiras. Godot 4.8 estável.
+**Estado (23/12/2026):** fase 1 refeita e jogável do começo ao fim, nas 12 etapas, com três lancheiras. Godot 4.8 estável.
 
 ## Como rodar
 - Editor: abrir a pasta no Godot 4.8 e apertar F5. F1 a F12 pulam para cada etapa (só em debug).
-- Testes: `godot --headless --path . -s testes/solucionador.gd` e `godot --headless --path . --fixed-fps 30 -- --robo`
-- Navegador: `python3 testes/navegador.py`
-- Refazer a arte: `python3 blender/fase01.py [peca]`, depois `python3 blender/pos_bake.py`, `blender/desenhos.py`, `blender/madeira.py` (módulo bpy 5.3). Som: `python3 audio/gera_audio.py`
+- Testes sem janela:
+  - `godot --headless --path . -s testes/solucionador.gd` confere que a comida cabe nas três lancheiras.
+  - `godot --headless --path . --fixed-fps 240 -- --robo` joga a fase inteira. Repetir com 60 e 20: já houve defeito que só aparecia em 240.
+- Navegador: `python3 testes/navegador.py [etapa] [segundos] [lancheira]` (precisa da versão web exportada em `saida/web`).
+
+### Argumentos do robô (depois de `--`)
+| Argumento | Efeito |
+|---|---|
+| `--robo` | joga com os mesmos gestos do jogador |
+| `--etapa=N` `--ate=N` | começa com N etapas já feitas e para quando N estiverem feitas |
+| `--vel=2` | velocidade da mão |
+| `--lancheira=tres\|quatro\|colunas` `--cor=N` | lancheira e cor |
+| `--lingua=en` | língua |
+| `--op=reduzir,leve` | liga opções do menu |
+| `--q=0..2` | trava a qualidade (0 leve, 1 média, 2 alta) |
+| `--fotos=pasta` `--passo=2` `--so=ESFREGA` | captura a cada tantos segundos, ou só durante uma dica |
+| `--perf` | tempo de quadro por etapa, quadros travados e memória da placa (usar sem `--fixed-fps`) |
+| `--placa=vista` | quanto custa cada parte da imagem, com a cena parada |
+| `--recarrega=5` | troca língua e lancheira no meio do jogo, duas vezes |
+| `--toca` | mexe em tudo o que está na tela durante o dia |
+| `--devolve --etapa=2` | erra o encaixe de cada alimento em cada vão e confere que ele volta sem atravessar nada |
+| `--forca_cruzado` | põe um objeto dentro do outro, para provar que o fiscal de colisão enxerga |
+
+O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.
+
+### Refazer a arte (Blender 5.x)
+1. `blender -b -t 8 -P blender/fase01.py -- [peças]` modela, assa e exporta. Sem nomes, refaz tudo.
+2. `blender -b -P blender/superficies.py -- [madeira azulejo parede tecido]` para o que se repete.
+3. `blender -b -t 8 -P blender/paisagem.py` para a vista da janela.
+4. `python3 blender/desenho_menina.py` e `python3 blender/desenhos.py` para o desenho dela e os adesivos.
+5. Importar no Godot, rodar `python3 blender/ajusta_import.py` e importar de novo. Sem isso, o Godot troca as texturas para um formato que cria blocos.
+
+`blender/madeira.py`, `blender/pos_bake.py` e `audio/gera_audio.py` são antigos. Os dois primeiros se recusam a rodar, porque estragariam as texturas novas.
+
+### Refazer o som
+`python3 audio/gera_audio2.py [nomes]` e, para conferir volume e picos, `python3 audio/mede_audio.py`.
 
 ## Decisões que mudam o brief
 1. Fase 1 antes da fase 2, a pedido.
-2. A ponta da banana fica com casca, como apoio para a mão pequena. É ela que volta. Se a banana fosse toda descascada em casa, não haveria casca para voltar.
-3. Pontinho da faca é descoberta: a banana inteira pode ser levada até a lancheira, e só então a dica sugere cortar.
-4. Regra de convivência (molhado e crocante) fica para a fase 2: aqui a mecânica nova é só descascar e cortar.
-5. Água de coco e talheres vão na mochila, fora da grade.
-6. Escala: 1 unidade = 3 cm, e não metro. Evita erro de sombra em objetos pequenos.
-7. Novo: três lancheiras por fase (data/lancheiras.json), escolhidas ao fim da fase. O solucionador testa todas.
+2. **A banana perde a casca inteira**, em três tiras, e a casca vai para a composteira. Substitui a decisão antiga, de deixar casca na ponta. O que volta na lancheira é o último pedacinho de banana, já escurecido.
+3. **A bancada começa posta:** todos os alimentos e utensílios já estão no balcão, e nada surge no meio da fase.
+4. Pontinho da faca é descoberta: a banana inteira pode ser levada até a lancheira, e só então a dica sugere cortar.
+5. Regra de convivência (molhado e crocante) fica para a fase 2: aqui a mecânica nova é só descascar e cortar.
+6. Água de coco e talheres vão na mochila, fora da grade.
+7. Escala: 1 unidade = 3 cm, e não metro. Evita erro de sombra em objetos pequenos.
+8. Três lancheiras por fase (`data/lancheiras.json`), escolhidas ao fim da fase. O solucionador testa todas.
+9. A menina não aparece. Ela é conhecida pelo que deixa: as frases que surgem ao tocar nas coisas da casa (`L_*` em `i18n/textos.csv`), o coração de iogurte na tampa e o bilhete do jogador, que volta grudado na mochila.
 
-## Retorno do teste de 23/12
-- Travava ao fim da primeira tira da banana em monitor de taxa alta (240 Hz): limite de movimento por quadro. Corrigido também no zíper e no guardanapo. Testar sempre com `--fixed-fps 240`.
-- Pote de iogurte e coco atravessavam o recipiente: agora sobem, inclinam no ar e descem até a boca, com câmera lateral. Conferido em captura.
-- Sons de iogurte, coco e casca refeitos. Há três opções de cada em `docs/escolha-os-sons.html`, esperando escolha.
+## Como o jogo está montado
+| Assunto | Onde |
+|---|---|
+| Etapas e gestos | `scripts/etapas.gd` |
+| Física: massa, atrito, empilhar, não atravessar (Jolt, 120 passos por segundo) | `scripts/fisica.gd` |
+| Travas que caem, quicam e se apoiam no que houver embaixo | `scripts/trava.gd` |
+| Água que enche, transborda, tomba e escoa | `pia.gd`, `piscina.gd`, `agua.gd`, `piscina.gdshader` |
+| Gotas que escorrem, juntam e caem | `gotas.gd` |
+| Sujeira, espuma e molhado de cada peça | `mascara.gd`, `relevo.gd`, `lancheira.gdshader` |
+| Pano que veste a peça e fica molhado | `pano_dobra.gd` |
+| Líquido que se derrama | `liquido.gd` |
+| Sombra de contato de cada objeto | `contato.gd`, `pegada.gd` |
+| Papel, giz e adesivo | `papelaria.gd` |
+| Cozinha, janela e hora do dia | `casa.gd`, `ceu.gdshader` |
+| Tela de carga, que prepara os sombreadores antes do jogo | `carga.gd` |
+| Casca de colisão e pegada, calculadas na importação | `arte/ao_importar.gd` |
+
+**Qualidade:** três níveis (leve, média, alta). O jogo mede a placa na tela de carga e desce de nível se precisar. "Modo leve" no menu força o primeiro. Trocar de nível com o jogo aberto recompila tudo e trava, por isso só acontece na carga.
+
+**Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
+
+## Medidas de 23/12 (vídeo integrado AMD, 1920 × 1080, sem cache de sombreador)
+- Média de 16,7 ms por quadro nas 12 etapas (60 quadros por segundo), no nível médio. Para chegar lá, o jogo desenha o 3D entre 84% e 100% da resolução e ajusta sozinho; o texto fica sempre em resolução cheia.
+- Pior quadro medido na fase: 34 ms, uma vez, na etapa 12.
+- Carga: 5,5 s na primeira vez.
+- Memória de placa: cerca de 1 GB no nível médio e 0,5 GB no modo web, quase tudo textura sem compressão.
+
+## Esperando você
+- Sons: `docs/escolha-os-sons.html` compara o iogurte, o coco e a casca que estão no jogo (gravados do próprio jogo) com as três opções antigas de cada, e traz trechos da lavagem para conferir. Falta uma pessoa ouvir e escolher.
+- História: as frases ditas ao tocar nas coisas da casa (chaves `L_` em `i18n/textos.csv`), o coração de iogurte e o bilhete que volta na mochila são propostas. Revise, troque ou corte.
 
 ## Falta na fase 1
-- Ouvir e ajustar todos os sons; trocar os provisórios por gravações.
-- Testar com controle, em Steam Deck, em vídeo integrado, Firefox, Safari e celular.
-- Loja e moedas (marco 2). Palheta de cores pinta base e tampa juntas.
-- Água escorrendo pela lancheira; migalha varrida com a mão; canção completa.
-- Retorno de adesivo já colado não guarda o giro exato.
+- Ouvir e ajustar todos os sons com gente de verdade; trocar os provisórios por gravações (`docs/lista-de-gravacao.md`).
+- Exportar de novo as versões web e Windows e testar nas duas. As mudanças desta rodada foram testadas só no Linux, nos dois renderizadores.
+- Memória de textura na web: medir em celular e, se pesar, reduzir as peças grandes.
+- Testar com controle, em Steam Deck, Firefox, Safari e celular.
+- Loja e moedas (marco 2). A palheta de cores pinta base e tampa juntas.
+- Migalha varrida com a mão; canção completa.
+- Adesivo já colado, ao voltar, não guarda o giro exato.
 - Personagem e final: só na fase 12.
 
 ## Próximo
-Fase 2, reaproveitando etapas.gd: os gestos novos são camadas, palitinho e gomos.
+Fase 2, reaproveitando `etapas.gd`: os gestos novos são camadas, palitinho e gomos.

@@ -20,8 +20,8 @@ As gravações são CC0 do Freesound, obtidas pelos recortes do ESC-50 (github.c
 | 3-145774-A | polvilho_*.flac | polvilho | crackling_fire_021012.wav (http://www.freesound.org/people/sagetyrtle/sounds/145774/) by sagetyrtle [CC0] |
 | 4-154405-A | esfrega.ogg | esponja esfregando | Brushing Teeth_1-2.aif (http://www.freesound.org/people/lucaslara/sounds/154405/) by lucaslara [CC0] |
 | 5-205589-A | torneira.ogg | torneira | WATER_INTO_GLASS_CLOSE_01.wav (http://www.freesound.org/people/justingregoire/sounds/205589/) by justingregoire [CC0] |
-| 1-51436-A | coco.ogg | água de coco, lancheira enchendo (`encher`) e, bem lento e grave, iogurte | pouring_water_6.wav (http://www.freesound.org/people/vibe_crc/sounds/51436/, endereço deduzido do número do recorte, ainda não conferido) by vibe_crc [CC0] |
-| 1-51433-A | enxague.ogg | enxágue, água na cuba (`agua_cuba`), água virada (`despeja`) | pouring_water_4.wav (http://www.freesound.org/people/vibe_crc/sounds/51433/, endereço deduzido do número do recorte, ainda não conferido) by vibe_crc [CC0] |
+| 1-51436-A | coco.ogg | água de coco, lancheira enchendo (`encher`) e, bem lento e grave, iogurte | pouring_water_6.wav (http://www.freesound.org/people/vibe_crc/sounds/51436/) by vibe_crc [CC0] |
+| 1-51433-A | enxague.ogg | enxágue, água na cuba (`agua_cuba`), água virada (`despeja`) | pouring_water_4.wav (http://www.freesound.org/people/vibe_crc/sounds/51433/) by vibe_crc [CC0] |
 | 4-187769-A | amb_passaros.ogg | passarinhos (fundo; os cantos em destaque são síntese) | binaural-birds-06-05-2013.flac (http://www.freesound.org/people/dwareing/sounds/187769/) by dwareing [CC0] |
 | 2-125966-A | amb_mar.ogg | mar ao longe e noite | Waves in sea.wav (http://www.freesound.org/people/Ryding/sounds/125966/) by Ryding [CC0] |
 | — | cardboard_cut.wav | casca da banana | cardboard_cut.wav (Adafruit Sound Samples) [CC0] |

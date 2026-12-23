@@ -24,6 +24,7 @@ void fragment() {
 	}
 	vec3 y = mix(vec3(0.90, 0.66, 0.13), vec3(0.97, 0.79, 0.26), n(UV * vec2(12.0, 5.0))); float sar = smoothstep(0.80, 0.92, n(UV * vec2(90.0, 24.0)));
 	y = mix(y, vec3(0.42, 0.27, 0.13), smoothstep(0.968, 0.99, UV.x) + sar * 0.55); float cs = COLOR.g * (1.0 - step(0.5, COLOR.r)); c = mix(c, y, cs);
+	if (OUTPUT_IS_SRGB) c = mix(c, vec3(1.0, 0.965, 0.90), 0.50 * (1.0 - cs)); // no Compatibility o sol amarela a polpa: clareia para voltar ao creme
 	c = mix(c, vec3(0.56, 0.38, 0.21), velha * clamp(0.22 + 0.75 * smoothstep(0.35, 0.75, n(UV * vec2(30.0, 6.0) + UV2 * 3.0)) , 0.0, 1.0) * 0.8);
 	c = pow(c, vec3(mix(OUTPUT_IS_SRGB ? 1.12 : 1.72, 1.75, cs))); // cores escolhidas na tela, levadas para luz linear; o Compatibility nao lava os claros e pede menos
 	ALBEDO = c; ROUGHNESS = mix(ru, 0.36, cs); SPECULAR = 0.42; NORMAL = bump(NORMAL, VERTEX, alt * (1.0 - cs), 1.0);

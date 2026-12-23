@@ -9,6 +9,7 @@ func _ready() -> void:
 	j.mao.robo = true
 	v = float(j.arg.get("vel", "1"))
 	if j.arg.has("placa"): _placa(); return
+	if j.arg.has("devolve"): _devolve(); return
 	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
@@ -25,6 +26,31 @@ func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no 
 	TranslationServer.set_locale(["en", "pt_BR"][_voltas - 1])
 	print("ROBO recarrega com ", Salvo.dados.lancheira, ", nos soltos ", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
 	j.hud.recarrega()
+func _devolve() -> void: ## --devolve --etapa=2: erra o encaixe de cada alimento em cada vao e confere que ele volta sem atravessar nada
+	for i in 90: await get_tree().physics_frame
+	var ruim := 0
+	var n := 0
+	var custo := {} # escolher o caminho acontece num quadro so: nao pode travar
+	for d: Dictionary in j.etapas.pecas:
+		var no: Node3D = d.no
+		for v in (j.fase.compartimentos as Array).size() * 2: # no meio do vao e encostado na tampa aberta
+			var k: Dictionary = j.fase.compartimentos[v / 2]
+			var casa := no.global_position
+			j.fis.modo(no, Fisica.FIXO)
+			no.global_position = Vector3(k.x, 1.5, k.z - (0.6 if v % 2 else 0.0))
+			while j.fis.toca(no, no.global_position): no.global_position.z += 0.1 # quem esta na mao tambem nao entra na tampa
+			for i in 2: await get_tree().physics_frame
+			var t0 := Time.get_ticks_usec()
+			j.etapas.volta(no, casa)
+			var ms := (Time.get_ticks_usec() - t0) / 1000.0
+			custo[d.tipo] = maxf(custo.get(d.tipo, 0.0), ms)
+			var viu := {}
+			for i in 110:
+				await get_tree().physics_frame
+				for x: String in j.fis.cruzados(0.14):
+					if not viu.has(x.get_slice(" ", 2)): viu[x.get_slice(" ", 2)] = 1; ruim += 1; print("SOBREPOE volta de ", d.tipo, " vao ", snappedf(k.x, 0.1), ",", snappedf(k.z, 0.1), ": ", x, " em ", j.fis.onde.snappedf(0.1))
+			n += 1
+	print("ROBO TERMINOU devolve: ", n, " voltas, ", ruim, " cruzamentos, pior escolha de caminho em ms ", custo); get_tree().quit(1 if ruim > 0 else 0)
 func _placa() -> void: ## --placa=vista: quanto custa cada parte da imagem, em ms de placa, com a cena parada
 	var e := j.amb.environment
 	var vp := get_viewport()
@@ -92,29 +118,35 @@ func _ate(n: int) -> void: ## --ate=N para o teste ao fim da etapa N
 const CONTA := [Performance.PIPELINE_COMPILATIONS_CANVAS, Performance.PIPELINE_COMPILATIONS_MESH, Performance.PIPELINE_COMPILATIONS_SURFACE, Performance.PIPELINE_COMPILATIONS_DRAW, Performance.PIPELINE_COMPILATIONS_SPECIALIZATION]
 func _perf() -> void: ## --perf: quadros lentos em tempo real (sem --fixed-fps)
 	var ant := Time.get_ticks_usec()
-	var l: Array = []
-	var et := -1
-	var soma := 0.0
-	var gpu := 0.0
-	var n := 0
 	var pant: Array = CONTA.map(func(q: int) -> float: return Performance.get_monitor(q))
 	while true:
 		await get_tree().process_frame
-		gpu += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
+		_p.gpu += RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())
 		var a := Time.get_ticks_usec()
 		var ms := (a - ant) / 1000.0
 		ant = a
-		if et != j.etapa:
-			if et < 0: print("PERF memoria de placa: texturas %.0f MB, malhas %.0f MB, tudo %.0f MB" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
-			if n > 0: l.sort(); print("PERF etapa %d (gpu %.1f ms, nivel %d): media %.1f ms | p99 %.1f | pior %.1f | acima de 25 ms: %d de %d" % [et + 1, gpu / n, j.nivel, soma / n, l[int(n * 0.99)], l[-1], l.filter(func(x: float) -> bool: return x > 25.0).size(), n])
-			et = j.etapa; l = []; soma = 0.0; n = 0; gpu = 0.0
-		l.append(ms); soma += ms; n += 1
+		if _p.et != j.etapa:
+			if _p.et < 0: print("PERF memoria de placa: texturas %.0f MB, malhas %.0f MB, tudo %.0f MB" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0])
+			_perf_etapa()
+			_p = {"et": j.etapa, "l": [], "soma": 0.0, "gpu": 0.0}
+		_p.l.append(ms); _p.soma += ms
 		var pc: Array = CONTA.map(func(q: int) -> float: return Performance.get_monitor(q))
 		if ms > 40.0:
 			var q := ""
 			for i in CONTA.size(): q += "%d " % (pc[i] - pant[i])
-			print("TRANCO etapa ", et + 1, " ", snappedf(ms, 0.1), " ms dica=", j.hud._chave, " | script ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1), " fisica ", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1), " | pipelines tela/malha/superficie/desenho/especial ", q, "| nos ", j.mochila.ziper, " ", j.guia.keys())
+			print("TRANCO etapa ", int(_p.et) + 1, " ", snappedf(ms, 0.1), " ms dica=", j.hud._chave, " | script ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.1), " fisica ", snappedf(Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, 0.1), " | pipelines tela/malha/superficie/desenho/especial ", q, "| nos ", j.mochila.ziper, " ", j.guia.keys())
 		pant = pc
+var _p := {"et": -1, "l": [], "soma": 0.0, "gpu": 0.0}
+func _perf_etapa() -> void:
+	var l: Array = _p.l
+	var n := l.size()
+	if n == 0: return
+	l.sort()
+	print("PERF etapa %d (gpu %.1f ms, nivel %d): media %.1f ms | p99 %.1f | pior %.1f | acima de 25 ms: %d de %d" % [int(_p.et) + 1, float(_p.gpu) / n, j.nivel, float(_p.soma) / n, l[int(n * 0.99)], l[-1], l.filter(func(x: float) -> bool: return x > 25.0).size(), n])
+	_p.l = []
+func _exit_tree() -> void: ## a ultima etapa nao muda de numero: mostra ao sair
+	if j.arg.has("perf"): _perf_etapa()
+	else: print("ROBO trava mais funda ", snappedf(_fundo_trava, 0.001))
 var _visto := {}
 func _vigia() -> void: ## nenhum objeto pode entrar em outro
 	if j.arg.has("forca_cruzado"): ## prova que o fiscal enxerga
@@ -126,6 +158,7 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 		for i in 24:
 			await get_tree().physics_frame
 			if not is_inside_tree(): return # a cena recarregou
+		_ve_travas()
 		for x: String in j.fis.cruzados(0.14):
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
 			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " dica=", j.hud._chave)
@@ -180,3 +213,25 @@ func _roda() -> void:
 			s += await q() * minf(v, 1.0); nq += 1
 		j.mao.forca(j.mao.pos, false)
 		await q()
+var _tri := {}
+func _altura(nome: String, em: Vector3, p: Vector3) -> float: ## altura do desenho nesse ponto, olhando de cima; -99 fora dele
+	if not _tri.has(nome): _tri[nome] = Pecas.malha(nome).generate_triangle_mesh()
+	var r: Dictionary = (_tri[nome] as TriangleMesh).intersect_ray(Vector3(p.x - em.x, 3.0, p.z - em.z), Vector3.DOWN)
+	return (r.position as Vector3).y + em.y if r else -99.0
+func _ve_travas() -> void: ## as travas contra a malha desenhada do balcao, da cuba e do escorredor, vertice por vertice
+	for t: Node3D in j.travas:
+		if not t.is_visible_in_tree(): continue
+		for mi: MeshInstance3D in t.find_children("*", "MeshInstance3D", true, false):
+			var pts := mi.mesh.get_faces()
+			var pior := 0.0
+			var onde := Vector3.ZERO
+			for i in range(0, pts.size(), 5):
+				var p: Vector3 = mi.global_transform * pts[i]
+				if p.y > 0.7: continue
+				var cuba := _altura("cuba", Vector3(Pia.MEIO.x, 0, 0), p)
+				var h := maxf(cuba if cuba > -99.0 else 0.0, _altura("escorredor", Jogo.ESC, p))
+				if h - p.y > pior: pior = h - p.y; onde = p
+			_fundo_trava = maxf(_fundo_trava, pior)
+			var k := "%d trava" % (j.etapa + 1)
+			if pior > 0.06 and not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " trava entra ", snappedf(pior, 0.01), " em ", onde.snappedf(0.01), " giro ", snappedf(t.rotation.x, 0.01), " dica=", j.hud._chave)
+var _fundo_trava := 0.0

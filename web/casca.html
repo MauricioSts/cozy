@@ -3,21 +3,24 @@
 <style>
 html,body{margin:0;height:100%;background:#c98f5c;overflow:hidden;touch-action:none;font:600 18px/1.4 ui-rounded,"Baloo 2",system-ui,sans-serif;color:#4a2c18}
 canvas{display:block;width:100%;height:100%;outline:none}
-#t{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;background:#c98f5c;transition:opacity .6s;text-align:center;padding:20px}
+#t{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:38px;background:#c98f5c;transition:opacity .6s;text-align:center;padding:20px}
+.w{position:relative}.w u{position:absolute;top:162px;left:44px;width:40px;height:20px;background:#e4664f;border-radius:5px 5px 8px 8px}.w u+u{left:156px}
 .l{position:relative;width:240px;height:170px;background:#4fa79b;border-radius:34px;box-shadow:0 14px 0 #3b8278,0 24px 30px #4a2c1866;overflow:hidden}
 .l i{position:absolute;background:#f4ebd8;border-radius:12px;overflow:hidden}.l i:nth-child(1){left:16px;top:16px;width:92px;height:138px}.l i:nth-child(2){left:120px;top:16px;width:104px;height:64px}.l i:nth-child(3){left:120px;top:90px;width:104px;height:64px}
 .l b{position:absolute;inset:auto 0 0 0;height:0;transition:height .25s}.l i:nth-child(1) b{background:#f6d46a}.l i:nth-child(2) b{background:#efc88a}.l i:nth-child(3) b{background:#ee8b36}
 #e{max-width:26em}
 </style></head><body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="t"><div class="l"><i><b></b></i><i><b></b></i><i><b></b></i></div><div id="e">Preparando a cozinha…</div></div>
+<div id="t"><div class="w"><div class="l"><i><b></b></i><i><b></b></i><i><b></b></i></div><u></u><u></u></div><div id="e"></div></div>
 <script src="$GODOT_URL"></script>
 <script>
 {
 const t=document.getElementById('t'),e=document.getElementById('e'),b=[...document.querySelectorAll('.l b')],eng=new Engine($GODOT_CONFIG);
 const cel=/Android|iPhone|iPad/i.test(navigator.userAgent);
+const F=/^pt/i.test(navigator.language||'')?{p:'Preparando a cozinha…',a:'Abrindo a janela…',c:' (no celular é experimental; fica melhor no computador)',n:'Este navegador não consegue abrir o jogo. Tente Chrome, Edge ou Firefox no computador.',x:'Algo deu errado ao abrir o jogo: '}:{p:'Getting the kitchen ready…',a:'Opening the window…',c:' (phones are experimental; a computer works best)',n:'This browser can’t run the game. Try Chrome, Edge or Firefox on a computer.',x:'Something went wrong while opening the game: '};
+document.documentElement.lang=/^pt/i.test(navigator.language||'')?'pt-BR':'en';e.textContent=F.p;
 const falta=Engine.getMissingFeatures({threads:false});
-if(falta.length)e.textContent='Este navegador não consegue abrir o jogo. Tente Chrome, Edge ou Firefox no computador.';
-else eng.startGame({onProgress(a,n){const p=n>0?a/n:0;b.forEach((x,i)=>x.style.height=Math.max(0,Math.min(1,p*3-i))*100+'%');e.textContent=n>0&&a>=n?'Abrindo a janela…':'Preparando a cozinha… '+Math.round(p*100)+'%'+(cel?' (no celular é experimental; fica melhor no computador)':'')}}).then(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),700)},x=>{e.textContent='Algo deu errado ao abrir o jogo: '+(x.message||x)});
+if(falta.length)e.textContent=F.n;
+else eng.startGame({onProgress(a,n){const p=n>0?a/n:0;b.forEach((x,i)=>x.style.height=Math.max(0,Math.min(1,p*3-i))*100+'%');e.textContent=n>0&&a>=n?F.a:F.p+' '+Math.round(p*100)+'%'+(cel?F.c:'')}}).then(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),700)},x=>{e.textContent=F.x+(x.message||x)});
 }
 </script></body></html>

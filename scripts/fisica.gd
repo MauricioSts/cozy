@@ -147,6 +147,17 @@ func topo(n: Node3D, p: Vector3) -> float:
 			var perto := 1.0 - clampf(maxf(dx, dz) / 0.25, 0.0, 1.0)
 			t = maxf(t, b.end.y * perto)
 	return t
+## n em p atravessaria algo? Com a forma de verdade, contando a altura
+func toca(n: Node3D, p: Vector3, tol := 0.08) -> bool:
+	if not c.has(n): return false
+	var b: RigidBody3D = c[n].corpo
+	for s in b.get_children():
+		if not s is CollisionShape3D or (s as CollisionShape3D).shape is ConcavePolygonShape3D: continue
+		var q := PhysicsShapeQueryParameters3D.new()
+		q.shape = (s as CollisionShape3D).shape; q.exclude = [b.get_rid()]
+		q.transform = Transform3D(n.global_basis.orthonormalized(), p) * (s as CollisionShape3D).transform
+		if not _dentro(get_world_3d().direct_space_state, q, tol).is_empty(): return true
+	return false
 func livre(n: Node3D, p: Vector3) -> bool:
 	var a := caixa(n)
 	var m := Vector2(a.size.x, a.size.z) * 0.5
@@ -192,11 +203,23 @@ func cruzados(tol := 0.10) -> Array:
 			var p := e.collide_shape(q, 8)
 			for i in range(0, p.size(), 2):
 				if p[i].distance_to(p[i + 1]) > tol:
-					var g := e.intersect_shape(q, 4)
+					var g := _dentro(e, q, tol)
+					if g.is_empty(): break
 					var nomes := g.map(func(x: Dictionary) -> String: return _nome(x.collider))
 					r.append("%s x %s %.2f" % [n.name, ",".join(nomes), p[i].distance_to(p[i + 1])]); onde = p[i]; quem = n; outro = (g[0].collider as Node3D).global_position if not g.is_empty() else Vector3.ZERO
 					break
 	return r
+## o que a forma atravessa de verdade: nenhum empurrao de tol a solta. (Peca so apoiada confunde a medida do motor, que as vezes responde a espessura do balcao inteiro.)
+func _dentro(e: PhysicsDirectSpaceState3D, q: PhysicsShapeQueryParameters3D, tol: float) -> Array:
+	var g := e.intersect_shape(q, 8)
+	if g.is_empty(): return g
+	var t0 := q.transform
+	for d: Vector3 in [Vector3.UP, Vector3.DOWN, Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		q.transform = Transform3D(t0.basis, t0.origin + d * tol)
+		var h := e.intersect_shape(q, 8).map(func(x: Dictionary) -> RID: return x.rid)
+		g = g.filter(func(x: Dictionary) -> bool: return x.rid in h)
+	q.transform = t0
+	return g
 func _nome(b: Object) -> String:
 	if b == _estatico: return "BALCAO"
 	for n: Variant in c:

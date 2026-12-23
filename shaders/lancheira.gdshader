@@ -36,7 +36,7 @@ void fragment() {
 	float cima = smoothstep(0.25, 0.7, abs(ny)); float ap = 0.0;
 	if (m.r + m.g + m.b + m.a > 0.02) {
 		float gr = fbm(p * vec2(2.6, 4.2)); float s = smoothstep(0.30, 0.66, m.r * (0.55 + 0.75 * gr));
-		c = mix(c, mix(vec3(0.95, 0.90, 0.78), vec3(0.90, 0.76, 0.52), n(p * 1.3)), s * 0.82); ru = mix(ru, 0.38, s);
+		vec3 cm = mix(vec3(0.95, 0.90, 0.78), vec3(0.90, 0.76, 0.52), n(p * 1.3)); c = mix(c, OUTPUT_IS_SRGB ? cm : pow(cm, vec3(1.9)), s * 0.82); ru = mix(ru, 0.38, s);
 		float k = 0.0;
 		if (m.a > 0.03) { // crosta: contorno que o noise come, beira escura de quem secou devagar e miolo claro rachado
 			float q1 = fbm(p * 5.2 + 3.0); float q2 = fbm(p * 19.0);
@@ -60,6 +60,10 @@ void fragment() {
 		c = mix(c, mix(vec3(0.62, 0.74, 0.81), vec3(0.94, 0.96, 0.97), oc), e * 0.97); ru = mix(ru, 0.30, e); ap = e;
 		vec4 mm = vec4(s, e, m.b, k); float d = 0.022; float a = relevo(p, mm);
 		vec2 g = vec2(relevo(p + vec2(d, 0.0), mm) - a, relevo(p + vec2(0.0, d), mm) - a) / d * cima;
+		if (s * (1.0 - e) > 0.02) { // o iogurte tem corpo: a beirada da mancha faz degrau
+			float r0 = texture(mascara, u).r; vec2 du = vec2(0.05) / meio * 0.5;
+			g += vec2(texture(mascara, u + vec2(du.x, 0.0)).r - r0, texture(mascara, u + vec2(0.0, du.y)).r - r0) / 0.05 * 0.075 * s * (1.0 - e) * cima;
+		}
 		NORMAL = normalize(NORMAL - g.x * lx * 0.8 - g.y * lz * 0.8); if (s + e + k + gota > 0.5) NORMAL_MAP_DEPTH = 0.2;
 		c = mix(c, vec3(1.0, 0.72, 0.30), mostra * max(s, k) * (1.0 - e) * 0.45);
 	}

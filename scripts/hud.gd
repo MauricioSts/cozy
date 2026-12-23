@@ -205,7 +205,7 @@ func titulo(v: bool) -> void: ## o nome do jogo, sobre a cozinha, na abertura
 		_tit.add_theme_color_override("font_shadow_color", Color(0.20, 0.09, 0.03, 0.40)); _tit.add_theme_constant_override("shadow_offset_y", 9); _tit.add_theme_constant_override("shadow_outline_size", 26)
 		_tit.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_tit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; _tit.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		_tit.set_anchors_preset(Control.PRESET_TOP_WIDE); _tit.offset_top = 10; _tit.offset_bottom = 176
+		_tit.set_anchors_preset(Control.PRESET_TOP_WIDE); _tit.offset_top = 10; _tit.offset_bottom = 176; _tit.offset_right = -96 # um pouco a esquerda: o fio da luminaria nao encosta no nome
 		dica.get_parent().add_child(_tit)
 		_tit.modulate.a = 0.0
 	if _tit == null: return

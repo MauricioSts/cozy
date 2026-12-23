@@ -4,17 +4,19 @@ Jogo cozy 3D: você prepara, com as próprias mãos, a lancheira de uma menina, 
 
 ![Capturas da fase 1](docs/capturas-fase1.jpg)
 
-**Estado:** fase 1 jogável nas 12 etapas, com três lancheiras. Detalhes em [PROGRESSO.md](PROGRESSO.md).
+**Estado:** fase 1 jogável nas 12 etapas, com três lancheiras, física, água que enche e escoa e uma casa para mexer. Detalhes em [PROGRESSO.md](PROGRESSO.md).
 
 ## Rodar
 1. Instale o [Godot 4.8](https://godotengine.org/download).
-2. Importe esta pasta no Godot e aperte F5.
+2. Importe esta pasta no Godot e aperte F5. A primeira abertura demora um pouco, enquanto o Godot importa as texturas.
 
 ## Testar
 ```
 godot --headless --path . -s testes/solucionador.gd
 godot --headless --path . --fixed-fps 240 -- --robo
 ```
+
+O robô joga a fase inteira e acusa objeto atravessando outro, gesto que não funciona e etapa travada. Para medir o tempo de quadro, rode com janela: `godot --path . -- --robo --perf`. Os outros argumentos estão em [PROGRESSO.md](PROGRESSO.md).
 
 ## Exportar
 ```
@@ -25,10 +27,11 @@ godot --headless --path . --export-release Windows saida/windows/Lancheira.exe
 ## Pastas
 | Pasta | O que tem |
 |---|---|
-| `scripts/`, `shaders/` | o jogo |
+| `scripts/`, `shaders/` | o jogo (mapa dos arquivos em [PROGRESSO.md](PROGRESSO.md)) |
 | `data/` | fases, alimentos e lancheiras |
-| `arte/`, `blender/` | modelos prontos e os scripts que os geram |
-| `audio/` | sons e o script que os gera |
+| `arte/`, `blender/` | modelos e texturas prontos, e os scripts que os geram |
+| `audio/` | sons, gravações CC0 de origem e os scripts que geram e medem |
+| `i18n/` | textos em português e inglês |
 | `testes/` | solucionador, robô e teste no navegador |
 | `docs/` | fichas de toque, pesquisa, créditos e guias |
 

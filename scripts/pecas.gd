@@ -12,7 +12,7 @@ static func malha(nome: String) -> Mesh:
 		c.free()
 	return _malhas[nome]
 const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.20, 0.05), "estrela": Color(0.42, 0.20, 0.05), "estrela_mordida": Color(0.42, 0.20, 0.05),
-	"polvilho0": Color(0.22, 0.17, 0.09), "polvilho1": Color(0.22, 0.17, 0.09), "polvilho2": Color(0.22, 0.17, 0.09), "folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03)}
+	"folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03)}
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
@@ -30,7 +30,9 @@ static func material(nome: String) -> StandardMaterial3D:
 		s.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 		s.ao_light_affect = 0.2
 		s.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-		if nome.begins_with("polvilho"): s.albedo_color = Color(1.0, 0.94, 0.85)
+		if nome.begins_with("polvilho"): # casquinha seca: opaca, dourada e com o craquelado marcado
+			s.albedo_color = Color(0.96, 0.82, 0.62) if Jogo.rico() else Color(1.0, 0.91, 0.78)
+			s.normal_scale = 1.6; s.ao_light_affect = 0.65
 		if nome in ["trava", "garrafa_tampa"] and Jogo.rico(): s.albedo_color = Color(0.94, 0.60, 0.55) # o tom do computador (AgX) puxa o vermelho para coral
 		if COMIDA.has(nome): # a luz entra um pouco na comida: borda macia e contraluz quente
 			s.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP

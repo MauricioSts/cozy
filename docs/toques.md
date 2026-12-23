@@ -8,8 +8,8 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Aproximar | cursor sobre a trava |
 | Contato | toque de unha no plástico |
 | Resistir | rangidos sobem de tom e volume com a tensão; a trava dobra até 11 graus |
-| Soltar | CLEC em duas partes; gira e passa do ponto |
-| Assentar | a caixa balança; batida grave 320 ms depois |
+| Soltar | CLEC em duas partes; a trava cai solta, bate na madeira e quica |
+| Assentar | deita no balcão, com a pontinha à vista; a caixa balança; batida grave 320 ms depois. Na cuba e tombando para escorrer, ela pende e se apoia no que houver embaixo |
 | Silêncio | 300 ms sem efeitos leves |
 
 ## Faca (feito)
@@ -25,12 +25,12 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 ## Casca (feito)
 | Tempo | O que acontece |
 |---|---|
-| Aproximar | a ponta espera |
-| Contato | unha |
-| Resistir | a tira enrola na velocidade da mão, com estalinhos úmidos por distância |
-| Soltar | a tira solta com um tlac macio |
-| Assentar | fica pendurada na ponta |
-| Silêncio | 300 ms |
+| Aproximar | a banana vem do balcão até a tábua |
+| Contato | unha no cabinho |
+| Resistir | cada uma das três tiras descola e enrola para trás na velocidade da mão; o chiado segue a velocidade. Dá para soltar no meio e pegar de novo |
+| Soltar | a tira solta com um tlac macio e a banana quica |
+| Assentar | a casca sai inteira; levada à composteira, murcha e se acomoda no fundo da tigela |
+| Silêncio | 200 ms entre as tiras |
 
 ## Palitinho (falta: fase 2)
 | Tempo | O que acontece |
@@ -85,11 +85,11 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 ## Esponja (feito)
 | Tempo | O que acontece |
 |---|---|
-| Aproximar | esponja amassa |
-| Contato | espuma chia |
-| Resistir | som contínuo segue a velocidade |
-| Soltar | a sujeira some onde passa |
-| Assentar | aos 95% o resto some sozinho |
+| Aproximar | a esponja vem com a mão |
+| Contato | amassa e faz espuma |
+| Resistir | sobe e desce as paredes da peça, inclina com o relevo e deixa espuma e bolhas por onde passa. O que secou e grudou só sai depois da espuma e pede mais passadas; quando sobra pouco, a sujeira que falta pulsa |
+| Soltar | a sujeira solta com um estalinho seco (`crosta`) |
+| Assentar | quando sobram 5%, o resto some sozinho |
 | Silêncio | segue para a água |
 
 ## Torneira (feito)
@@ -98,9 +98,49 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Aproximar | alavanca vermelha |
 | Contato | toque |
 | Resistir | gira |
-| Soltar | água abre em 300 ms |
-| Assentar | corrente constante |
-| Silêncio | três gotas ao fechar |
+| Soltar | a água abre e a cuba começa a encher |
+| Assentar | a mangueirinha sai da torneira e segue a mão |
+| Silêncio | gotas ao fechar, e a cuba escoa pelo ralo |
+
+## Encher e escoar (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mangueirinha passa por cima da peça |
+| Contato | o jato faz ondas onde bate |
+| Resistir | cada vão enche no seu tempo; o som sobe de tom com o nível, a espuma boia e a água transborda para o vão vizinho e para a cuba |
+| Soltar | a peça tomba para a frente e a água cai em lençol. Se soltar antes da hora, ela volta e a água balança |
+| Assentar | a cuba leva a água embora em redemoinho pelo ralo |
+| Silêncio | as gotas que ficaram escorrem, juntam e pingam |
+
+## Pano molhado (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o pano vem aberto na mão |
+| Contato | veste a peça: dobra no relevo que está embaixo |
+| Resistir | bebe as gotas por onde passa, escurece onde molhou e fica mais pesado e menos eficiente |
+| Soltar | longe da peça, pinga |
+| Assentar | onde já secou, o plástico canta (`rangido_limpo`) |
+| Silêncio | faixa de luz e uma nota |
+
+## Arrastar a lancheira (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a câmera enquadra a lancheira e o lado da pia |
+| Contato | a mão encosta na lateral |
+| Resistir | a lancheira só desliza: não levanta nem afunda. Trepida e empina de leve contra o movimento; o som de arrasto segue a velocidade no volume e no tom |
+| Soltar | para quando a mão para |
+| Assentar | a câmera acompanha; ao chegar, um tranco curto |
+| Silêncio | o som some junto com o movimento |
+
+## Giz de cera (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o giz escolhido levanta da mesa |
+| Contato | inclina e encosta a ponta no papel |
+| Resistir | risca com falhas, porque a cera só pega nos altos do papel |
+| Soltar | levanta a ponta |
+| Assentar | volta para o lugar na fila |
+| Silêncio | nenhum |
 
 ## Brilho final (feito)
 | Tempo | O que acontece |
@@ -111,4 +151,3 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Soltar | faixa de luz atravessa em 0,7 s |
 | Assentar | uma nota; na última peça, quatro notas |
 | Silêncio | 350 ms |
-

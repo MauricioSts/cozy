@@ -69,11 +69,15 @@ void fragment() {
 		if (mk > 0.05) { b1 = bolha(fp * 2.6); b2 = bolha(fp * 6.4 + 4.0); ep = mk * (0.80 + 0.6 * fbm(q * 2.4 + TIME * 0.12)) - 0.26 * max(0.0, b1.z) - 0.10 * max(0.0, b2.z) - 0.36; sm_ = smoothstep(0.1, 0.5, mk); }
 	}
 	float esp = smoothstep(0.0, 0.035, ep); float grossa = smoothstep(0.0, 0.26, ep);
-	// rede de luz no fundo; a espuma faz sombra nela
-	if (esp * grossa < 0.98) { float lz = rede(q * 0.95 + g * 0.16, TIME * 1.3); float bl = (OUTPUT_IS_SRGB ? 0.36 : 1.0) * mix(0.70, 1.0, cuba); baixo *= 1.0 + bl * (0.95 * exp(-lz * 8.5) + 0.22 * exp(-lz * 2.2) - 0.10) * smoothstep(0.02, 0.25, prof) * (1.0 - 0.8 * sm_); }
+	// rede de luz no fundo, mais fraca sobre peca clara; a espuma faz sombra nela
+	float clara = dot(baixo, vec3(0.30, 0.59, 0.11));
+	if (esp * grossa < 0.98) { float lz = rede(q * 0.95 + g * 0.16, TIME * 1.3); float bl = (OUTPUT_IS_SRGB ? 0.36 : 1.0) * mix(0.70, 1.0, cuba) * (1.0 - 0.6 * (OUTPUT_IS_SRGB ? smoothstep(0.45, 0.90, clara) : smoothstep(0.30, 1.20, clara))); baixo *= 1.0 + bl * (0.95 * exp(-lz * 8.5) + 0.22 * exp(-lz * 2.2) - 0.10) * smoothstep(0.02, 0.25, prof) * (1.0 - 0.8 * sm_); }
 	baixo *= 1.0 - 0.26 * sm_ * smoothstep(0.05, 0.4, prof);
 	float v = clamp(dot(nn, VIEW), 0.0, 1.0); float f = pow(1.0 - v, 4.0);
-	vec3 agua = mix(baixo, baixo * tinta.rgb, clamp(prof * 0.8, 0.0, 0.85)) + vec3(0.28, 0.52, 0.58) * (OUTPUT_IS_SRGB ? 0.26 : 0.17) * min(prof, 1.0);
+	float fu = clamp(prof * 0.8, 0.0, 0.85); vec3 lava = baixo * tinta.rgb;
+	vec3 azul = vec3(0.28, 0.52, 0.58) * 0.17;
+	if (OUTPUT_IS_SRGB) { float cl = smoothstep(0.30, 0.95, clara); lava = mix(lava, mix(baixo, vec3(clara), 0.50) * vec3(0.99, 0.94, 0.99), cl); azul = mix(vec3(0.073, 0.135, 0.151), vec3(0.080, 0.078, 0.105), cl); } // no Compatibility o creme ja vem amarelo: so o azul da agua o deixaria verde
+	vec3 agua = mix(baixo, lava, fu) + azul * min(prof, 1.0);
 	vec3 cor = vec3(0.0); float ru = 0.03; vec3 em = agua * (1.0 - 0.55 * f);
 	if (esp > 0.01) { // no miolo e branca e fofa; na beirada cada bolha e um anel que deixa ver a agua
 		vec2 v1 = b1.xy * smoothstep(0.80, 0.0, b1.z) * 0.95; vec2 v2 = b2.xy * smoothstep(0.80, 0.0, b2.z) * 0.60;

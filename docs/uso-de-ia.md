@@ -2,11 +2,14 @@
 
 | O jogador vê ou ouve | Como foi feito |
 |---|---|
-| Modelos 3D e texturas | código (Blender/Python) escrito por IA; sem gerador de imagem ou de malha |
-| Adesivos, desenho da menina, azulejo, paisagem | desenhados por código escrito por IA |
-| Efeitos sonoros | parte gravações CC0 de pessoas (ver creditos-audio.md), parte síntese por código escrito por IA |
+| Modelos 3D e texturas | código (Blender/Python) escrito por IA, com materiais também em código; sem gerador de imagem ou de malha |
+| Adesivos, desenho da menina, azulejo | desenhados por código escrito por IA |
+| Paisagem da janela | maquete 3D feita e renderizada por código escrito por IA |
+| Água, espuma, gotas, céu e sombras | sombreadores e simulação escritos por IA |
+| Efeitos sonoros | quase tudo síntese por código escrito por IA; alguns levam por baixo gravações CC0 de pessoas (ver creditos-audio.md) |
 | Música | melodia e síntese por código escrito por IA |
 | Textos em português e inglês | IA, a partir do seu roteiro |
+| Frases ao tocar nas coisas da casa, coração de iogurte e bilhete que volta na mochila | IA, dentro do seu conceito; **revise antes de lançar** |
 | Código do jogo | IA |
 | Conceito, história, fases e direção | você |
 
