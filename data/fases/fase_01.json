@@ -1,0 +1,10 @@
+{
+ "id": 1, "idade": 4, "titulo": "Primeiro dia de aula",
+ "altura_max": 3,
+ "lancheiras": ["tres", "quatro", "colunas"],
+ "alimentos": [["banana", 1], ["iogurte", 1], ["polvilho", 5], ["estrela", 4], ["agua_de_coco", 1]],
+ "transformacao_principal": "banana",
+ "volta": {"inesperado": "estrela_mordida", "objeto": "desenho_menina"},
+ "sujeira": "iogurte seco nos cantos", "janela": "manha_limpa",
+ "novidades": ["trava gordinha", "plastico", "descascar e cortar", "iogurte seco", "desenho"]
+}

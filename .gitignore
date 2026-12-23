@@ -1,0 +1,7 @@
+.godot/
+saida/web/
+saida/windows/
+saida/linux/
+__pycache__/
+*.zip
+*.tmp

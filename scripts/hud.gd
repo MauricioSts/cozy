@@ -1,0 +1,174 @@
+class_name Hud extends CanvasLayer
+## Interface de papel: etiqueta de dica, etiqueta "Pronto", cursor do controle, opcoes.
+var j: Jogo
+var dica := PanelContainer.new()
+var _txt := Label.new()
+var pronto := Button.new()
+var desfaz := Button.new()
+var clicou := false
+var _menu := PanelContainer.new()
+var _leg := Label.new()
+var _cur := Sprite2D.new()
+var _escuro := ColorRect.new()
+var _fonte: FontVariation
+var _chave := ""
+func _init(jogo: Jogo) -> void: j = jogo
+func _papel(c: Color) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = c
+	s.set_corner_radius_all(10)
+	s.shadow_color = Color(0.2, 0.1, 0.03, 0.35); s.shadow_size = 7; s.shadow_offset = Vector2(2, 4)
+	s.content_margin_left = 18; s.content_margin_right = 18; s.content_margin_top = 7; s.content_margin_bottom = 7
+	return s
+func _ready() -> void:
+	_fonte = FontVariation.new()
+	_fonte.base_font = load("res://fontes/Baloo2.ttf")
+	_fonte.variation_opentype = {"wght": 600}
+	var th := Theme.new()
+	th.default_font = _fonte
+	var k := 1.35 if Salvo.op("texto") > 1.0 else 1.0
+	th.default_font_size = int(21 * k)
+	var ink := Color(0.29, 0.17, 0.09)
+	th.set_color("font_color", "Label", ink)
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		th.set_color(c, "Button", ink); th.set_color(c, "CheckButton", ink)
+	th.set_stylebox("normal", "Button", _papel(Color(1, 0.965, 0.89)))
+	th.set_stylebox("hover", "Button", _papel(Color(1, 0.99, 0.95)))
+	th.set_stylebox("pressed", "Button", _papel(Color(0.98, 0.90, 0.72)))
+	var raiz := Control.new()
+	raiz.theme = th
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_escuro.color = Color(0.10, 0.07, 0.10, 0.0)
+	_escuro.set_anchors_preset(Control.PRESET_FULL_RECT); _escuro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_escuro)
+	add_child(raiz)
+	dica.add_theme_stylebox_override("panel", _papel(Color(1, 0.90, 0.55)))
+	dica.add_child(_txt)
+	dica.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dica.rotation = -0.012
+	dica.position = Vector2(22, 20)
+	dica.modulate.a = 0
+	raiz.add_child(dica)
+	pronto.text = tr("PRONTO"); pronto.visible = false
+	pronto.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 26)
+	pronto.grow_horizontal = Control.GROW_DIRECTION_BEGIN; pronto.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	pronto.add_theme_font_size_override("font_size", int(26 * k))
+	pronto.add_theme_stylebox_override("normal", _papel(Color(0.86, 0.36, 0.28))); pronto.add_theme_stylebox_override("hover", _papel(Color(0.92, 0.42, 0.33)))
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color"]: pronto.add_theme_color_override(c, Color(1, 0.97, 0.9))
+	pronto.pressed.connect(func() -> void: clicou = true)
+	raiz.add_child(pronto)
+	desfaz.text = tr("DESFAZ_CORTE"); desfaz.visible = false
+	desfaz.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 26)
+	desfaz.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	desfaz.pressed.connect(func() -> void: j.mao.desfaz = true; j.etapas.pediu_desfazer = true)
+	raiz.add_child(desfaz)
+	var op := Button.new()
+	op.text = "···"; op.tooltip_text = tr("OPCOES")
+	op.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
+	op.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	op.pressed.connect(func() -> void: _menu.visible = not _menu.visible)
+	raiz.add_child(op)
+	_leg.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 20)
+	_leg.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_leg.add_theme_color_override("font_outline_color", Color(1, 0.97, 0.9)); _leg.add_theme_constant_override("outline_size", 8)
+	raiz.add_child(_leg)
+	Som.legenda.connect(func(n: String) -> void:
+		if Salvo.op("legendas"):
+			_leg.text = "[ %s ]" % n.replace("_", " ")
+			_leg.modulate.a = 1.0
+			create_tween().tween_property(_leg, "modulate:a", 0.0, 1.2).set_delay(0.6))
+	_monta_menu(raiz)
+	_cur.texture = load("res://arte/cursor.png")
+	_cur.visible = false; _cur.offset = Vector2(14, 14)
+	raiz.add_child(_cur)
+	for b in raiz.find_children("*", "Button", true, false): (b as Button).focus_mode = Control.FOCUS_NONE
+func _monta_menu(r: Control) -> void:
+	_menu.add_theme_stylebox_override("panel", _papel(Color(1, 0.965, 0.89)))
+	_menu.visible = false
+	_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH; _menu.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var v := VBoxContainer.new()
+	v.custom_minimum_size.x = 430
+	_menu.add_child(v)
+	for k: String in ["efeitos", "musica", "ambiente"]:
+		var h := HBoxContainer.new()
+		var l := Label.new()
+		l.text = tr(k.to_upper()); l.custom_minimum_size.x = 140
+		var s := HSlider.new()
+		s.max_value = 1.0; s.step = 0.05; s.value = Salvo.op(k); s.size_flags_horizontal = Control.SIZE_EXPAND_FILL; s.size_flags_vertical = Control.SIZE_SHRINK_CENTER; s.custom_minimum_size.y = 34
+		s.value_changed.connect(func(x: float) -> void: Salvo.muda(k, x))
+		h.add_child(l); h.add_child(s); v.add_child(h)
+	for k: String in ["asmr", "clicar", "reduzir", "legendas"]:
+		var c := CheckButton.new()
+		c.text = tr(k.to_upper()); c.button_pressed = Salvo.op(k)
+		c.toggled.connect(func(x: bool) -> void: Salvo.muda(k, x))
+		v.add_child(c)
+	var t := CheckButton.new()
+	t.text = tr("TEXTO"); t.button_pressed = Salvo.op("texto") > 1.0
+	t.toggled.connect(func(x: bool) -> void: Salvo.muda("texto", 1.35 if x else 1.0); recarrega())
+	v.add_child(t)
+	for x: Array in [["LINGUA", func() -> void: Salvo.muda("lingua", "en" if TranslationServer.get_locale().begins_with("pt") else "pt_BR"); TranslationServer.set_locale(Salvo.op("lingua")); recarrega()], ["RECOMECA", func() -> void: Salvo.zera_fase(); recarrega()], ["VOLTAR", func() -> void: _menu.visible = false]]:
+		var b := Button.new()
+		b.text = tr(x[0]); b.pressed.connect(x[1])
+		v.add_child(b)
+	r.add_child(_menu)
+func recarrega() -> void: j.get_tree().reload_current_scene()
+func mostra(chave: String) -> void:
+	if chave == _chave: return
+	_chave = chave
+	var t := create_tween()
+	t.tween_property(dica, "modulate:a", 0.0, 0.15)
+	if chave == "": return
+	t.tween_callback(func() -> void: _txt.text = tr(chave); dica.reset_size())
+	t.tween_property(dica, "modulate:a", 1.0, 0.25)
+## no fim da fase: a mesma manha com outra lancheira, da mais folgada a mais apertada
+func escolhe_lancheira(l: Array) -> String:
+	var ls: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))
+	var c := PanelContainer.new()
+	c.add_theme_stylebox_override("panel", _papel(Color(1, 0.965, 0.89)))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	c.add_child(v)
+	var t := Label.new()
+	t.text = tr("OUTRA"); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(t)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	v.add_child(h)
+	var r := [""]
+	for n: String in l:
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(196, 168); b.focus_mode = Control.FOCUS_NONE
+		b.text = tr(ls[n].nome); b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP; b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.icon = _mini(ls[n].compartimentos)
+		b.pressed.connect(func() -> void: r[0] = n)
+		h.add_child(b)
+	dica.get_parent().add_child(c)
+	c.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 34)
+	c.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	while r[0] == "": await get_tree().process_frame
+	return r[0]
+func _mini(comps: Array) -> ImageTexture: ## desenho das divisorias
+	var im := Image.create_empty(152, 112, false, Image.FORMAT_RGBA8)
+	im.fill_rect(Rect2i(0, 0, 152, 112), Color(0.40, 0.70, 0.64))
+	for c: Dictionary in comps:
+		var w: float = c.colunas * 0.6 * 20.0
+		var a: float = c.linhas * 0.6 * 20.0
+		im.fill_rect(Rect2i(int(76 + c.x * 20 - w / 2), int(56 + c.z * 20 - a / 2), int(w), int(a)), Color(0.99, 0.95, 0.86))
+	return ImageTexture.create_from_image(im)
+func escurece(a: float, s: float) -> void: create_tween().tween_property(_escuro, "color:a", a, s)
+func ocupado() -> bool: return _menu.visible
+func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("ui_cancel"): _menu.visible = not _menu.visible
+	if e is InputEventJoypadButton and e.pressed:
+		if e.button_index == JOY_BUTTON_START: _menu.visible = not _menu.visible
+		if e.button_index == JOY_BUTTON_Y and pronto.visible: clicou = true
+	if OS.is_debug_build() and e is InputEventKey and e.pressed and e.keycode >= KEY_F1 and e.keycode <= KEY_F12:
+		Salvo.dados.etapa = e.keycode - KEY_F1
+		recarrega()
+func _process(_dt: float) -> void:
+	_cur.visible = j.mao.controle or j.mao.robo
+	_cur.position = j.mao.pos
+	_cur.scale = Vector2.ONE * (0.86 if j.mao.segura else 1.0)
+	if not pronto.visible: clicou = false

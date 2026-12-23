@@ -1,0 +1,8 @@
+{
+ "tres": {"nome": "TRES", "peca": "base", "nivel": 1, "compartimentos": [
+  {"x": -1.95, "z": 0.0, "colunas": 5, "linhas": 8}, {"x": 1.65, "z": -1.3, "colunas": 6, "linhas": 4}, {"x": 1.65, "z": 1.3, "colunas": 6, "linhas": 4}]},
+ "quatro": {"nome": "QUATRO", "peca": "base_quatro", "nivel": 2, "compartimentos": [
+  {"x": -1.95, "z": -1.3, "colunas": 5, "linhas": 4}, {"x": -1.95, "z": 1.3, "colunas": 5, "linhas": 4}, {"x": 1.65, "z": -1.3, "colunas": 6, "linhas": 4}, {"x": 1.65, "z": 1.3, "colunas": 6, "linhas": 4}]},
+ "colunas": {"nome": "COLUNAS", "peca": "base_colunas", "nivel": 3, "compartimentos": [
+  {"x": -2.27, "z": 0.0, "colunas": 4, "linhas": 8}, {"x": 0.35, "z": 0.0, "colunas": 4, "linhas": 8}, {"x": 2.62, "z": 0.0, "colunas": 3, "linhas": 8}]}
+}
