@@ -152,6 +152,7 @@ func chama(b: Button) -> void: ## o botao que resolve da uns pulinhos
 	var t := create_tween().set_loops(3).set_trans(Tween.TRANS_SINE)
 	t.tween_property(b, "scale", Vector2.ONE * 1.12, 0.22)
 	t.tween_property(b, "scale", Vector2.ONE, 0.30)
+func riscos(p: Vector3) -> void: dica.get_parent().add_child(Riscos.new(j.na_tela(p))) ## tres tracos marcam o clique
 func mostra(chave: String) -> void:
 	if chave == _chave: return
 	_chave = chave

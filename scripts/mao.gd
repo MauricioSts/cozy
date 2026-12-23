@@ -45,6 +45,8 @@ func _aciona(b: bool) -> void:
 	if Salvo.op("clicar"):
 		if b: _p = not _p
 	else: _p = b
+func larga() -> void: ## o gesto acabou no clique: em "clicar para pegar e soltar", o proximo clique ja e outro gesto
+	if Salvo.op("clicar"): _p = false
 ## chamado pelo jogo no comeco de cada quadro
 func atualiza(dt: float) -> void:
 	var e := Vector2(Input.get_joy_axis(0, JOY_AXIS_LEFT_X), Input.get_joy_axis(0, JOY_AXIS_LEFT_Y))

@@ -16,9 +16,8 @@ ENCAIXA,Arrume tudo na lancheira. Botão direito gira,Fit everything in. Right-c
 NAO_CABE,Inteira ela não cabe. E se cortar?,It won't fit whole. Try cutting it?
 DOBRA,Dobre o guardanapo,Fold the napkin
 COLHER,A colher vai no meio,The spoon goes in the middle
-FECHA,Baixe a tampa,Lower the lid
 ALTO,Tem alguma coisa alta demais,Something is too tall
-TRAVA,Feche as travas,Close the latches
+TRAVA,Clique nas travas para fechar,Click the latches to close it
 ENFEITA,Deixe com a cara dela. Fique o tempo que quiser,Make it hers. Take all the time you like
 BILHETE,Desenhe um bilhete para ela,Draw her a note
 COLA_BILHETE,Cole o bilhete na tampa,Stick the note on the lid
@@ -32,10 +31,8 @@ OLHA,Tem um papel aqui dentro,There's a piece of paper in here
 GELADEIRA,Prenda com o ímã,Pin it with the magnet
 SOBRAS,Jogue as sobras na composteira,Leftovers go in the compost bowl
 DETERGENTE,Segure o detergente sobre a esponja,Hold the soap over the sponge
-TORNEIRA,Abra a torneira,Turn on the tap
 ESFREGA,Esfregue até soltar tudo,Scrub until it all lifts off
-ENXAGUA,Passe a água por cima,Rinse it with the hose
-FECHA_TORNEIRA,Feche a torneira,Turn off the tap
+ENXAGUA,Agora a água: segure a mangueirinha e passe por cima,Now the water: hold the hose and go over it
 SECA,Seque com o pano,Dry it with the cloth
 ESCORRE,Coloque no escorredor,Set it on the rack
 LUZ,Puxe a cordinha da luz,Pull the light cord
@@ -65,7 +62,7 @@ TROCA,Assim não fecha a conta. Tire uma peça e tente de outro jeito,That won't
 CORTA_MAIS,Ainda está comprida. Corte mais uma vez,Still too long. Cut it once more
 COLA,Picou demais. Desfaça um corte e tente de novo,Too many pieces. Undo a cut and try again
 LEVE,Gráficos leves,Light graphics
-VIRA,Vire para a frente e deixe a água escorrer,Tip it forward and let the water run out
+LEVANTA,Levante da pia e deixe a água escorrer,Lift it out and let the water run off
 LEVA_PIA,Arraste até a pia,Slide it over to the sink
 SOM_ALISA,papel alisado,paper smoothed down
 SOM_AMASSA,corte macio,a soft squish

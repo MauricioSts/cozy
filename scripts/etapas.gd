@@ -264,18 +264,30 @@ func guia(no: Node3D, de: Vector3, para: Variant = null, segura := 0.0) -> void:
 	j.guia = {"no": no, "de": de, "segura": segura}
 	if para != null: j.guia["para"] = para
 	if de.distance_to(meio_de(no)) < 0.01: j.guia["segue"] = true
-## espera a mao pegar um destes objetos
-func pega(l: Array, folga := 0.15) -> Node3D:
+var _pego: Node3D ## ja esta na mao: a proxima espera recebe este objeto sem outro clique
+## espera a mao pegar um destes objetos. depois = outras listas, que so contam se nada de l estiver debaixo da mao
+func pega(l: Array, folga := 0.15, depois: Array = []) -> Node3D:
+	if is_instance_valid(_pego):
+		var n := _pego
+		_pego = null
+		if n in l: j.guia = {}; return n
 	while true:
 		await quadro
 		_resgata(l)
 		if m.apertou and not j.hud.ocupado():
 			var n := j.escolhe(l, folga)
+			for x: Array in depois:
+				if n == null: n = j.escolhe(x, 0.05)
 			if n:
 				if not j.guia.get("esfrega", false): j.guia = {}
 				return n
 			j.brinca()
 	return null
+## gesto que acaba no proprio clique
+func clica(l: Array, folga := 0.15, depois: Array = []) -> Node3D:
+	var n := await pega(l, folga, depois)
+	m.larga()
+	return n
 var _mira := Vector3.ZERO ## para onde a mao quer levar, mesmo com o objeto preso num ima
 ## leva o objeto com a mao ate soltar; o objeto tem peso, passa por cima do que encontra e pende com o movimento
 func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
@@ -407,42 +419,47 @@ func abrir(continua := false) -> void:
 	await levanta_tampa()
 	j.hud.mostra("")
 	await espera(0.5)
-func solta_travas() -> void:
+func solta_travas() -> void: ## puxar com a unha, como na vida real, ou so clicar
 	var aberta := [false, false]
-	var t := [0.0, 0.0]
-	while not (aberta[0] and aberta[1]):
-		var k := 0 if not aberta[0] else 1
+	while false in aberta:
+		var k := aberta.find(false)
 		var c := meio_de(j.travas[k])
-		guia(j.travas[k], c, c + Vector3(0, 0, 2.6), 0.15)
+		guia(j.travas[k], c, c + Vector3(0, 0, 2.6) if k == 0 else null, 0.15)
 		var n := await pega(j.travas.filter(func(x: Node3D) -> bool: return not aberta[j.travas.find(x)]), 0.25)
 		k = j.travas.find(n)
 		Som.liga()
 		Som.toca("unha", 0.8)
+		var p0 := m.pos
 		var z0 := m.plano(0.6).z
+		var clique: bool = Salvo.op("clicar")
+		if clique: m.larga()
+		var x := 0.0
 		var tique := 0.0
 		var preso := 0.0
-		while m.segura and not aberta[k]:
+		while x < 0.93:
 			var dt: float = await quadro
 			preso += dt
-			var alvo := clampf((m.plano(0.6).z - z0) / 1.7, 0.0, 1.0) + preso * 0.12
-			var a: float = t[k]
-			t[k] = lerpf(a, minf(alvo, 1.02), 1.0 - exp(-dt * 12.0))
-			var x: float = t[k]
+			if not m.segura and not clique:
+				if preso > 0.6 or m.pos.distance_to(p0) > 14.0: break
+				clique = true # apertou e soltou no lugar
+			var alvo := 1.02 if clique else clampf((m.plano(0.6).z - z0) / 1.7, 0.0, 1.0) + preso * 0.12
+			var a := x
+			x = lerpf(a, minf(alvo, 1.02), 1.0 - exp(-dt * 12.0))
 			n.rotation.x = 0.20 * x * (2.0 - x)
 			n.scale.y = 1.0 - 0.035 * x
 			tique += absf(x - a)
 			if tique > 0.11: tique = 0.0; Som.toca("rangido", 0.4 + 0.6 * x, 0.9 + 0.35 * x)
-			if x > 0.93:
-				aberta[k] = true
-				Som.toca("clec", 1.0)
-				Som.silencio(0.3)
-				m.treme(0.8, 0.06)
-				n.scale.y = 1.0
-				(n as Trava).abre()
-				j.balanca(0.022)
-				get_tree().create_timer(0.32).timeout.connect(func() -> void: Som.toca("assenta", 0.9))
-		if not aberta[k]:
-			t[k] = 0.0
+		if x >= 0.93:
+			aberta[k] = true
+			Som.toca("clec", 1.0)
+			Som.silencio(0.3)
+			m.treme(0.8, 0.06)
+			n.scale.y = 1.0
+			j.hud.riscos(meio_de(n))
+			(n as Trava).abre()
+			j.balanca(0.022)
+			get_tree().create_timer(0.32).timeout.connect(func() -> void: Som.toca("assenta", 0.9))
+		else:
 			j.create_tween().tween_property(n, "rotation:x", 0.0, 0.12).set_trans(Tween.TRANS_BACK)
 			j.create_tween().tween_property(n, "scale:y", 1.0, 0.1)
 	await espera(0.45)
@@ -1137,89 +1154,109 @@ func dobra(g: PanoDobra, o: Vector3, n: Vector3, de: Vector3, para: Vector3) -> 
 		Som.toca("dobra", 1.0 if f > 0 else 0.4)
 		d[2] = f
 # ---------------------------------------------------------------- 5. fechar
+## Clicar numa trava basta: a tampa desce sozinha e a trava encaixa. Baixar a tampa com a mao tambem vale,
+## e tocar numa comida volta para a arrumacao.
 func fechar() -> void:
 	j.vai("abrir")
 	await espera(0.6)
-	while true:
-		j.hud.mostra("FECHA")
-		await baixa_tampa()
-		var alt := grade.altos()
-		if alt.is_empty(): break
-		j.hud.mostra("ALTO")
-		Som.toca("nao_cabe", 1.0)
-		var w := j.create_tween()
-		for i in 4: w.tween_property(j.tampa, "rotation:x", -0.16 - 0.03 * (i % 2), 0.06)
-		w.tween_property(j.tampa, "rotation:x", -1.90, 0.5).set_trans(Tween.TRANS_SINE)
-		await espera(0.8)
-		for d in pecas:
-			if d.id in alt: j.quica(d.no, 0.2); d.espera = Vector3(-7.2, 0, 1.0)
-		await espera(0.4)
-		# volta para a arrumacao com a peca alta para fora
-		j.vai("balcao")
-		for d in pecas:
-			if d.id in alt: sai(d); pousa(d.no, d.espera, 1.8, 0.5); await espera(0.3)
-		await espera(0.5)
-		await arranja()
-		j.vai("abrir")
-		await espera(0.8)
-	for n: Node3D in [j.base, j.tampa_m]: j.fis.tira(n)
-	for d in pecas: j.fis.tira(d.no)
-	j.hud.mostra("TRAVA")
-	await prende_travas()
-	j.hud.mostra("")
-func baixa_tampa() -> void:
-	while true:
-		var c := j.cx.global_position
-		guia(j.tampa_m, c + Vector3(0, 2.0, -3.7), c + Vector3(0, 1.2, 1.4))
-		await pega([j.tampa_m, j.base], 0.6)
-		Som.toca("pega", 0.8)
-		var y0 := m.pos.y
-		var h := j.get_viewport().get_visible_rect().size.y
-		var a := 0.0
-		var tq := 0.0
-		var trava := 0.12 if not grade.altos().is_empty() else 0.0
-		while m.segura:
-			var dt: float = await quadro
-			var b := lerpf(a, clampf((m.pos.y - y0) / (h * 0.36), 0.0, 1.0 - trava), 1.0 - exp(-dt * 9.0))
-			tq += absf(b - a); a = b
-			j.tampa.rotation.x = -1.90 * (1.0 - a)
-			if tq > 0.05: tq = 0.0; Som.toca("dobradica", 0.9, 1.1 - a * 0.2)
-			if a > 0.96 - trava: break
-		if a > 0.5:
-			if trava > 0: return
-			j.create_tween().tween_property(j.tampa, "rotation:x", 0.0, 0.05 + 0.25 * (1.0 - a)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-			await espera(0.05 + 0.25 * (1.0 - a))
-			Som.toca("tampa_bate", 1.0); m.treme(0.5, 0.06); j.balanca(0.015)
-			await espera(0.3)
-			return
-		j.create_tween().tween_property(j.tampa, "rotation:x", -1.90, 0.25)
-func prende_travas() -> void:
-	var fe := [false, false]
-	while not (fe[0] and fe[1]):
-		var k := 0 if not fe[0] else 1
-		var c := j.travas[k].global_position + Vector3(0, 0, 0.9)
-		guia(j.travas[k], c, c + Vector3(0, 0, -2.6), 0.1)
-		var n := await pega(j.travas.filter(func(x: Node3D) -> bool: return not fe[j.travas.find(x)]), 0.35)
-		k = j.travas.find(n)
-		Som.toca("unha", 0.8)
-		var z0 := m.plano(0.6).z
-		var t := 0.0
-		var a0 := n.rotation.x
-		(n as Trava).solta = false
-		while m.segura and not fe[k]:
-			var dt: float = await quadro
-			t = lerpf(t, clampf((z0 - m.plano(0.6).z) / 1.8, 0.0, 1.0) + dt * 0.3, 1.0 - exp(-dt * 11.0))
-			n.rotation.x = lerpf(a0, 0.22, minf(t * 1.1, 1.0))
-			if t > 0.9:
-				fe[k] = true
-				Som.toca("rangido", 0.8)
-				var w := j.create_tween()
-				w.tween_property(n, "rotation:x", -0.05, 0.05)
-				w.tween_property(n, "rotation:x", 0.0, 0.06)
-				await espera(0.04)
-				Som.toca("clac", 1.0); Som.silencio(0.3); m.treme(0.8, 0.06); j.balanca(0.018)
-		if not fe[k]: (n as Trava).solta = true # cai de volta
+	var presa := [false, false]
+	var desceu := false
+	while false in presa:
+		j.hud.mostra("TRAVA")
+		var k := presa.find(false)
+		guia(j.travas[k], meio_de(j.travas[k]))
+		var comida: Array = pecas.map(func(d: Dictionary) -> Node3D: return d.no)
+		var n := await pega(j.travas.filter(func(x: Node3D) -> bool: return not presa[j.travas.find(x)]), 0.30, [] if desceu else [comida, [j.tampa_m, j.base]])
+		if n in comida:
+			m.larga()
+			await rearranja()
+			continue
+		if n is Trava: m.larga()
+		if not desceu:
+			var livre := grade.altos().is_empty()
+			if n is Trava: await desce_tampa(livre)
+			else:
+				_pego = n
+				if not await baixa_tampa(livre): continue
+			if not livre: await _emperra(); continue
+			desceu = true
+			for x: Node3D in [j.base, j.tampa_m]: j.fis.tira(x)
+			for d in pecas: j.fis.tira(d.no)
+		if n is Trava:
+			await estala(n)
+			presa[j.travas.find(n)] = true
 	await espera(0.5)
+	j.hud.mostra("")
+func estala(n: Trava) -> void: ## a aba sobe, passa do ponto e encaixa
+	Som.toca("unha", 0.7)
+	n.solta = false
+	var w := j.create_tween()
+	w.tween_property(n, "rotation:x", 0.12, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	w.tween_property(n, "rotation:x", -0.06, 0.04)
+	w.tween_property(n, "rotation:x", 0.0, 0.08)
+	await espera(0.15)
+	Som.toca("clac", 1.0); Som.silencio(0.3); m.treme(0.8, 0.06); j.balanca(0.018)
+	j.hud.riscos(meio_de(n))
+func desce_tampa(livre: bool) -> void: ## sozinha: comeca devagar e cai com o proprio peso
+	var a := j.tampa.rotation.x
+	var fim := 0.0 if livre else -0.16
+	var t := 0.0
+	var tq := 0.0
+	Som.toca("pega", 0.6)
+	while t < 1.0:
+		var dt: float = await quadro
+		t = minf(1.0, t + dt / 0.46)
+		var x := lerpf(a, fim, t * t * (1.5 - 0.5 * t))
+		tq += absf(x - j.tampa.rotation.x)
+		j.tampa.rotation.x = x
+		if tq > 0.16: tq = 0.0; Som.toca("dobradica", 0.9, 1.1 - t * 0.2)
+	if not livre: return
+	Som.toca("tampa_bate", 1.0); m.treme(0.5, 0.06); j.balanca(0.015)
+	await espera(0.16)
+func _emperra() -> void: ## a tampa bate numa comida alta, volta, e a peca sai para a arrumacao
+	j.hud.mostra("ALTO")
+	Som.toca("nao_cabe", 1.0)
+	var alt := grade.altos()
+	var w := j.create_tween()
+	for i in 4: w.tween_property(j.tampa, "rotation:x", -0.16 - 0.03 * (i % 2), 0.06)
+	w.tween_property(j.tampa, "rotation:x", -1.90, 0.5).set_trans(Tween.TRANS_SINE)
+	await espera(0.8)
+	for d in pecas:
+		if d.id in alt: j.quica(d.no, 0.2); d.espera = Vector3(-7.2, 0, 1.0)
+	await espera(0.4)
+	await rearranja(alt)
+func rearranja(alt := []) -> void: ## volta para a arrumacao; alt = pecas que saem sozinhas
+	j.vai("balcao")
+	for d in pecas:
+		if d.id in alt: sai(d); pousa(d.no, d.espera, 1.8, 0.5); await espera(0.3)
+	await espera(0.5)
+	await arranja()
+	j.vai("abrir")
+	await espera(0.8)
+func baixa_tampa(livre: bool) -> bool: ## com a mao; soltar antes da metade deixa aberta. Devolve se desceu
+	await pega([j.tampa_m, j.base])
+	Som.toca("pega", 0.8)
+	var y0 := m.pos.y
+	var h := j.get_viewport().get_visible_rect().size.y
+	var a := 0.0
+	var tq := 0.0
+	var trava := 0.0 if livre else 0.12
+	while m.segura:
+		var dt: float = await quadro
+		var b := lerpf(a, clampf((m.pos.y - y0) / (h * 0.36), 0.0, 1.0 - trava), 1.0 - exp(-dt * 9.0))
+		tq += absf(b - a); a = b
+		j.tampa.rotation.x = -1.90 * (1.0 - a)
+		if tq > 0.05: tq = 0.0; Som.toca("dobradica", 0.9, 1.1 - a * 0.2)
+		if a > 0.96 - trava: break
+	if a <= 0.5:
+		j.create_tween().tween_property(j.tampa, "rotation:x", -1.90, 0.25)
+		return false
+	if not livre: return true
+	j.create_tween().tween_property(j.tampa, "rotation:x", 0.0, 0.05 + 0.25 * (1.0 - a)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await espera(0.05 + 0.25 * (1.0 - a))
+	Som.toca("tampa_bate", 1.0); m.treme(0.5, 0.06); j.balanca(0.015)
+	await espera(0.3)
+	return true
 # ---------------------------------------------------------------- 6. personalizar
 func personalizar() -> void:
 	j.vai("enfeite")
@@ -1664,7 +1701,7 @@ func lancheira_volta() -> void:
 	await levanta_tampa()
 	j.hud.mostra("OLHA")
 	guia(pap, meio_de(pap))
-	await pega([pap], 0.1)
+	await clica([pap], 0.1)
 	Som.toca("papel", 1.0)
 	Som.tema("tema_desenho")
 	j.hud.mostra("")
@@ -1776,14 +1813,7 @@ func lavar() -> void:
 		det.scale = Vector3.ONE
 		anda(det, casa, 0.35, Vector3.ZERO)
 	Som.toca("espuma", 1.0); j.quica(esp, 0.2)
-	j.hud.mostra("TORNEIRA")
-	guia(reg, meio_de(reg))
-	await pega([reg], 0.4)
-	Som.toca("registro", 1.0)
-	j.create_tween().tween_property(reg, "rotation:y", -1.6, 0.35)
-	await espera(0.3)
-	pia.abre()
-	Som.laco("torneira", 0.8)
+	pia.registro = reg
 	await lava(j.cx, j.base, 0, j.fase.compartimentos.map(func(c: Dictionary) -> Vector2: return Vector2(c.x, c.z)))
 	arco(j.cx, Jogo.ESC + Vector3(0, 0.62, 0), 1.0)
 	await espera(0.9)
@@ -1795,22 +1825,17 @@ func lavar() -> void:
 	await _na_pia(pote, Vector3(-36.0, -2.33, 0.2))
 	await lava(pote, pote.get_child(0), 4, [Vector2.ZERO], true)
 	for i: int in [0, 2, 4, 7]: Som.nota(i, 0.8); await espera(0.26)
-	j.hud.mostra("FECHA_TORNEIRA")
-	guia(reg, meio_de(reg))
-	await pega([reg], 0.4)
-	Som.toca("registro", 1.0); Som.laco("torneira", 0.0); pia.fecha()
-	j.create_tween().tween_property(reg, "rotation:y", 0.0, 0.3)
+	arco(pote, Vector3(-12.4, 0, -1.8), 1.1)
 	for i in 3: # os ultimos pingos do bico
 		await espera(0.25 + i * 0.14)
 		pia.paredes.solta_pingo(pia.ponta + Vector3(0, -0.1, 0), 0.10 - i * 0.02)
-	await espera(0.9) # deixa a cuba escoar pelo ralo
-	arco(pote, Vector3(-12.4, 0, -1.8), 1.1)
+	await espera(0.4)
 	arco(esp, Vector3(-43.4, 0, 2.0), 0.5)
-func _na_pia(n: Node3D, p: Vector3, rot: Variant = null, alto := 0.8) -> void: ## passa por cima da borda e assenta no fundo
+func _na_pia(n: Node3D, p: Vector3, rot: Variant = null, alto := 0.8) -> void: ## passa por cima da borda e assenta no fundo da cuba ja vazia
+	while pia.fundura() > 0.05: await quadro
 	arco(n, p, 1.0, rot, alto)
 	await espera(0.94)
 	Som.toca("solta_pia", 0.9); Som.toca("assenta", 0.5); m.treme(0.3, 0.05)
-	if pia.cuba.visible: Som.toca("respingo", 0.7); pia.cuba.agita = 1.0
 	await espera(0.12)
 func espuma(n: int, r: float) -> MultiMeshInstance3D: ## bolhinhas de verdade
 	var o := MultiMeshInstance3D.new()
@@ -1903,82 +1928,89 @@ func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, redondo := fal
 	j.hud.mostra("ENXAGUA")
 	total = maxf(ma.soma(1), 1.0)
 	var feito := false
-	while not feito: # enxaguar com a mangueirinha da torneira: os vaos enchem e a espuma boia
+	while not feito: # so agora a agua: ela corre enquanto a mangueirinha esta na mao. Os vaos enchem e a espuma boia
 		var alvo := me.global_transform * ma.maior(1)
 		j.guia = {"no": pia.bico, "de": pia.ponta, "para": Vector3(alvo.x, pia.ponta.y, alvo.z), "esfrega": true}
-		await pega([pia.bico, pia.agua], 0.5)
+		await pega([pia.bico], 0.5, [[me]])
+		Som.toca("registro", 0.7)
+		pia.abre(); Som.laco("torneira", 0.8)
 		while m.segura and not feito:
 			var dt: float = await quadro
 			var p := m.plano(2.2)
 			p = Vector3(clampf(p.x, -41.5, -30.5), 2.2, clampf(p.z, -3.8, 3.8))
 			pia.ponta = pia.ponta.lerp(p, 1.0 - exp(-dt * 11.0))
 			var l := me.to_local(Vector3(pia.ponta.x, topo, pia.ponta.z))
-			var dentro := ma.dentro(l)
+			var dentro := pia.cai() and ma.dentro(l)
 			Som.laco("enxague", 0.8 if dentro else 0.0)
 			if dentro:
 				var antes := ma.soma(1)
 				ma.pincel(l, 1.45, Vector4(-1, 0.0, 0.95, -1), minf(1.0, dt * 9.0)); ma.manda()
 				pia.sabao = minf(1.0, pia.sabao + (antes - ma.soma(1)) / total * 0.9)
-			bolhas.estoura(Vector3(pia.ponta.x, 0, pia.ponta.z), 1.4)
+				bolhas.estoura(Vector3(pia.ponta.x, 0, pia.ponta.z), 1.4)
 			conf += dt
 			if conf > 0.2:
 				conf = 0.0
 				alvo = me.global_transform * ma.maior(1)
 				j.guia["para"] = Vector3(alvo.x, pia.ponta.y, alvo.z)
 				feito = ma.soma(1) < total * 0.05
-		Som.laco("enxague", 0.0)
+		Som.laco("enxague", 0.0); Som.laco("torneira", 0.0)
+		pia.fecha()
+		j.create_tween().tween_property(pia, "ponta", Pia.CASA, 0.4).set_trans(Tween.TRANS_SINE)
+		if not feito: await espera(0.1)
 	j.guia = {}; bolhas.todas()
 	for i in 9: ma.desvanece(1, 0.7); ma.manda(); await quadro
 	ma.tudo(1, 0.0); ma.tudo(2, 0.9); ma.manda()
 	while m.segura: await quadro
-	var volta_bico := j.create_tween()
-	volta_bico.tween_property(pia, "ponta", Pia.CASA, 0.4).set_trans(Tween.TRANS_SINE)
-	await espera(0.42)
-	await escoa(no, me, 1.75 if redondo else 1.22)
+	await espera(0.30)
+	await levanta(no, me, 1.75 if redondo else 1.22)
 	j.create_tween().tween_method(func(x: float) -> void: s.set_shader_parameter("brilho", x), -1.4, 1.4, 0.7)
 	Som.toca("rangido_limpo", 0.8); Som.nota(nota, 1.0); m.treme(0.2, 0.1)
 	pia.solta()
 	await espera(0.35)
-## a peca esta cheia: a mao tomba para a frente e a agua cai em lencol na cuba
-func escoa(no: Node3D, me: MeshInstance3D, maximo: float) -> void:
+## sai da agua para nao voltar: sobe com a mao (ou sozinha, depois de um toque), tomba no ar, despeja, endireita e fica la em cima
+func levanta(no: Node3D, me: MeshInstance3D, maximo: float) -> void:
 	var g := pia.gotas
 	var b := me.global_transform * me.mesh.get_aabb()
 	var t0 := no.global_transform
-	var eixo := Vector3(b.get_center().x, b.position.y, b.end.z)
+	var eixo := Vector3(b.get_center().x, b.position.y, b.end.z) # quina de baixo, na frente: e por ela que a agua cai
 	var folga := clampf(b.size.z / 6.0, 0.35, 1.0)
-	var ang := [0.0]
-	var poe_ang := func(a: float) -> void:
-		ang[0] = a
-		var k := smoothstep(0.0, maximo, a)
-		no.global_transform = Transform3D(Basis.IDENTITY, eixo + Vector3(0, 1.15, -1.5) * k * folga) * Transform3D(Basis(Vector3.RIGHT, a), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -eixo) * t0
-	if pia.cheia() > 0.03:
-		j.hud.mostra("VIRA")
-		var tocou := false
-		while pia.cheia() > 0.10:
-			var c := meio_de(no)
-			guia(no, c, c + Vector3(0, 0, 3.4 * folga + 0.6), 1.3)
-			await pega([no], 0.3)
-			Som.toca("pega", 0.8)
-			var z0: float = m.plano(0.0).z - ang[0] * 2.4 * folga
-			while m.segura and pia.cheia() > 0.10:
-				var dt: float = await quadro
-				var quer := clampf((m.plano(0.0).z - z0) / (2.4 * folga), 0.0, maximo)
-				poe_ang.call(lerpf(ang[0], quer, 1.0 - exp(-dt * 8.0)))
-				if not tocou and ang[0] > 0.45: tocou = true; Som.toca("despeja", 1.0); m.treme(0.25, 0.25); g.cobre(26)
-			if pia.cheia() > 0.10: # soltou antes: volta para o fundo e a agua balanca
-				j.create_tween().tween_method(poe_ang, ang[0], 0.0, 0.35).set_trans(Tween.TRANS_SINE)
-				tocou = false
-				await espera(0.4)
-		j.guia = {}
+	var alto := 1.1 - b.position.y # o fundo da peca para acima da borda da cuba
+	var poe_em := func(h: float, a: float) -> void:
+		no.global_transform = Transform3D(Basis.IDENTITY, eixo + Vector3(0, alto * h, -1.5 * folga * smoothstep(0.0, maximo, a))) * Transform3D(Basis(Vector3.RIGHT, a), Vector3.ZERO) * Transform3D(Basis.IDENTITY, -eixo) * t0
+	j.hud.mostra("LEVANTA")
+	var c := meio_de(no)
+	guia(no, c, c + Vector3(0, 3.6, 0))
+	await pega([no], 0.3)
+	Som.toca("pega", 0.8); Som.toca("respingo", 0.8)
+	pia.cuba.agita = 1.0
+	var y0 := m.pos.y
+	var tela := j.get_viewport().get_visible_rect().size.y
+	var quer := 0.0
+	var h := 0.0
+	var a := 0.0
+	var caiu := false
+	while h < 0.995 or pia.cheia() > 0.06 and a < maximo * 0.98:
+		var dt: float = await quadro
+		quer = maxf(quer, clampf((y0 - m.pos.y) / (tela * 0.20), 0.0, 1.0) if m.segura else 1.0) # so cresce: ela nunca volta a afundar
+		h = minf(1.0, h + clampf((quer - h) * (1.0 - exp(-dt * 7.0)) + dt * 0.02, 0.0, dt * 1.9))
+		if h > 0.45 and pia.cheia() > 0.03: a = lerpf(a, maximo, 1.0 - exp(-dt * 3.4 * smoothstep(0.45, 0.9, h)))
+		poe_em.call(h, a)
+		if not caiu and a > 0.45: caiu = true; Som.toca("despeja", 1.0); m.treme(0.25, 0.25); g.cobre(26)
+	while m.segura and not caiu: await quadro
 	g.cobre(46) # o que fica para tras: gotas, que escorrem enquanto a peca ainda esta tombada
 	for i in 18:
 		for p in pia.vaos: p.vol *= 0.82
 		await quadro
 	pia.esvazia()
-	await espera(0.45)
+	await espera(0.35)
+	var de := a
+	var t := 0.0
+	while t < 1.0:
+		var dt: float = await quadro
+		t = minf(1.0, t + dt / 0.5)
+		a = de * (1.0 - smoothstep(0.0, 1.0, t))
+		poe_em.call(1.0, a)
 	while m.segura: await quadro
-	j.create_tween().tween_method(poe_ang, ang[0], 0.0, 0.45).set_trans(Tween.TRANS_SINE)
-	await espera(0.5)
 # ---------------------------------------------------------------- 12. guardar
 func enxuga(pn: PanoDobra, me: MeshInstance3D) -> void:
 	var ma: Mascara = me.get_meta("masc")

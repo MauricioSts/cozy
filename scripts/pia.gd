@@ -1,7 +1,7 @@
 class_name Pia extends Node3D
 ## A pia: mangueira, jato, cuba que enche e escoa pelo ralo, e a agua da peca que esta sendo lavada.
 const MEIO := Vector3(-36.0, 0.0, 0.0)
-const CASA := Vector3(-36.0, 2.2, -2.6) ## bico em repouso
+const CASA := Vector3(-31.1, 2.2, -2.3) ## bico em repouso: ao lado da peca, que sobe sem encostar nele
 const FUNDO := -2.32
 const JATO := 6.5 ## unidades cubicas por segundo
 var ponta := CASA
@@ -17,6 +17,7 @@ var vaos: Array[Piscina] = []
 var gotas: Gotas ## as da peca
 var paredes: Gotas ## as da cuba
 var sabao := 0.0
+var registro: Node3D ## gira junto com a agua
 var _lencois: Array = []
 var _cabeca := 0.0
 var _solta := 0.0
@@ -37,8 +38,12 @@ func _ready() -> void:
 	paredes.vaos = [cuba]; paredes.piso = -9.0
 	add_child(paredes)
 	_mangueira()
-func abre() -> void: aberta = true; _cabeca = 0.0; _solta = 0.0
-func fecha() -> void: aberta = false; _gorgolejo = false
+func abre() -> void: aberta = true; _cabeca = 0.0; _solta = 0.0; _gira(-1.6)
+func fecha() -> void: aberta = false; _gorgolejo = false; _gira(0.0)
+func cai() -> bool: return aberta and _cabeca >= 1.0 ## o jato ja chegou la embaixo
+func fundura() -> float: return cuba.vol / cuba.area() ## agua parada na cuba
+func _gira(a: float) -> void:
+	if registro: create_tween().tween_property(registro, "rotation:y", a, 0.3).set_trans(Tween.TRANS_SINE)
 ## poe uma peca debaixo da agua. Os vaos sao medidos na propria malha.
 func recebe(m: MeshInstance3D, mascara: Mascara, centros: Array, larga := Vector2(3.7, 2.9), redondo := false) -> void:
 	solta()
@@ -76,7 +81,7 @@ func solta() -> void:
 	for p in vaos: p.queue_free()
 	for l: Variant in _lencois:
 		if l != null: (l.no as Node).queue_free()
-	if gotas and is_instance_valid(gotas): gotas.vaos = []; gotas.ao_pingar = Callable()
+	if gotas and is_instance_valid(gotas): gotas.vaos = []; gotas.piso = 0.02; gotas.ao_pingar = Callable()
 	vaos = []; _lencois = []; me = null; ma = null; gotas = null
 func cheia() -> float: ## quanta agua ainda ha na peca, 0..1
 	var v := 0.0
@@ -137,14 +142,14 @@ func _process(dt: float) -> void:
 		if _lencois[i] != null: _lencol(_lencois[i], sai / dt, dt)
 	Som.laco("agua_cuba", (0.55 if vao_ == null else 0.22) * smoothstep(0.03, 0.12, cuba.vol / cuba.area()) if aberta and _cabeca >= 1.0 else 0.0)
 	# ---- cuba: enche, encosta na peca e desce pelo ralo
-	var fundura := cuba.vol / cuba.area()
-	cuba.vol = maxf(0.0, cuba.vol + na_cuba - (18.0 * fundura + (1.4 if na_cuba <= 0.0 else 0.0)) * dt)
+	var agora := fundura()
+	cuba.vol = maxf(0.0, cuba.vol + na_cuba - (18.0 * agora if aberta else 44.0 * agora + 5.0) * dt) # fechada a torneira, o ralo vence logo: a proxima peca entra na cuba seca
 	cuba.sup = FUNDO + cuba.vol / cuba.area()
-	var suga := smoothstep(0.02, 0.10, fundura) * (0.45 if aberta else 1.0)
+	var suga := smoothstep(0.02, 0.10, agora) * (0.45 if aberta else 1.0)
 	cuba.poe("suga", suga)
 	sabao = clampf(sabao - dt * (0.05 if aberta else 0.22), 0.0, 1.0)
-	cuba.poe("sabao", sabao * smoothstep(0.0, 0.08, fundura))
-	if not aberta and not _gorgolejo and fundura < 0.09 and fundura > 0.01: _gorgolejo = true; Som.toca("ralo", 0.8)
+	cuba.poe("sabao", sabao * smoothstep(0.0, 0.08, agora))
+	if not aberta and not _gorgolejo and agora < 0.09 and agora > 0.01: _gorgolejo = true; Som.toca("ralo", 0.8)
 	if me and me.global_position.y < cuba.sup:
 		var b := me.global_transform * me.mesh.get_aabb()
 		var c := b.get_center() - MEIO
