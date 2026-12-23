@@ -66,7 +66,7 @@ const MESA := {"jarra": [Vector3(-12.7, 0, 0.75), 0.0, "plastico"], "coco": [Vec
 	"cortador": [Vector3(-10.95, 0, 3.9), 0.3, "metal"], "colher": [Vector3(-16.0, 0.14, 3.4), 0.75, "madeira"],
 	"pote_tampa": [Vector3(-12.7, 0.05, 3.3), 0.0, "plastico"], "garrafa_tampa": [Vector3(-14.1, 0, -0.5), 0.0, "plastico"],
 	"prato": [Vector3(-8.85, 0, -4.25), 0.0, "plastico"], "saco_polvilho": [Vector3(-7.6, 0, -6.9), 0.25, "mole"], "batata": [Vector3(-1.9, 0, -6.0), -0.5, "mole"]}
-const BANANA := Vector3(-12.7, 0, -5.55) ## onde ela espera a vez
+const BANANA := Vector3(-12.7, 0, -5.95) ## onde ela espera a vez
 const TABUA := Vector3(-7.2, 0.3, 0.3) ## meio da tabua: onde cada coisa e preparada
 const LEMBRA := {"jarra": "L_JARRA", "coco": "L_COCO", "cortador": "L_CORTADOR", "saco_polvilho": "L_POLVILHO"} ## ditas ao tocar, ou na primeira vez que a mao leva
 var mesa := {} ## nome -> no
@@ -99,7 +99,11 @@ func poe_mesa(n: int) -> void:
 	mesa["guardanapo"] = g
 	if n >= 2: return
 	mesa["fatias"] = []
-	for i in 4: mesa.fatias.append(poe("fatia", lugar_da_fatia(i), i * 1.3))
+	for i in 4:
+		var fa := poe("fatia", lugar_da_fatia(i), i * 1.3)
+		fa.name = "fatia%d" % i
+		j.fis.poe(fa, "mole", 1.0); j.fis.modo(fa, Fisica.FIXO) # paradas, mas quem passa desvia delas
+		mesa.fatias.append(fa)
 	pote = faz_pote(Vector3(-5.1, 0, -3.7))
 	garrafa = faz_garrafa(Vector3(-15.6, 0, 0.4))
 	mesa["banana"] = Banana.new()
@@ -242,13 +246,19 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 		if bate < menos: menos = bate; vai = k
 		if bate == 0: break
 	var t := j.create_tween()
-	t.tween_method(func(x: float) -> void: n.global_position = ponto.call(vai, x), 0.0, 1.0, s if vai[3] == 1.0 and vai[1] == 1.0 else s * 1.3)
+	var voa := func(x: float) -> void:
+		var ir: Vector3 = ponto.call(vai, x)
+		var espere := j.fis.cede(n, ir)
+		t.set_speed_scale(0.1 if espere else 1.0)
+		if not espere: n.global_position = ir
+	t.tween_method(voa, 0.0, 1.0, s if vai[3] == 1.0 and vai[1] == 1.0 else s * 1.3)
 	_troca(n, t)
 	t.tween_callback(j.fis.larga.bind(n))
 	return q
 ## peca solta que foi empurrada para fora da tela volta sozinha para onde a mao alcanca: sem isto a fase ficaria sem saida
+var _resgate: Tween
 func _resgata(l: Array) -> void:
-	if j.camera_anda(): return
+	if j.camera_anda() or (_resgate and _resgate.is_running()): return # um de cada vez, para nao se cruzarem no ar
 	var t := j.get_viewport().get_visible_rect().size
 	for n: Node3D in l:
 		if not j.fis.tem(n) or j.fis.c[n].modo != Fisica.SOLTO: continue
@@ -262,6 +272,8 @@ func _resgata(l: Array) -> void:
 		var area: Rect2 = {"balcao": AREA, "preparo": AREA, "bancada": BALCAO, "escolha": BALCAO}.get(j.vista, Rect2(p.x - 1.5, p.z - 1.5, 3.0, 3.0))
 		Som.toca_em("pega", j.lado(p), 0.6)
 		n.set_meta("resgate", pousa(n, p, 1.2, 0.5, area))
+		_resgate = n.get_meta("tw")
+		return
 func guia(no: Node3D, de: Vector3, para: Variant = null, segura := 0.0) -> void:
 	j.guia = {"no": no, "de": de, "segura": segura}
 	if para != null: j.guia["para"] = para
@@ -505,24 +517,25 @@ func nova(tipo: String, no: Node3D, w: int, h: int, alt: int, p: Vector3) -> Dic
 	return d
 func bolachas(ja := false) -> void:
 	for i in 5:
-		var p := Vector3(-9.65 + i * 1.26, 0, 4.35)
+		var p := Vector3(-9.5 + i * 1.24, 0, 3.72) # longe da borda de baixo: mais perto dela, o resgate as levaria embora
 		var o := poe("polvilho%d" % (i % 3), p, i * 1.1)
 		nova("polvilho", o, 2, 2, 1, p)
 		j.fis.larga(o)
 ## cada coisa na ordem que a mao quiser: comeca aquela em que ela mexer
+var _falta := {} ## o que ainda nao foi preparado -> objetos que comecam aquilo
 func preparar() -> void:
-	var falta := {"batata": [mesa.cortador] + mesa.fatias, "iogurte": [mesa.jarra, pote, mesa.pote_tampa], "coco": [mesa.coco, garrafa, mesa.garrafa_tampa], "banana": [mesa.banana]}
-	while not falta.is_empty():
-		var q: String = falta.keys()[0]
-		if falta.size() > 1:
+	_falta = {"batata": [mesa.cortador] + mesa.fatias, "iogurte": [mesa.jarra, pote, mesa.pote_tampa], "coco": [mesa.coco, garrafa, mesa.garrafa_tampa], "banana": [mesa.banana]}
+	while not _falta.is_empty():
+		var q: String = _falta.keys()[0]
+		if _falta.size() > 1:
 			j.vai("escolha", 1.1)
-			j.hud.mostra("PREPARA", falta.keys().map(func(k: String) -> String: return "N_" + k.to_upper()))
-			q = await escolhe_ordem(falta)
-		falta.erase(q)
-		if q != "batata" and falta.has("batata"): await empilha_fatias()
+			j.hud.mostra("PREPARA", _falta.keys().map(func(k: String) -> String: return "N_" + k.to_upper()))
+			q = await escolhe_ordem(_falta)
+		_falta.erase(q)
+		if q != "batata" and _falta.has("batata"): await empilha_fatias()
 		await call(q)
 	var b: Node3D = mesa.banana
-	if absf(b.position.x + 7.2) > 0.5: # descascada antes da batata-doce, ela esperou fora da tabua
+	if absf(b.position.x + 7.2) > 0.5: # se nao foi a ultima, ela esperou fora da tabua
 		await traz(b, Vector3(-7.2, 0.3, 0.5), 1.4, "banana")
 		j.fis.larga(b)
 ## ops = nome -> objetos que valem por ele. A geladeira tambem esta a um toque. O robo segue --ordem=nome,nome
@@ -602,7 +615,7 @@ func batata() -> void:
 		await espera(0.36)
 		Som.toca("tabua", 0.55, 1.2); m.treme(0.4, 0.05)
 		await espera(0.12)
-		fat.erase(f)
+		fat.erase(f); j.fis.tira(f)
 		var fu := poe("fatia_furo", f.position, f.rotation.y)
 		var es := poe("estrela", f.position, f.rotation.y)
 		f.queue_free()
@@ -858,8 +871,8 @@ func banana() -> void:
 		Som.toca("lixo", 0.9); j.quica(bowl, 0.03))
 	nova("banana", b, 9, 3, 2, Vector3(-7.2, 0.3, 0.5))
 	pecas[-1]["ini"] = 0; pecas[-1]["fim"] = 9
-	if (mesa.fatias as Array).is_empty(): j.fis.larga(b)
-	else: # a tabua ainda e da batata-doce
+	if _falta.is_empty(): j.fis.larga(b)
+	else: # outra coisa ainda precisa da tabua
 		pousa(b, BANANA, 1.2, 0.5, Rect2(BANANA.x - 0.3, BANANA.z - 0.15, 0.6, 0.3))
 		await espera(0.55)
 		Som.toca_em("banana", j.lado(BANANA), 0.8); j.quica(b, 0.05)

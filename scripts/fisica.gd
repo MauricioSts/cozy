@@ -151,6 +151,14 @@ func topo(n: Node3D, p: Vector3) -> float:
 			var perto := 1.0 - clampf(maxf(dx, dz) / 0.25, 0.0, 1.0)
 			t = maxf(t, b.end.y * perto)
 	return t
+## quem voa sozinho de volta espera a mao passar
+func cede(n: Node3D, p: Vector3) -> bool:
+	for o: Variant in c:
+		if is_instance_valid(o) and o != n and c[o].modo == MAO:
+			var a := caixa(n)
+			a.position += p - n.global_position
+			if a.grow(0.15).intersects(caixa(o)): return true
+	return false
 ## n em p atravessaria algo? Com a forma de verdade, contando a altura
 func toca(n: Node3D, p: Vector3, tol := 0.08) -> bool:
 	if not c.has(n): return false
@@ -176,13 +184,16 @@ func _vizinhos(n: Node3D, area := Rect2(-1e4, -1e4, 2e4, 2e4)) -> Array:
 		var k := b.get_center()
 		r.append([k.x - of.x, k.z - of.z, m.x + b.size.x * 0.5, m.y + b.size.z * 0.5, (o as Node).has_meta("chao"), b.size.x * 0.5 - m.x + 0.2, b.size.z * 0.5 - m.y + 0.2, 12.0 if c[o].modo == FIXO else 1.0])
 	return r
+static func _na_borda(v: Array, p: Vector3) -> bool: ## tabua e prato: inteira em cima ou inteira fora, nunca atravessada na borda
+	if not v[4]: return false
+	var dx := absf(v[0] - p.x)
+	var dz := absf(v[1] - p.z)
+	return dx < v[2] and dz < v[3] and (dx > v[5] or dz > v[6])
 func _cabe(l: Array, p: Vector3) -> bool:
 	for v: Array in l:
-		var dx := absf(v[0] - p.x)
-		var dz := absf(v[1] - p.z)
-		if v[4]: # tabua e prato: inteira em cima ou inteira fora, nunca atravessada na borda
-			if dx < v[2] and dz < v[3] and (dx > v[5] or dz > v[6]): return false
-		elif dx < v[2] + FOLGA and dz < v[3] + FOLGA: return false
+		if v[4]:
+			if _na_borda(v, p): return false
+		elif absf(v[0] - p.x) < v[2] + FOLGA and absf(v[1] - p.z) < v[3] + FOLGA: return false
 	return true
 func _aperto(l: Array, p: Vector3, teto: float) -> float: ## quanto n em p ficaria por cima dos outros; para de contar ao passar do teto
 	var t := 0.0
@@ -198,6 +209,9 @@ func _aperto(l: Array, p: Vector3, teto: float) -> float: ## quanto n em p ficar
 func vaga(n: Node3D, p: Vector3, area: Rect2) -> Vector3:
 	var b := Vector3(clampf(p.x, area.position.x, area.end.x), 0, clampf(p.z, area.position.y, area.end.y))
 	var l := _vizinhos(n, area)
+	if not l.any(func(v: Array) -> bool: return _na_borda(v, b)): # com a forma de verdade cabe ali mesmo, entre os vizinhos?
+		var ali := b + Vector3.UP * chao(b)
+		if not toca(n, ali + Vector3.UP * 0.04, 0.03): return ali
 	for i in 220:
 		var r := 0.17 * sqrt(float(i)) * 1.6
 		var q := b + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * r
@@ -225,9 +239,15 @@ func chao(p: Vector3) -> float: ## balcao ou tabua
 var onde := Vector3.ZERO ## ponto do ultimo cruzamento, para o relatorio do teste
 var quem: Node3D
 var outro := Vector3.ZERO
-func cruzados(tol := 0.10) -> Array:
+func cruzados(tol := 0.10, sem_corpo: Array = []) -> Array: ## sem_corpo = nos que so se mexem por animacao, para o robo vigiar tambem
 	var r: Array = []
 	var e := get_world_3d().direct_space_state
+	for n: Node3D in sem_corpo:
+		for f: Array in _formas(n):
+			var q := PhysicsShapeQueryParameters3D.new()
+			q.shape = f[0]; q.transform = (n.global_transform * (f[1] as Transform3D)).orthonormalized()
+			var g := _dentro(e, q, tol)
+			if not g.is_empty(): r.append("%s x %s %.2f" % [n.name, ",".join(g.map(func(x: Dictionary) -> String: return _nome(x.collider))), tol]); onde = n.global_position; quem = n; outro = (g[0].collider as Node3D).global_position
 	for n: Variant in c:
 		if not is_instance_valid(n) or not (n as Node3D).is_visible_in_tree() or c[n].get("dorme", false): continue
 		var d: Dictionary = c[n]

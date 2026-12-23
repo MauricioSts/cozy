@@ -8,6 +8,9 @@ func _init(jogo: Jogo) -> void: j = jogo
 func _ready() -> void:
 	j.mao.robo = true
 	v = float(j.arg.get("vel", "1"))
+	if DisplayServer.get_name() == "headless": # sem janela a tela nasce quadrada e esconde defeitos de borda. --tela=1920x1080 testa outra proporcao
+		var t := (j.arg.get("tela", "1280x800") as String).split("x")
+		get_window().size = Vector2i(int(t[0]), int(t[1]))
 	if j.arg.has("placa"): _placa(); return
 	if j.arg.has("devolve"): _devolve(); return
 	if j.arg.has("menu"): _menu(); return
@@ -20,6 +23,18 @@ func _ready() -> void:
 	if j.arg.has("ate"): _ate(int(j.arg.ate))
 	if j.arg.has("toca"): _toca()
 	if j.arg.has("visita"): _visita()
+	if j.arg.has("lugares"): _lugares()
+func _lugares() -> void: ## --lugares: cada coisa da bancada cabe de volta onde estava? Se nao, ao ser solta ela iria parar longe
+	for i in 40: await get_tree().physics_frame
+	var ruim := 0
+	for n: Node3D in j.fis.c.keys():
+		if not Etapas.BALCAO.has_point(Vector2(n.global_position.x, n.global_position.z)): continue
+		if n.has_meta("chao") or n == j.etapas.mesa.get("faca") or n in j.etapas.mesa.get("fatias", []): continue # estas nunca passam por aqui
+		var q := j.fis.vaga(n, n.global_position, Etapas.BALCAO)
+		var d := Vector2(q.x - n.global_position.x, q.z - n.global_position.z).length()
+		print("  lugar ", n.name, " em ", n.global_position.snappedf(0.01), " tamanho ", j.fis.caixa(n).size.snappedf(0.01), " volta a ", snappedf(d, 0.01))
+		if d > 0.3: ruim += 1; print("FALHA lugar apertado: ", n.name, " iria para ", q.snappedf(0.1))
+	print("ROBO TERMINOU lugares: ", ruim, " apertados"); get_tree().quit(1 if ruim > 0 else 0)
 static var _voltas := 0
 func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no meio do jogo, duas vezes, e segue jogando
 	_voltas += 1
@@ -180,9 +195,11 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 			await get_tree().physics_frame
 			if not is_inside_tree(): return # a cena recarregou
 		_ve_travas()
-		for x: String in j.fis.cruzados(0.14):
+		var et := j.etapas
+		var sem_corpo: Array = [] if j.etapa != 1 else ([et.pote, et.garrafa, et.mesa.get("banana")] + et.mesa.get("fatias", [])).filter(func(n: Variant) -> bool: return is_instance_valid(n) and not j.fis.tem(n))
+		for x: String in j.fis.cruzados(0.14, sem_corpo):
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
-			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " dica=", j.hud._chave)
+			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " dica=", j.hud._chave); if j.arg.has("diz"): _pecas()
 func _fotos() -> void:
 	while true:
 		await get_tree().create_timer(float(j.arg.get("passo", "2.5"))).timeout
@@ -222,7 +239,7 @@ func _roda() -> void:
 		if str(g.get("no")) + str(j.etapa) == str(ult.get("no")) + str(ult.get("e", -1)): tentativas += 1
 		else: tentativas = 0
 		ult = {"no": g.get("no"), "e": j.etapa}
-		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas, " dica=", j.hud._chave, " de=", (g.de as Vector3).snappedf(0.1), " tela=", j.na_tela(g.de).round() if g.has("de") else Vector2.ZERO)
+		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas, " dica=", j.hud._chave, " de=", (g.de as Vector3).snappedf(0.1), " tela=", j.na_tela(g.de).round() if g.has("de") else Vector2.ZERO, " de ", get_viewport().get_visible_rect().size, " vista=", j.vista, " anda=", j.camera_anda(), " mao=", j.mao.segura)
 		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1); _pecas(); get_tree().quit(1); return
 		if j.arg.has("desajeitado") and j.hud.desfaz.visible and randf() < 0.12: j.etapas.pediu_desfazer = true; continue # cola a banana de volta
 		if j.arg.has("desajeitado") and randf() < 0.35: # agarra qualquer coisa da tela e larga em qualquer lugar
