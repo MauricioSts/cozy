@@ -1,11 +1,11 @@
 # Progresso
 
-**Estado (23/12/2026):** fase 1 refeita e jogável do começo ao fim, nas 12 etapas, com três lancheiras. Godot 4.8 estável.
+**Estado (23/12/2026):** fase 1 refeita e jogável do começo ao fim, nas 12 etapas, com três lancheiras e nove estrelas. Versão 0.2.0, Godot 4.8 estável.
 
 ## Como rodar
 - Editor: abrir a pasta no Godot 4.8 e apertar F5. F1 a F12 pulam para cada etapa (só em debug).
 - Testes sem janela:
-  - `godot --headless --path . -s testes/solucionador.gd` confere que a comida cabe nas três lancheiras.
+  - `godot --headless --path . -s testes/solucionador.gd` confere que a comida cabe nas três lancheiras e que as três estrelas de cada uma são possíveis (`testes/perfeitas.json`).
   - `godot --headless --path . --fixed-fps 240 -- --robo` joga a fase inteira. Repetir com 60 e 20: já houve defeito que só aparecia em 240.
 - Navegador: `python3 testes/navegador.py [etapa] [segundos] [lancheira]` (precisa da versão web exportada em `saida/web`).
 
@@ -27,6 +27,14 @@
 | `--devolve --etapa=2` | erra o encaixe de cada alimento em cada vão e confere que ele volta sem atravessar nada |
 | `--desajeitado=7` | joga mal, com a semente dada: larga no meio do caminho e no lugar errado, agarra o que não deve, desfaz o corte. A fase tem de terminar assim mesmo |
 | `--forca_cruzado` | põe um objeto dentro do outro, para provar que o fiscal de colisão enxerga |
+| `--ordem=banana,iogurte,batata,coco` | ordem do preparo; com `pote,tampa,base`, a ordem da lavagem |
+| `--perfeito` | arruma do jeito de que ela gosta e ganha as três estrelas |
+| `--alto` | põe uma estrela em cima do potinho: a tampa bate, volta e deixa arrumar de novo |
+| `--abertura` `--visita` `--menu` | vê o cartão do começo; abre a geladeira no meio da fase; vai direto ao menu do fim do dia |
+| `--lugares --etapa=1` | confere que cada coisa da bancada cabe de volta onde estava |
+| `--atalho` | ensaboa tudo de uma vez, para chegar logo ao enxágue e à secagem |
+| `--tela=1920x1080` | proporção da tela nos testes sem janela (o padrão é 1280x800) |
+| `--diz` | conta no terminal cada dica e cada alvo que o robô vê |
 
 O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.
 
@@ -51,7 +59,11 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 6. Água de coco e talheres vão na mochila, fora da grade.
 7. Escala: 1 unidade = 3 cm, e não metro. Evita erro de sombra em objetos pequenos.
 8. Três lancheiras por fase (`data/lancheiras.json`), escolhidas ao fim da fase. O solucionador testa todas.
-9. A menina não aparece. Ela é conhecida pelo que deixa: as frases que surgem ao tocar nas coisas da casa (`L_*` em `i18n/textos.csv`), o coração de iogurte na tampa e o bilhete do jogador, que volta grudado na mochila.
+9. Quem prepara a lancheira é a mãe. A menina não aparece: ela é conhecida pelos cartões de giz de cera que prende na geladeira, pelas frases que surgem ao tocar nas coisas da casa (`L_*` em `i18n/textos.csv`) e pelo bilhete da mãe, que volta grudado na mochila.
+10. **Três estrelas por lancheira, sem dizer a regra.** Uma vem por mandar a lancheira completa. As outras duas são gostos escondidos: o desenho do dia, na geladeira, mostra o que ela imagina (uma lua entre estrelas, um trem, um prédio) e o jogador descobre como montar aquilo com a comida. Quando acerta, as peças certas brilham uma vez. Na volta, ela cola as estrelas no cartão e conta do que gostou. Com as nove, aparece o último cartão. As regras estão em `gostos.gd`, e nenhum texto do jogo as entrega.
+11. **Ordem livre** onde a ordem não importa: o que preparar primeiro, onde pôr cada comida, quando dar a lancheira por pronta (botão "Pronto") e qual peça lavar primeiro. A geladeira pode ser vista a qualquer momento durante essas escolhas. O jogo guarda a arrumação do jogador, e não uma pronta.
+12. **Travas por clique.** Fechar é clicar nas duas travas: a tampa desce sozinha e três riscos marcam cada clique. Baixar a tampa com a mão e puxar a trava para abrir continuam valendo.
+13. **Água só depois do sabão.** A cuba fica seca enquanto a esponja passa. Depois do enxágue a peça sobe, despeja a água no ar e vai para o escorredor sem afundar de novo.
 
 ## Como o jogo está montado
 | Assunto | Onde |
@@ -66,6 +78,9 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 | Líquido que se derrama | `liquido.gd` |
 | Sombra de contato de cada objeto | `contato.gd`, `pegada.gd` |
 | Papel, giz e adesivo | `papelaria.gd` |
+| Cartões dela, geladeira e estrelas coladas | `cartoes.gd` (desenhos em `blender/cartoes.py`) |
+| O que ela gosta em cada lancheira | `gostos.gd` |
+| Brilho do acerto e riscos do clique | `faiscas.gd`, `riscos.gd` |
 | Cozinha, janela e hora do dia | `casa.gd`, `ceu.gdshader` |
 | Tela de carga, que prepara os sombreadores antes do jogo | `carga.gd` |
 | Casca de colisão e pegada, calculadas na importação | `arte/ao_importar.gd` |
@@ -82,11 +97,12 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 
 ## Esperando você
 - Sons: `docs/escolha-os-sons.html` compara o iogurte, o coco e a casca que estão no jogo (gravados do próprio jogo) com as três opções antigas de cada, e traz trechos da lavagem para conferir. Falta uma pessoa ouvir e escolher.
-- História: as frases ditas ao tocar nas coisas da casa (chaves `L_` em `i18n/textos.csv`), o coração de iogurte e o bilhete que volta na mochila são propostas. Revise, troque ou corte.
+- Enxugar e adesivos: os sons novos foram medidos (volume, picos, espectro), mas nenhuma pessoa os ouviu ainda.
+- História: os cartões da geladeira, o que ela conta ao ganhar cada estrela (chaves `G_` em `i18n/textos.csv`) e as frases ditas ao tocar nas coisas da casa (chaves `L_`) são propostas. Revise, troque ou corte.
 
 ## Falta na fase 1
 - Ouvir e ajustar todos os sons com gente de verdade; trocar os provisórios por gravações (`docs/lista-de-gravacao.md`).
-- Exportar de novo as versões web e Windows e testar nas duas. As mudanças desta rodada foram testadas só no Linux, nos dois renderizadores.
+- Testar o jogo num Windows de verdade: até aqui, só pelo Wine. A versão web precisa ser exportada de novo.
 - Memória de textura na web: medir em celular e, se pesar, reduzir as peças grandes.
 - Testar com controle, em Steam Deck, Firefox, Safari e celular.
 - Loja e moedas (marco 2). A palheta de cores pinta base e tampa juntas.

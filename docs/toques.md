@@ -2,12 +2,22 @@
 
 Seis tempos: antecipação, contato, resistência, soltura, assentamento e silêncio. "Feito" = está no jogo; "falta" = ainda não.
 
-## Trava da fase 1 (feito)
+## Trava da fase 1, ao fechar (feito)
 | Tempo | O que acontece |
 |---|---|
 | Aproximar | cursor sobre a trava |
-| Contato | toque de unha no plástico |
-| Resistir | rangidos sobem de tom e volume com a tensão; a trava dobra até 11 graus |
+| Contato | um clique; se a tampa ainda está aberta, ela desce sozinha e bate |
+| Resistir | a aba sobe e passa um pouco do ponto |
+| Soltar | CLAC, e três riscos em leque saem da trava |
+| Assentar | a aba volta ao lugar e a caixa balança |
+| Silêncio | 300 ms sem efeitos leves |
+
+## Trava da fase 1, ao abrir (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | cursor sobre a trava |
+| Contato | toque de unha no plástico. Um clique basta; quem quiser pode puxar |
+| Resistir | ao puxar, rangidos sobem de tom e volume com a tensão; a trava dobra até 11 graus |
 | Soltar | CLEC em duas partes; a trava cai solta, bate na madeira e quica |
 | Assentar | deita no balcão, com a pontinha à vista; a caixa balança; batida grave 320 ms depois. Na cuba e tombando para escorrer, ela pende e se apoia no que houver embaixo |
 | Silêncio | 300 ms sem efeitos leves |
@@ -77,10 +87,20 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 |---|---|
 | Aproximar | cartela |
 | Contato | puxa a pontinha |
-| Resistir | trrrc ao descolar, ponta levanta |
-| Soltar | solta sobre a tampa |
-| Assentar | alisa e quica de leve |
+| Resistir | descola com a cola soltando em estalinhos, ponta levanta; girar faz um som de papel |
+| Soltar | o dedo bate na tampa oca; o broche soa como lata |
+| Assentar | o polegar alisa e o adesivo quica de leve |
 | Silêncio | nenhum: falta |
+
+## Acerto do jeito de que ela gosta (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a peça vai para o lugar, como qualquer outra |
+| Contato | o encaixe de sempre |
+| Resistir | nada avisa que falta pouco |
+| Soltar | as peças que formam o desenho dão um pulinho, uma depois da outra |
+| Assentar | cada pulo tem uma nota e um brilho pequeno. Nenhum texto explica |
+| Silêncio | volta ao normal; só brilha de novo se for desfeito e refeito |
 
 ## Esponja (feito)
 | Tempo | O que acontece |
@@ -105,11 +125,11 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 ## Encher e escoar (feito)
 | Tempo | O que acontece |
 |---|---|
-| Aproximar | a mangueirinha passa por cima da peça |
+| Aproximar | a cuba está seca enquanto a esponja passa; a água só corre com a mangueirinha na mão |
 | Contato | o jato faz ondas onde bate |
 | Resistir | cada vão enche no seu tempo; o som sobe de tom com o nível, a espuma boia e a água transborda para o vão vizinho e para a cuba |
-| Soltar | a peça tomba para a frente e a água cai em lençol. Se soltar antes da hora, ela volta e a água balança |
-| Assentar | a cuba leva a água embora em redemoinho pelo ralo |
+| Soltar | a peça sobe com a mão, ou sozinha depois de um toque, tomba no ar e a água cai em lençol. Ela nunca volta a afundar |
+| Assentar | a peça endireita no ar e segue para o balcão ou o escorredor; a cuba leva a água embora em redemoinho pelo ralo |
 | Silêncio | as gotas que ficaram escorrem, juntam e pingam |
 
 ## Pano molhado (feito)
@@ -117,7 +137,7 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 |---|---|
 | Aproximar | o pano vem aberto na mão |
 | Contato | veste a peça: dobra no relevo que está embaixo |
-| Resistir | bebe as gotas por onde passa, escurece onde molhou e fica mais pesado e menos eficiente |
+| Resistir | bebe as gotas por onde passa, escurece onde molhou e fica mais pesado e menos eficiente. O som é contínuo e segue a velocidade da mão; mais molhado onde ainda há água, mais seco onde já passou |
 | Soltar | longe da peça, pinga |
 | Assentar | onde já secou, o plástico canta (`rangido_limpo`) |
 | Silêncio | faixa de luz e uma nota |

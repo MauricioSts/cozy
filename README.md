@@ -4,9 +4,12 @@ Jogo cozy 3D: você prepara, com as próprias mãos, a lancheira de uma menina, 
 
 ![Capturas da fase 1](docs/capturas-fase1.jpg)
 
-**Estado:** fase 1 jogável nas 12 etapas, com três lancheiras, física, água que enche e escoa e uma casa para mexer. Detalhes em [PROGRESSO.md](PROGRESSO.md).
+**Estado:** fase 1 jogável nas 12 etapas, com três lancheiras, nove estrelas para descobrir, física, água que enche e escoa e uma casa para mexer. Detalhes em [PROGRESSO.md](PROGRESSO.md).
 
-## Rodar
+## Baixar e jogar
+[**Lancheira.zip**](https://github.com/MauricioSts/cozy/releases/latest/download/Lancheira.zip): um arquivo só, com o jogo para Windows e para Linux. Descompacte e abra o do seu sistema. O `LEIA-ME.txt` dentro dele explica o resto.
+
+## Rodar pelo código
 1. Instale o [Godot 4.8](https://godotengine.org/download).
 2. Importe esta pasta no Godot e aperte F5. A primeira abertura demora um pouco, enquanto o Godot importa as texturas.
 

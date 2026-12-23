@@ -17,5 +17,6 @@ Celular a 10 ou 15 cm do objeto, em modo avião, com um cobertor em volta para t
 | descola / alisa | adesivo de papel | descolar da cartela, colar no plástico e alisar | 1 s | 8 |
 | giz | giz de cera e papel | traços curtos e longos | 1 s | 8 |
 | dobra / pano | guardanapo de tecido | dobrar e bater de leve | 0,5 s | 6 |
+| pano_seco / pano_umido | pano de prato e pote de plástico | esfregar em círculos sem parar, com o pano seco e depois com o pote molhado | 6 s | 3 |
 | esfrega / espuma | esponja com detergente | esfregar plástico, apertar a esponja | 4 s | 4 |
 | interruptor | cordinha ou interruptor antigo | ligar e desligar | 0,3 s | 5 |
