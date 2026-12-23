@@ -25,6 +25,7 @@
 | `--recarrega=5` | troca língua e lancheira no meio do jogo, duas vezes |
 | `--toca` | mexe em tudo o que está na tela durante o dia |
 | `--devolve --etapa=2` | erra o encaixe de cada alimento em cada vão e confere que ele volta sem atravessar nada |
+| `--desajeitado=7` | joga mal, com a semente dada: larga no meio do caminho e no lugar errado, agarra o que não deve, desfaz o corte. A fase tem de terminar assim mesmo |
 | `--forca_cruzado` | põe um objeto dentro do outro, para provar que o fiscal de colisão enxerga |
 
 O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.

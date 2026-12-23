@@ -180,6 +180,8 @@ func _roda() -> void:
 	var parado := 0.0
 	var tentativas := 0
 	var ult := {}
+	var tropecos := {}
+	if j.arg.has("desajeitado"): seed(int(j.arg.desajeitado))
 	while true:
 		var dt := await q()
 		var g: Dictionary = j.guia
@@ -188,16 +190,39 @@ func _roda() -> void:
 		if parado < 0.25 / v: continue
 		parado = 0.0
 		if g.has("botao"): j.hud.clicou = true; j.guia = {}; continue
+		if g.has("desfaz"): j.etapas.pediu_desfazer = true; j.guia = {}; continue
 		if str(g.get("no")) + str(j.etapa) == str(ult.get("no")) + str(ult.get("e", -1)): tentativas += 1
 		else: tentativas = 0
 		ult = {"no": g.get("no"), "e": j.etapa}
 		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas)
 		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1); get_tree().quit(1); return
+		if j.arg.has("desajeitado") and j.hud.desfaz.visible and randf() < 0.12: j.etapas.pediu_desfazer = true; continue # cola a banana de volta
+		if j.arg.has("desajeitado") and randf() < 0.35: # agarra qualquer coisa da tela e larga em qualquer lugar
+			var tela := get_viewport().get_visible_rect().size
+			var la := Vector2(randf_range(0.05, 0.95), randf_range(0.12, 0.95)) * tela
+			j.mao.forca(Vector2(randf_range(0.05, 0.95), randf_range(0.12, 0.95)) * tela, false)
+			await q(); await q()
+			j.mao.forca(j.mao.pos, true)
+			await q(); await q()
+			await move(func() -> Vector2: return la, randf_range(0.15, 0.6), true)
+			j.mao.forca(j.mao.pos, false)
+			for i in randi_range(2, 30): await q()
+			continue
 		await move(func() -> Vector2: return j.na_tela(g.de), 0.25, false)
 		j.mao.forca(j.na_tela(g.de), false)
 		await q()
 		j.mao.forca(j.na_tela(g.de), true)
 		await q(); await q()
+		var alvo := "%s %d %s" % [g.get("no"), j.etapa, j.hud._chave]
+		if j.arg.has("desajeitado") and tropecos.get(alvo, 0) < 3 and randf() < 0.7: # como gente: solta no meio, larga no lugar errado, tenta de novo
+			tropecos[alvo] = tropecos.get(alvo, 0) + 1; tentativas = 0; ult = {}
+			var ate := randf_range(0.08, 0.9)
+			var torto := Vector2(randf_range(-260, 260), randf_range(-180, 180)) if randf() < 0.5 else Vector2.ZERO
+			if g.has("para") and is_instance_valid(g.get("no")): await move(func() -> Vector2: return j.na_tela(g.de).lerp(j.na_tela(g.para), ate) + torto, randf_range(0.1, 0.5), true)
+			else: for i in randi_range(1, 8): await q()
+			j.mao.forca(j.mao.pos, false)
+			for i in randi_range(2, 45): await q()
+			continue
 		for k in int(g.get("gira", 0)): j.mao.gira = 1; await q()
 		if g.get("esfrega", false):
 			var t := 0.0

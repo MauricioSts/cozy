@@ -211,6 +211,7 @@ func _troca(n: Node3D, t: Tween) -> void: ## um movimento por vez em cada objeto
 	if n.has_meta("tw"):
 		var a: Tween = n.get_meta("tw")
 		if a and a.is_valid(): a.kill()
+	t.bind_node(n) # some junto com o objeto: desfazer o corte pode apagar um pedaco no ar
 	n.set_meta("tw", t)
 	j.fis.modo(n, Fisica.FIXO)
 func some(n: Node3D, p: Vector3, s := 0.5) -> void: ## sai de cena de verdade, nao fica escondido no balcao
@@ -222,15 +223,19 @@ func pula(n: Node3D, p: Vector3, alto := 1.6, s := 0.45) -> Tween:
 	_troca(n, t)
 	return t
 ## pula ate p (ou o lugar vago mais perto) e assenta com peso. Se a linha reta corta algo alto, como a tampa aberta, contorna
-func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> void:
+func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector3: ## devolve onde vai cair
 	var a := n.global_position
 	var q := j.fis.vaga(n, p, area) + Vector3.UP * 0.10
 	var ponto := func(k: Array, x: float) -> Vector3: # k = quando x anda, quando z anda, altura do salto e quanto vem para a frente antes
 		return Vector3(lerpf(a.x, q.x, smoothstep(k[0], k[1], x)), lerpf(a.y, q.y, x) + k[4] * 4.0 * x * (1.0 - x), lerpf(a.z + k[5] * smoothstep(0.0, 0.25, x), q.z, smoothstep(k[2], k[3], x)))
 	var vai: Array = []
 	var menos := 99
-	for k: Array in [[0.0, 1.0, 0.0, 1.0, alto, 0.0], [0.0, 0.6, 0.4, 1.0, alto, 0.0], [0.4, 1.0, 0.0, 0.6, alto, 0.0], [0.10, 0.62, 0.5, 1.0, alto, maxf(0.0, -0.9 - a.z)]]: # reto, primeiro x, primeiro z, pela frente
-		k[4] = maxf(alto, j.fis.topo(n, ponto.call(k, 0.5)) * 0.6)
+	for k: Array in [
+			[0.0, 1.0, 0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0, 1.7, 0.0], # reto; reto e mais alto
+			[0.0, 0.6, 0.4, 1.0, 1.0, 0.0], [0.4, 1.0, 0.0, 0.6, 1.0, 0.0], # primeiro x; primeiro z
+			[0.10, 0.62, 0.5, 1.0, 1.0, maxf(0.0, -0.9 - a.z)], # pela frente
+			[0.0, 1.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.6, 0.4, 1.0, 0.0, 0.0]]: # rasteiro: atras da tampa inclinada, qualquer salto bate nela
+		k[4] = maxf(alto, j.fis.topo(n, ponto.call(k, 0.5)) * 0.6) * k[4] if k[4] > 0.0 else 0.12
 		var bate := range(1, 16).filter(func(i: int) -> bool: return j.fis.toca(n, ponto.call(k, i / 16.0))).size()
 		if bate < menos: menos = bate; vai = k
 		if bate == 0: break
@@ -238,6 +243,23 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> void:
 	t.tween_method(func(x: float) -> void: n.global_position = ponto.call(vai, x), 0.0, 1.0, s if vai[3] == 1.0 and vai[1] == 1.0 else s * 1.3)
 	_troca(n, t)
 	t.tween_callback(j.fis.larga.bind(n))
+	return q
+## peca solta que foi empurrada para fora da tela volta sozinha para onde a mao alcanca: sem isto a fase ficaria sem saida
+func _resgata(l: Array) -> void:
+	if j.camera_anda(): return
+	var t := j.get_viewport().get_visible_rect().size
+	for n: Node3D in l:
+		if not j.fis.tem(n) or j.fis.c[n].modo != Fisica.SOLTO: continue
+		var q := j.na_tela(meio_de(n)) / t
+		if q.x > 0.04 and q.x < 0.96 and q.y > 0.06 and q.y < 0.88: continue
+		if (n.get_meta("resgate", Vector3.INF) as Vector3).distance_to(n.global_position) < 0.5: continue
+		q = q.clamp(Vector2(0.14, 0.16), Vector2(0.86, 0.78)) * t
+		var o := j.cam.project_ray_origin(q)
+		var d := j.cam.project_ray_normal(q)
+		var p := o - d * (o.y / d.y)
+		var area: Rect2 = {"balcao": AREA, "preparo": AREA, "bancada": BALCAO}.get(j.vista, Rect2(p.x - 1.5, p.z - 1.5, 3.0, 3.0))
+		Som.toca_em("pega", j.lado(p), 0.6)
+		n.set_meta("resgate", pousa(n, p, 1.2, 0.5, area))
 func guia(no: Node3D, de: Vector3, para: Variant = null, segura := 0.0) -> void:
 	j.guia = {"no": no, "de": de, "segura": segura}
 	if para != null: j.guia["para"] = para
@@ -246,6 +268,7 @@ func guia(no: Node3D, de: Vector3, para: Variant = null, segura := 0.0) -> void:
 func pega(l: Array, folga := 0.15) -> Node3D:
 	while true:
 		await quadro
+		_resgata(l)
 		if m.apertou and not j.hud.ocupado():
 			var n := j.escolhe(l, folga)
 			if n:
@@ -304,7 +327,7 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 func volta(n: Node3D, p: Vector3, som := "nao_cabe", area := AREA) -> void:
 	Som.toca(som, 0.7)
 	if j.fis.tem(n): pousa(n, p, 0.9, 0.34, area)
-	else: anda(n, p, 0.28)
+	else: arco(n, p, 0.42, null, 0.5) # por cima do que estiver no caminho
 func perto(n: Node3D, p: Vector3, r: float) -> bool:
 	var c := meio_de(n)
 	return Vector2(c.x - p.x, c.z - p.z).length() < r
@@ -320,7 +343,7 @@ func leva_ate(l: Array, alvo: Vector3, raio: float, chegou: Callable, alto := 1.
 		if perto(n, alvo, raio) or Vector2(q.x - alvo.x, q.z - alvo.z).length() < raio:
 			l.erase(n)
 			await chegou.call(n)
-		else: volta(n, p, "pega", BALCAO)
+		else: volta(n, p, "pega", BALCAO if BALCAO.has_point(Vector2(p.x, p.z)) else Rect2(p.x - 1.5, p.z - 1.5, 3.0, 3.0)) # longe da lancheira (mochila), volta para perto de onde estava: nunca para fora da tela
 func aparas_na_tigela() -> int: return j.fis.c.keys().filter(func(n: Variant) -> bool: return is_instance_valid(n) and (n as Node).has_meta("no_lixo")).size() + bowl.get_child_count()
 func no_lixo(n: Node3D) -> void: ## cai na composteira e se acomoda la dentro
 	j.fis.tira(n)
@@ -452,9 +475,11 @@ func levanta_tampa() -> void:
 		await espera(0.18)
 		Som.toca("tampa_bate", 0.5)
 # ---------------------------------------------------------------- 2. preparar
+var _ultimo_id := 0
 func nova(tipo: String, no: Node3D, w: int, h: int, alt: int, p: Vector3) -> Dictionary:
 	var a: Dictionary = j.alim[tipo]
-	var d := {"no": no, "tipo": tipo, "w": w, "h": h, "alt": alt, "fragil": a.fragil, "som": a.som, "espera": p, "id": pecas.size() + randi() % 100000, "posta": false, "rot": 0}
+	var d := {"no": no, "tipo": tipo, "w": w, "h": h, "alt": alt, "fragil": a.fragil, "som": a.som, "espera": p, "id": _ultimo_id + 1, "posta": false, "rot": 0}
+	_ultimo_id += 1 # em sequencia: sorteado, dois alimentos podiam sair com o mesmo numero
 	pecas.append(d)
 	no.name = tipo
 	j.fis.poe(no, {"iogurte": "plastico"}.get(tipo, "mole"), 1.4 if tipo == "iogurte" else 0.5)
@@ -852,6 +877,7 @@ func arranja() -> void:
 		var n: Node3D = null
 		while n == null:
 			await quadro
+			_resgata(l)
 			if (m.desfaz or pediu_desfazer) and not historico.is_empty(): cola(); break
 			if m.apertou and not j.hud.ocupado():
 				n = j.escolhe(l, 0.06)
@@ -908,16 +934,33 @@ func _dica_encaixe(fal: Array, falhou: bool) -> void:
 	fal = fal.filter(func(d: Dictionary) -> bool: return not d in b)
 	var r := grade.resolve(ps)
 	if r.is_empty(): ## sem saida daqui: o jogo diz, e mostra o que mexer
-		var mex: Array = pecas.filter(func(x: Dictionary) -> bool: return x.posta and not grade.apoiadas(x.id) and x.tipo != "polvilho")
-		if not mex.is_empty():
-			j.hud.mostra("TROCA")
-			guia(mex[0].no, meio_de(mex[0].no), Vector3(-9.0, 0, 4.2)); return
-		var ban: Array = pecas.filter(func(x: Dictionary) -> bool: return x.tipo == "banana" and not x.posta)
+		var postas: Array = pecas.filter(func(x: Dictionary) -> bool: return x.posta)
+		var ban: Array = pecas.filter(func(x: Dictionary) -> bool: return x.tipo == "banana" and not x.posta and x.fim - x.ini > 1)
 		ban.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.fim - x.ini > y.fim - y.ini)
-		if not b.is_empty(): return
-		if faca and not ban.is_empty() and ban[0].fim - ban[0].ini > 1:
-			j.hud.mostra("CORTA_MAIS")
-			guia(faca, meio_de(faca), (ban[0].no as Banana).marca((ban[0].ini + ban[0].fim) / 2))
+		if faca and b.is_empty() and Grade.new(j.fase).resolve(ps + postas).is_empty(): # nem comecando de novo caberia: o problema e o corte
+			for x: Dictionary in ban: # um corte a mais resolve? entao mostra onde
+				var resto: Array = (ps + postas).filter(func(y: Dictionary) -> bool: return y.id != x.id)
+				for k in range(x.ini + 1, x.fim):
+					var duas: Array = [k - x.ini, x.fim - k].map(func(n: int) -> Dictionary:
+						var f := Grade.forma_banana(n)
+						return {"id": -n - (100 if n == k - x.ini else 0), "w": f.x, "h": f.y, "alt": f.z, "fragil": x.fragil})
+					if Grade.new(j.fase).resolve(resto + duas, 1000).is_empty(): continue
+					j.hud.mostra("CORTA_MAIS")
+					guia(faca, meio_de(faca), (x.no as Banana).marca(k))
+					return
+			if not historico.is_empty(): # picou demais: a saida e colar de volta
+				j.hud.mostra("COLA"); j.hud.chama(j.hud.desfaz)
+				j.guia = {"desfaz": true}
+				return
+		var mex: Array = postas.filter(func(x: Dictionary) -> bool: return not grade.apoiadas(x.id) and x.tipo != "polvilho")
+		mex += postas.filter(func(x: Dictionary) -> bool: return not grade.apoiadas(x.id) and x.tipo == "polvilho") # biscoito por ultimo: e o que menos atrapalha
+		if mex.is_empty(): return
+		var id: Variant = grade.culpada(ps, mex)
+		var sai_esta: Dictionary = mex[0]
+		for x: Dictionary in mex:
+			if x.id == id: sai_esta = x
+		j.hud.mostra("TROCA")
+		guia(sai_esta.no, meio_de(sai_esta.no), Vector3(-9.0, 0, 4.2))
 		return
 	for d: Dictionary in fal:
 		if r[d.id].base > 0: continue ## primeiro o fundo
@@ -992,7 +1035,7 @@ func parte(d: Dictionary, k: int, guarda := true) -> Array:
 		novas.append(e.id)
 	pecas.erase(d)
 	b.queue_free()
-	if guarda: historico.append([d.ini, d.fim, novas])
+	if guarda: historico.append([d.ini, d.fim, novas, d.id])
 	return novas
 func cola() -> void: ## desfaz o ultimo corte
 	var h: Array = historico.pop_back()
@@ -1006,11 +1049,9 @@ func cola() -> void: ## desfaz o ultimo corte
 	var f := Grade.forma_banana(h[1] - h[0])
 	var e := nova("banana", n, f.x, f.y, f.z, n.position)
 	e.ini = h[0]; e.fim = h[1]
+	e.id = h[3] # volta a ser o mesmo pedaco: o corte anterior ainda o conhece por este numero, e sem isto a banana se duplicava
 	n.position = j.fis.vaga(n, n.position, AREA)
 	j.fis.larga(n)
-	for x: Array in historico: ## pedacos antigos ganham o id novo
-		for i in x[2].size():
-			if x[2][i] in h[2]: x[2][i] = e.id
 	Som.toca("solta_casca", 0.8); j.quica(n)
 # ---------------------------------------------------------------- 4. completar
 func completar() -> void:

@@ -43,29 +43,49 @@ func altos() -> Array: ## quem impede a tampa de fechar
 	return pecas.keys().filter(func(k: Variant) -> bool: return pecas[k].base + pecas[k].alt > max_alt)
 
 ## completa o que falta. ps: [{id, w, h, alt, fragil}] -> {id: {c, pos, pw, ph, base, rot}} ou {} se nao achar
+## limite = encaixes testados: cerca de 1 ms a cada mil. Sem ele, um caso ruim congelaria a tela por segundos
 func resolve(ps: Array, limite := 6000) -> Dictionary:
 	var l := ps.duplicate()
-	l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.w * a.h * a.alt * (0.5 if a.fragil else 1.0) > b.w * b.h * b.alt * (0.5 if b.fragil else 1.0))
+	l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _ordem(a) > _ordem(b))
 	var r := {}
-	var ok := _res(l, 0, r, [limite])
+	var ok := _res(l, 0, r, [limite], 0)
 	for id: Variant in r: tira(id)
 	return r if ok else {}
-func _res(l: Array, i: int, r: Dictionary, lim: Array) -> bool:
+## as grandes primeiro; as iguais ficam juntas
+func _ordem(a: Dictionary) -> float: return a.w * a.h * a.alt * (0.5 if a.fragil else 1.0) + a.w * 0.01 + a.h * 0.0001
+## sem saida: qual destas pecas ja postas, fora do lugar, abre caminho para as que faltam? null se nenhuma abre sozinha
+func culpada(faltam: Array, postas: Array) -> Variant:
+	for x: Dictionary in postas:
+		var g: Dictionary = pecas[x.id]
+		tira(x.id)
+		var abre := not resolve(faltam + [x], 1500).is_empty()
+		pecas[x.id] = g
+		if abre: return x.id
+	return null
+func _res(l: Array, i: int, r: Dictionary, lim: Array, desde: int) -> bool:
 	if i == l.size(): return true
 	var d: Dictionary = l[i]
-	for alvo in range(0, max_alt): ## primeiro no fundo, depois empilhando
-		for c in comps.size():
-			for rot in 2:
-				if rot == 1 and d.w == d.h: continue
-				var w: int = d.w if rot == 0 else d.h
-				var h: int = d.h if rot == 0 else d.w
-				for y in int(comps[c].linhas) - h + 1:
-					for x in int(comps[c].colunas) - w + 1:
-						if testa(d.id, c, Vector2i(x, y), w, h, d.alt, d.fragil) != alvo or alvo + d.alt > max_alt: continue
-						lim[0] -= 1
-						if lim[0] < 0: return false
-						poe(d.id, c, Vector2i(x, y), w, h, d.alt, d.fragil)
-						r[d.id] = {"c": c, "pos": Vector2i(x, y), "pw": w, "ph": h, "base": alvo, "rot": rot}
-						if _res(l, i + 1, r, lim): return true
-						tira(d.id); r.erase(d.id)
+	var vagas: Array[int] = [] ## altura * 100000 + lugar: primeiro no fundo, depois empilhando
+	var lugares: Array = []
+	for c in comps.size():
+		for rot in 2:
+			if rot == 1 and d.w == d.h: continue
+			var w: int = d.w if rot == 0 else d.h
+			var h: int = d.h if rot == 0 else d.w
+			for y in int(comps[c].linhas) - h + 1:
+				for x in int(comps[c].colunas) - w + 1:
+					var b := testa(d.id, c, Vector2i(x, y), w, h, d.alt, d.fragil)
+					var k := b * 100000 + lugares.size()
+					if b >= 0 and b + d.alt <= max_alt and k >= desde: vagas.append(k)
+					lugares.append([c, x, y, w, h, rot])
+	lim[0] -= lugares.size()
+	vagas.sort()
+	for k in vagas:
+		if lim[0] < 0: return false
+		var v: Array = lugares[k % 100000]
+		var p := Vector2i(v[1], v[2])
+		r[d.id] = {"c": v[0], "pos": p, "pw": v[3], "ph": v[4], "base": poe(d.id, v[0], p, v[3], v[4], d.alt, d.fragil), "rot": v[5]}
+		var igual: bool = i + 1 < l.size() and l[i + 1].w == d.w and l[i + 1].h == d.h and l[i + 1].alt == d.alt and l[i + 1].fragil == d.fragil
+		if _res(l, i + 1, r, lim, k if igual else 0): return true # pecas iguais em ordem: trocar uma pela outra nao e outra tentativa
+		tira(d.id); r.erase(d.id)
 	return false

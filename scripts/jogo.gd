@@ -243,7 +243,9 @@ func poe_adesivo(nome: String, p: Vector2, r: float) -> MeshInstance3D:
 	a.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if nome.begins_with("bo") else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	adesivos.add_child(a)
 	return a
-func vai(e: String, s := 1.1) -> void: olha(EST[e][0] + INCL, EST[e][0], EST[e][1], s)
+var vista := "" ## para onde a camera olha agora
+func vai(e: String, s := 1.1) -> void: vista = e; olha(EST[e][0] + INCL, EST[e][0], EST[e][1], s)
+func camera_anda() -> bool: return _cam_t != null and _cam_t.is_running()
 func olha(de: Vector3, para: Vector3, fov: float, s := 1.1) -> void:
 	var b := Transform3D(Basis.IDENTITY, de).looking_at(para, Vector3.UP).basis
 	if _cam_t: _cam_t.kill()

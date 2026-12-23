@@ -146,6 +146,12 @@ func lembra(chave: String) -> void:
 	_lem_t.tween_property(_lem, "modulate:a", 0.0, 0.6).set_delay(2.4 + x.length() * 0.05)
 	_lem_t.tween_callback(_lem.hide)
 func recarrega() -> void: j.get_tree().reload_current_scene()
+func chama(b: Button) -> void: ## o botao que resolve da uns pulinhos
+	if Salvo.op("reduzir"): return
+	b.pivot_offset = b.size * 0.5
+	var t := create_tween().set_loops(3).set_trans(Tween.TRANS_SINE)
+	t.tween_property(b, "scale", Vector2.ONE * 1.12, 0.22)
+	t.tween_property(b, "scale", Vector2.ONE, 0.30)
 func mostra(chave: String) -> void:
 	if chave == _chave: return
 	_chave = chave

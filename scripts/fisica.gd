@@ -111,6 +111,8 @@ func _physics_process(dt: float) -> void:
 			MAO: b.global_basis = _reto(n).basis
 			SOLTO:
 				if b.global_position.y < -6.0: b.global_position = Vector3(-7.4, 1.0, 1.0); b.linear_velocity = Vector3.ZERO
+				var lado := Vector2(b.linear_velocity.x, b.linear_velocity.z).limit_length(12.0) # um tranco da mao empurra, nao arremessa
+				b.linear_velocity = Vector3(lado.x, b.linear_velocity.y, lado.y)
 		d.vel = b.linear_velocity.length()
 		d.atual = b.global_transform
 func _process(_dt: float) -> void:
@@ -158,25 +160,57 @@ func toca(n: Node3D, p: Vector3, tol := 0.08) -> bool:
 		q.transform = Transform3D(n.global_basis.orthonormalized(), p) * (s as CollisionShape3D).transform
 		if not _dentro(get_world_3d().direct_space_state, q, tol).is_empty(): return true
 	return false
-func livre(n: Node3D, p: Vector3) -> bool:
+func livre(n: Node3D, p: Vector3) -> bool: return _cabe(_vizinhos(n), p)
+## o que pode atrapalhar n: [centro x, centro z, meia largura somada, meio fundo somado, se e tabua ou prato, folga da borda (2), quanto pesa encostar nele]
+func _vizinhos(n: Node3D, area := Rect2(-1e4, -1e4, 2e4, 2e4)) -> Array:
 	var a := caixa(n)
 	var m := Vector2(a.size.x, a.size.z) * 0.5
 	var of := a.get_center() - n.global_position
+	var r: Array = []
 	for o: Variant in c:
-		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree() or (o as Node).has_meta("chao"): continue
+		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree(): continue
 		var b := caixa(o)
+		if not area.grow_individual(m.x, m.y, m.x, m.y).grow(0.5).intersects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z)): continue
 		var k := b.get_center()
-		if absf(k.x - p.x - of.x) < m.x + b.size.x * 0.5 + FOLGA and absf(k.z - p.z - of.z) < m.y + b.size.z * 0.5 + FOLGA: return false
+		r.append([k.x - of.x, k.z - of.z, m.x + b.size.x * 0.5, m.y + b.size.z * 0.5, (o as Node).has_meta("chao"), b.size.x * 0.5 - m.x + 0.2, b.size.z * 0.5 - m.y + 0.2, 12.0 if c[o].modo == FIXO else 1.0])
+	return r
+func _cabe(l: Array, p: Vector3) -> bool:
+	for v: Array in l:
+		var dx := absf(v[0] - p.x)
+		var dz := absf(v[1] - p.z)
+		if v[4]: # tabua e prato: inteira em cima ou inteira fora, nunca atravessada na borda
+			if dx < v[2] and dz < v[3] and (dx > v[5] or dz > v[6]): return false
+		elif dx < v[2] + FOLGA and dz < v[3] + FOLGA: return false
 	return true
-## lugar vago mais perto de p dentro da area (x0, z0, x1, z1)
+func _aperto(l: Array, p: Vector3, teto: float) -> float: ## quanto n em p ficaria por cima dos outros; para de contar ao passar do teto
+	var t := 0.0
+	for v: Array in l:
+		var dx := absf(v[0] - p.x)
+		var dz := absf(v[1] - p.z)
+		if v[4]:
+			if dx < v[2] and dz < v[3] and (dx > v[5] or dz > v[6]): t += 1.0
+		elif dx < v[2] + FOLGA and dz < v[3] + FOLGA: t += 1.0 + (v[2] + FOLGA - dx) * (v[3] + FOLGA - dz) * 4.0 * v[7]
+		if t >= teto: return t
+	return t
+## lugar vago mais perto de p dentro da area: primeiro em volta, depois a area toda. Mesa lotada: onde aperta menos
 func vaga(n: Node3D, p: Vector3, area: Rect2) -> Vector3:
 	var b := Vector3(clampf(p.x, area.position.x, area.end.x), 0, clampf(p.z, area.position.y, area.end.y))
+	var l := _vizinhos(n, area)
 	for i in 220:
 		var r := 0.17 * sqrt(float(i)) * 1.6
 		var q := b + Vector3(cos(i * 2.39996), 0, sin(i * 2.39996)) * r
-		if area.has_point(Vector2(q.x, q.z)) and livre(n, q):
+		if area.has_point(Vector2(q.x, q.z)) and _cabe(l, q):
 			q.y = chao(q)
 			return q
+	var melhor := b
+	var menos := INF
+	for z in int(area.size.y / 0.4) + 1:
+		for x in int(area.size.x / 0.4) + 1:
+			var q := Vector3(area.position.x + x * 0.4, 0, area.position.y + z * 0.4)
+			var k := q.distance_to(b) * 0.05
+			if k < menos: k += _aperto(l, q, menos - k)
+			if k < menos: menos = k; melhor = q
+	b = melhor
 	b.y = chao(b)
 	return b
 func chao(p: Vector3) -> float: ## balcao ou tabua
