@@ -1307,11 +1307,11 @@ func personalizar() -> void:
 			var i: int = n.get_meta("i")
 			cartela[i] = mostr.call(i)
 		else: n.reparent(j)
-		Som.toca("descola", 1.0)
+		Som.toca("descola", 1.0, 1.0 if nova_ else 0.9) # da tampa, a cola pega mais
 		var w := j.create_tween()
 		w.tween_property(n, "rotation:x", 0.35, 0.10); w.tween_property(n, "rotation:x", 0.0, 0.18)
 		await leva(n, 1.9, func(_dt: float) -> void:
-			if m.gira != 0: n.rotation.y -= m.gira * 0.26; Som.toca("unha", 0.6))
+			if m.gira != 0: n.rotation.y -= m.gira * 0.26; Som.toca("gira_papel", 0.9))
 		var p := j.adesivos.global_transform.affine_inverse() * m.plano(j.adesivos.global_position.y)
 		var ry := n.rotation.y
 		n.queue_free()
@@ -1319,7 +1319,7 @@ func personalizar() -> void:
 			var a := j.poe_adesivo(nome, Vector2(p.x, p.z), ry)
 			a.set_meta("rot", ry)
 			j.quica(a, 0.10)
-			Som.toca("alisa" if nome.begins_with("ad") else "clac", 1.0 if nome.begins_with("ad") else 0.5, 1.0 if nome.begins_with("ad") else 1.5)
+			Som.toca("cola" if nome.begins_with("ad") else "broche", 1.0)
 			m.treme(0.2, 0.05)
 		else: Som.toca("papel", 0.6)
 	j.hud.clicou = false
@@ -1414,6 +1414,7 @@ func bilhete_etapa() -> void:
 		if n in carim:
 			var g := n.duplicate() as Node3D
 			j.add_child(g)
+			Som.toca("descola", 0.9, 1.06)
 			await leva(g, 0.6, func(d: float) -> void: _giz_vai(ativo, folha, d, false))
 			var p := folha.to_local(m.plano(0.05)) / 5.2 + Vector3(0.5, 0, 0.5)
 			g.queue_free()
@@ -1422,7 +1423,7 @@ func bilhete_etapa() -> void:
 				if e.is_compressed(): e.decompress()
 				e.convert(Image.FORMAT_RGBA8); e.clear_mipmaps(); e.resize(112, 112, Image.INTERPOLATE_LANCZOS)
 				im.blend_rect(e, Rect2i(0, 0, 112, 112), Vector2i(int(p.x * T) - 56, int(p.z * T) - 56))
-				tex.update(im); Som.toca("alisa", 1.0)
+				tex.update(im); Som.toca("cola", 0.9, 0.92)
 			tracos += 1
 			continue
 		if j.sobre(folha, 0.05) < 0.0: j.brinca(); continue
@@ -1457,7 +1458,7 @@ func bilhete_etapa() -> void:
 		anda(n, j.tampa.global_transform * p, 0.12)
 		n.rotation.y = randf_range(-0.12, 0.12)
 		await espera(0.12)
-		Som.toca("alisa", 1.0))
+		Som.toca("cola", 1.0); await espera(0.14); Som.toca("alisa", 0.8))
 	bilhete = folha
 	await espera(0.4)
 # ---------------------------------------------------------------- 8. entregar
@@ -2021,10 +2022,12 @@ func enxuga(pn: PanoDobra, me: MeshInstance3D) -> void:
 	var total := maxf(ma.soma(2), 1.0)
 	var ok := false
 	var conf := 0.0
-	var ac := 0.0
 	var seco := 0.0
-	var bate := 1.0
-	var canta := 1.0
+	var canta := 0.0
+	var vel := Vector3.ZERO ## da mao, para o som
+	var agua := 0.0 ## quanta agua ha debaixo do pano agora: o som conta onde ainda falta
+	var rumo := Vector3.ZERO
+	var vira := 0.0
 	while not ok:
 		var alvo := me.global_transform * ma.maior(2)
 		j.guia = {"no": pn, "de": meio_de(pn), "para": Vector3(alvo.x, topo, alvo.z), "esfrega": true}
@@ -2043,17 +2046,20 @@ func enxuga(pn: PanoDobra, me: MeshInstance3D) -> void:
 			if em != veste: veste = em; pn.veste(ma if em else null, me) # o pano molda no que esta embaixo
 			ap = lerpf(ap, clampf(d / maxf(dt, 0.0001) / 10.0, 0.0, 1.0), 1.0 - exp(-dt * 6.0))
 			pn.aperta(ap)
+			vel = vel.lerp((pn.global_position - a) / maxf(dt, 0.0001) if em else Vector3.ZERO, 1.0 - exp(-dt * 16.0))
+			_som_pano(vel.length(), 0.85 * agua + 0.35 * smoothstep(0.2, 0.6, pn.peso))
+			vira += dt
+			if vel.length() > 2.5:
+				if vel.normalized().dot(rumo) < -0.2 and vira > 0.2: vira = 0.0; Som.toca("pano", 0.38, randf_range(0.8, 0.95) if pn.peso > 0.3 else randf_range(0.98, 1.14)) # a volta da mao: o pano dobra e assenta de novo
+				rumo = vel.normalized()
 			if ma.dentro(l, 0.4):
-				ac += d
 				var antes := ma.soma(2)
 				pn.bebe(ma, me, 1.30, g, dt)
 				ma.pincel(l, 1.35, Vector4(-1, -1, 0.0, -1), minf(1.0, dt * 11.0 * (1.0 - 0.35 * pn.peso))); ma.manda()
 				seco = seco + d if antes - ma.soma(2) < 40.0 else 0.0
-				bate += dt; canta += dt
-				if ac > 0.55 and bate > 0.11: # nunca mais de nove por segundo: empilhados, viram um ronco
-					ac = 0.0; bate = 0.0
-					if seco > 1.6 and canta > 0.4: seco = 0.0; canta = 0.0; Som.toca("rangido_limpo", 0.45, randf_range(0.95, 1.1)) # ja esta seco: canta
-					else: Som.toca("pano_molhado" if pn.peso > 0.30 else "pano", clampf(0.4 + d * 3.0, 0.4, 1.0))
+				agua = lerpf(agua, clampf((antes - ma.soma(2)) / (d * 45000.0 + 200.0), 0.0, 1.0), 1.0 - exp(-dt * 7.0))
+				canta += dt
+				if seco > 2.4 and canta > 1.3: seco = 0.0; canta = 0.0; Som.toca("rangido_limpo", 0.32, randf_range(0.95, 1.1)) # ja esta seco: canta
 			else: pn.pinga(g, dt)
 			conf += dt
 			if conf > 0.2:
@@ -2062,6 +2068,7 @@ func enxuga(pn: PanoDobra, me: MeshInstance3D) -> void:
 				j.guia["para"] = Vector3(alvo.x, topo, alvo.z)
 				ok = ma.soma(2) < total * 0.05
 		pn.veste(null, me)
+		vel = Vector3.ZERO; _som_pano(0.0, 0.0)
 	j.guia = {}
 	for i in 9: ma.desvanece(2, 0.7); ma.manda(); await quadro
 	ma.tudo(2, 0.0); ma.manda()
@@ -2072,6 +2079,12 @@ func enxuga(pn: PanoDobra, me: MeshInstance3D) -> void:
 	Som.toca("rangido_limpo", 0.9); Som.nota(5, 0.7)
 	anda(pn, casa, 0.35)
 	await espera(0.4)
+## o atrito do pano e um som so, que segue a mao: grave e pesado onde ha agua, leve onde ja secou
+func _som_pano(v: float, molhado: float) -> void:
+	var c := clampf(v / 17.0, 0.0, 1.0)
+	var mol := clampf(molhado, 0.0, 1.0)
+	Som.laco("pano_umido", 1.2 * pow(c, 0.7) * sqrt(mol), -1.0, 0.84 + 0.30 * c)
+	Som.laco("pano_seco", 1.0 * pow(c, 0.7) * sqrt(1.0 - mol), -1.0, 0.82 + 0.36 * c)
 func _gotas_de(me: MeshInstance3D) -> Gotas:
 	if not me.has_meta("gotas") or not is_instance_valid(me.get_meta("gotas")): Pia.molhada(j, me, (me.get_meta("masc") as Mascara).rel).cobre(70)
 	return me.get_meta("gotas")

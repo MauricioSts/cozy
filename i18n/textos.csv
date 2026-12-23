@@ -71,8 +71,10 @@ SOM_ASSENTA,baque surdo,a soft thud
 SOM_BANANA,banana pousa na tábua,banana lands on the board
 SOM_BATATA,batata-doce cai macia,sweet potato plops down
 SOM_BOLHA,bolha estoura,a bubble pops
+SOM_BROCHE,broche prende,a badge clips on
 SOM_CLAC,trava fecha,a latch snaps shut
 SOM_CLEC,trava solta,a latch clicks open
+SOM_COLA,adesivo colado,a sticker is pressed on
 SOM_CROSTA,sujeira se solta,the crust comes loose
 SOM_DESCOLA,adesivo descola,a sticker peels off
 SOM_DESPEJA,água despejada,water pours out
@@ -94,7 +96,8 @@ SOM_MOCHILA_CHAO,a mochila pousa,the backpack drops
 SOM_MUSICA,♪ música ♪,♪ music ♪
 SOM_NAO_CABE,não encaixa,it doesn't fit
 SOM_PANO,pano,cloth rustles
-SOM_PANO_MOLHADO,pano molhado,wet cloth
+SOM_PANO_SECO,o pano seca,the cloth dries it
+SOM_PANO_UMIDO,o pano molhado esfrega,the wet cloth rubs
 SOM_PAPEL,papel,paper rustles
 SOM_PASSOS,passinhos,little footsteps
 SOM_PLOC,ploc,pop

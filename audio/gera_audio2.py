@@ -240,11 +240,27 @@ def _(i):# dois ou tres tracos curtos, com a mesa por baixo
 def _(i):n=U(.2,.26);return filt(soma((0,ruido(n,160,1650,n*.45,.045,1.3)*.8),(n*.7,bate(15,carne(U(100,120),.08),.8,.1)),(0,farelo(n,10,(3,6),300,1000,(2,2))*.4)),('lp',3400))
 @ef('pano',-27,7,.06,1.25)
 def _(i):n=U(.12,.18);return filt(ruido(n+.06,190,1950,n*.45,.035,1.2)*np.clip(1+.35*suave(N(n+.06),45),.3,2),('lp',4100))
-@ef('descola',-27.5,7,.06,1.5)
-def _(i):# cola soltando aos poucos: trrrc macio
-    n=U(.15,.22);M=[chapa(U(480,900),.014,6,.8,.4) for _ in range(9)];return filt(soma((0,desliza(n,lambda u:.0125-.0075*u,1.,M,lambda u:.45+.55*u,.6)),(0,ruido(n+.03,400,3600,n*.7,.015,1.)*.28)),('pk',3600,-3,.7),('lp',11000))
-@ef('alisa',-25.5,6,.07,1.25)
-def _(i):n=U(.18,.25);return filt(soma((0,ruido(n+.05,240,2250,n*.4,.05,1.2)*.8),(0,bate(9,carne(U(105,130),.06),.7,.1))),('lp',4400))
+@ef('descola',-24,8,.06,1.55)
+def _(i):# adesivo saindo da cartela: a cola solta em estalinhos cada vez mais juntos, o papel canta fino e a ponta escapa balancando
+    n=U(.17,.24);M=[[(f*U(.88,1.12),d,g) for f,d,g in((790,.011,1),(1420,.009,.8),(2250,.006,.5),(3400,.004,.25))] for _ in range(10)]
+    P=[(0,desliza(n,lambda u:.0088-.0056*u**.8,.8,M,lambda u:.30+.70*u**1.3,.55)),(0,ruido(n+.02,650,4000,n*.85,.008,.8)*.16),(n,bate(2.3,[(U(390,470),.020,1),(980,.012,.7),(1900,.008,.35)],1.3,.3))]
+    for q in range(3):P.append((n+.018+q*U(.020,.028),ruido(.024,350,2600,.008,.007,1.)*(.55*.6**q)))
+    return filt(soma(*P),('pk',3300,-3,.8),('lp',9500))
+def polegar(n,de,ate,c=.8):# dedo correndo por cima do papel: atrito cuja cor desce junto com a mao, sem virar chiado
+    k=N(n);u=np.arange(k)/k;y=varre(rosa(k,.8),u,lambda q:[('hp',220),('bp',de*(ate/de)**q,c)],10);return ganho(y)*np.clip(1+.3*suave(k,40),.3,1.8)*np.sin(np.pi*u**.7)**1.4
+@ef('cola',-21.5,8,.09,1.02)
+def _(i):# adesivo assentando: a polpa do dedo bate na tampa oca, a cola pega em volta e o polegar corre por cima
+    a=U(.060,.085);n=U(.16,.22);g=bate(U(6,8),carne(U(175,215),.055),1.,.12);v=abs(g).max()
+    return filt(soma((0,g/v),(.001,ganho(bate(U(3,4),caixa(U(250,300),.075),1.,.1))*.16),(.003,farelo(.075,int(U(10,15)),(.7,1.5),900,2900,(1.1,2.8))*.35),(a,polegar(n,1750,880)*.15),(a+n*.96,bate(1.6,presilha(U(600,740),.014),.12))),*MACIO)
+@ef('broche',-21,5,.11,1.12)
+def _(i):# broche de lata: a borda fina encosta, o alfinete trava
+    M=aco(U(900,1100),.085);a=U(.034,.050);q=lambda x,v:x/abs(x).max()*v
+    return filt(soma((0,q(bate(5,carne(U(200,240),.05),1.),.8)),(0,q(bate(U(1.5,2.),M,1.,.12),.40)),(.001,q(bate(2.6,caixa(U(265,310),.065),1.),.5)),(a,q(bate(1.3,presilha(U(680,820),.022),1.),.55)),(a+.001,q(bate(2.,M,1.),.10))),*MACIO)
+@ef('gira_papel',-30.5,6,.06,1.35)
+def _(i):# o adesivo rodando entre os dedos
+    n=U(.035,.05);return filt(soma((0,ruido(n+.03,420,2600,n*.5,.012,1.)),(n*.5,bate(1.5,[(U(650,850),.011,1),(U(1400,1700),.007,.5)],.35,.4))),('pk',3300,-4,.7),('lp',7000))
+@ef('alisa',-25,6,.07,1.2)
+def _(i):n=U(.24,.32);return filt(soma((0,polegar(n,1500,760)*.30),(0,bate(9,carne(U(105,130),.06),.8,.1))),('lp',5200))
 @ef('zip',-29,8,.05,1.6)
 def _(i):# um dente: tique redondo, com o tecido por baixo
     return filt(soma((0,bate(U(.75,1.),presilha(U(1400,1790),.014),.8)),(0,bate(2.4,carne(U(260,320),.022),.55)),(0,ruido(.03,350,2700,.005,.007)*.12)),('pk',3500,-5,.7),('lp',8800))
@@ -280,12 +296,6 @@ def _(i):M=aco(U(370,450),.30);return filt(soma((0,bate(U(9,12),carne(U(100,125)
 def _(i):M=aco(U(625,760),.12);a=U(.022,.032);return filt(soma((0,bate(U(1.6,2.1),M,.7,.15)),(0,bate(4,[(U(200,240),.07,1)],.42)),(a,bate(1.8,M,U(.18,.3))),(a*1.6,bate(1.8,M,.07))),*MACIO)
 @ef('interruptor',-20,7,.12,1.2)
 def _(i):a=U(.045,.06);g=filt(fonte('interruptor_%d.flac'%(i%5)),('hp',300),('lp',2600));return filt(soma((0,bate(U(1.1,1.5),presilha(U(450,525),.04),.9)),(0,bate(4,[(U(220,255),.06,1)],.35)),(.001,g/abs(g).max()*.16),(a,bate(1.6,presilha(U(370,425),.035),U(.35,.5)))),*MACIO)
-@ef('pano_molhado',-27,3,.07,0.86)
-def _(i):# pano encharcado arrastando no plastico: atrito grave e agua espremida
-    n=U(.19,.23);x=chuva(n+.03,140,270,1100,.45,1.,lambda u:np.sin(np.pi*u**.8)**1.5,am=2.6)
-    P=[(0,x),(0,ruido(n+.07,130,1020,n*.45,.035,1.4)*np.clip(1+.45*suave(N(n+.07),26),.25,2)*.75),(0,bate(12,carne(U(120,150),.07),.35,.08))]
-    for q in range(2+i%2):d=U(.05,.08);u=T(d)/d;P.append((U(.02,n*.8),np.sin(2*np.pi*np.cumsum(U(210,300)*(1+U(.35,.7)*u))/SR)*np.sin(np.pi*u**.6)**1.4*U(.10,.2)))
-    return filt(soma(*P),('lp',4400))
 @ef('despeja',-22,3,.17,1.2)
 def _(i):# lamina de agua virada da lancheira na cuba: chega de uma vez, vai ficando grave, sobra em pingos
     n=U(.78,.90);k=N(n);u=np.arange(k)/k;t=u*n;e=(1-np.exp(-(t/.020)**1.5))*np.exp(-(t/(n*U(.36,.44)))**1.7);f=fonte('enxague.ogg')
@@ -374,6 +384,17 @@ def _():# esponja com espuma no plastico: atrito macio, corpo da caixa, bolhinha
     n=N(8);b=ganho(filt(estende(fonte('esfrega.ogg'),n,.5),('hp',300),('hs',1800,-4),('lp',3600),circ=True));a=1+.28*np.sin(2*np.pi*36*np.arange(n)/n+.8*suave(n,1))
     x=np.zeros(n);bolhas(x,170,750,2800,.4,.6);r=ganho(filt(rosa(n,1.1),('hp',330),('lp',1300),circ=True))*np.clip(1+.4*suave(n,28),.2,2)
     y=(b*.6+r*.65)*a+ganho(x)*.5;y=ressoa(y,caixa(330,.04),.25);ogg('esfrega',filt(y,('hp',220),('hs',2600,-3),('lp',4800),circ=True),-31,nit=1.3,gira=True)
+# enxugar: dois lacos do mesmo gesto. O jogo mistura os dois conforme o pano encharca e segue a mao com volume e tom
+@la('pano_seco')
+def _():# algodao correndo no plastico: trama fina, fio que prende e solta, a caixa oca respondendo por baixo
+    n=N(7);t=ganho(filt(rosa(n,.9),('hp',250),('lp',2500),circ=True))*np.clip(1+.40*suave(n,34),.15,2.2);x=np.zeros(n);M=[chapa(U(420,980),.012,6,.9,.5) for _ in range(14)]
+    for _ in range(int(230*n/SR)):poe(x,rg.integers(n),bate(U(.9,2.4),M[rg.integers(14)],min((1-rg.random())**(-1/2.4),4)/3,.7,.04))
+    y=t+ganho(x)*.55+ganho(filt(rosa(n,.4),('hp',1800),('lp',5000),circ=True))*.08;y=ressoa(y,caixa(310,.05),.35)*np.clip(1+.12*suave(n,5),.6,1.4)
+    ogg('pano_seco',filt(y,('hp',180),('pk',3200,-4,.7),('lp',6200),circ=True),-31,pico=.4,nit=1.28,gira=True)
+@la('pano_umido')
+def _():# o mesmo pano encharcado: mais pesado, mais grave, agua espremida entre as fibras
+    n=N(7);t=ganho(filt(rosa(n,1.3),('hp',140),('lp',1250),circ=True))*np.clip(1+.36*suave(n,20),.2,2.1);x=np.zeros(n);bolhas(x,100,300,1500,.5,.9,None,(.05,.2),3.,am=2.2)
+    y=ressoa(t+ganho(x)*.55,caixa(250,.06),.35)*np.clip(1+.12*suave(n,4),.6,1.4);ogg('pano_umido',filt(y,('hp',120),('lp',4200),circ=True),-31,pico=.4,nit=.92,gira=True)
 @la('arrasto')
 def _():# lancheira oca arrastada no balcao: toquinhos no veio da madeira, prende e solta macio, a caixa respondendo por dentro
     n=N(3.4);p=np.zeros(n);x=np.zeros(n);s=np.zeros(n);q=int(17*n/SR);k=int(230*n/SR);M=[caixa(U(270,360),.035) for _ in range(8)]+[balcao(U(200,280),.045) for _ in range(4)]

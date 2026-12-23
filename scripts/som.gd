@@ -2,7 +2,7 @@ extends Node
 ## Efeitos com variacao, lacos que seguem a mao, ambiente, frases esparsas e temas.
 ## No navegador tudo toca como amostra e os efeitos de barramento nao existem: a sala ja vem gravada nos arquivos, aqui e so acabamento.
 signal legenda(nome: String)
-const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "amb_passaros", "amb_mar", "amb_geladeira", "noite"]
+const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite"]
 const TEMAS: Array[String] = ["tema_dia", "tema_desenho", "tema_fim"]
 const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0}
 const LADOS: Array[float] = [-0.35, -0.18, 0.0, 0.18, 0.35]

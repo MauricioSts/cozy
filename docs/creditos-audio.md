@@ -36,9 +36,10 @@ As gravações são CC0 do Freesound, obtidas pelos recortes do ESC-50 (github.c
 Todo o resto é síntese feita em `audio/gera_audio2.py`, sem gravação de terceiros:
 
 - travas e lancheira: `unha`, `rangido`, `clec`, `clac`, `tampa_bate`, `dobradica`, `assenta`, `solta_pia`, `nao_cabe` e o laço `arrasto` (lancheira arrastada no balcão);
-- mãos, comida, papel, tecido, adesivo e zíper;
+- mãos, comida, papel, tecido e zíper;
+- adesivos: `descola`, `gira_papel`, `cola`, `broche` e `alisa`;
 - toques de objeto: `toque_mole`, `toque_plastico`, `toque_madeira`, `toque_metal`;
-- limpeza: `espuma`, `esguicho`, `bolha`, `respingo`, `rangido_limpo`, `crosta`, `pano_molhado`, `ralo`, `registro`;
+- limpeza: `espuma`, `esguicho`, `bolha`, `respingo`, `rangido_limpo`, `crosta`, `ralo`, `registro` e os laços `pano_seco` e `pano_umido` (o jogo mistura os dois conforme o pano encharca);
 - a casa e a escola: `passos`, `porta`, `mochila_chao`, `sino`, `lapis`, `amb_geladeira` e os grilos de `noite`;
 - notas, frases (`musica_0` a `musica_7`) e temas (`tema_dia`, `tema_desenho`, `tema_fim`): instrumentos sintetizados, e a melodia é composição própria do projeto.
 
