@@ -66,7 +66,7 @@ const MESA := {"jarra": [Vector3(-12.7, 0, 0.75), 0.0, "plastico"], "coco": [Vec
 	"cortador": [Vector3(-10.95, 0, 3.9), 0.3, "metal"], "colher": [Vector3(-16.0, 0.14, 3.4), 0.75, "madeira"],
 	"pote_tampa": [Vector3(-12.7, 0.05, 3.3), 0.0, "plastico"], "garrafa_tampa": [Vector3(-14.1, 0, -0.5), 0.0, "plastico"],
 	"prato": [Vector3(-8.85, 0, -4.25), 0.0, "plastico"], "saco_polvilho": [Vector3(-7.6, 0, -6.9), 0.25, "mole"], "batata": [Vector3(-1.9, 0, -6.0), -0.5, "mole"]}
-const BANANA := Vector3(-12.75, 0, -5.55) ## onde ela espera a vez
+const BANANA := Vector3(-12.7, 0, -5.55) ## onde ela espera a vez
 const TABUA := Vector3(-7.2, 0.3, 0.3) ## meio da tabua: onde cada coisa e preparada
 const LEMBRA := {"jarra": "L_JARRA", "coco": "L_COCO", "cortador": "L_CORTADOR", "saco_polvilho": "L_POLVILHO"} ## ditas ao tocar, ou na primeira vez que a mao leva
 var mesa := {} ## nome -> no
@@ -104,7 +104,7 @@ func poe_mesa(n: int) -> void:
 	garrafa = faz_garrafa(Vector3(-15.6, 0, 0.4))
 	mesa["banana"] = Banana.new()
 	j.add_child(mesa.banana)
-	mesa.banana.position = BANANA
+	mesa.banana.position = BANANA; mesa.banana.rotation.y = 0.07 # o cabinho passa por tras do prato
 	bolachas()
 static func no_prato(i: int) -> Vector3: return (MESA.prato[0] as Vector3) + Vector3(-0.64 if i % 2 == 0 else 0.64, 0.10, -0.62 if i < 2 else 0.62)
 func tira_da_mesa(k: String) -> void:

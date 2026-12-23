@@ -71,7 +71,12 @@ func atualiza(dt: float) -> void:
 	if segura and vel.length() > 0.02: parada = 0.0
 func fim_quadro() -> void:
 	gira = 0; desfaz = false
-func forca(p: Vector2, b: bool) -> void: pos = p; _p = b
+var _dedo := false
+func forca(p: Vector2, b: bool) -> void: ## o robo. Em "clicar para pegar e soltar" ele tambem clica duas vezes
+	pos = p
+	if not Salvo.op("clicar"): _p = b
+	elif b != _dedo and (b or _p): _aciona(true)
+	_dedo = b
 func plano(y := 0.0) -> Vector3:
 	var o := cam.project_ray_origin(pos)
 	var d := cam.project_ray_normal(pos)

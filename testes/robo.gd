@@ -207,8 +207,13 @@ func _roda() -> void:
 		var dt := await q()
 		_orfaos = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) # so conta no Godot de desenvolvimento
 		var g: Dictionary = j.guia
+		if j.hud._chave == "ALTO": _alto = false
+		if j.arg.has("diz"): # --diz: conta no terminal cada dica e cada alvo novo
+			var z := "%s | %s | %s" % [j.hud._chave, g.get("no", g.keys()), j.vista]
+			if z != _dito: _dito = z; print("ROBO ve ", z)
 		if g.is_empty(): parado = 0.0; continue
-		if j.arg.has("perfeito") and j.etapa == 2 and j.hud._chave != "CARTOES": g = _perfeita()
+		if (j.arg.has("perfeito") or j.arg.has("alto")) and j.etapa in [2, 4] and not j.hud._chave in ["CARTOES", "TRAVA", "ALTO"]: g = _perfeita()
+		if g.is_empty(): continue
 		parado += dt
 		if parado < 0.25 / v: continue
 		parado = 0.0
@@ -218,7 +223,7 @@ func _roda() -> void:
 		else: tentativas = 0
 		ult = {"no": g.get("no"), "e": j.etapa}
 		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas, " dica=", j.hud._chave, " de=", (g.de as Vector3).snappedf(0.1), " tela=", j.na_tela(g.de).round() if g.has("de") else Vector2.ZERO)
-		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1); get_tree().quit(1); return
+		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1); _pecas(); get_tree().quit(1); return
 		if j.arg.has("desajeitado") and j.hud.desfaz.visible and randf() < 0.12: j.etapas.pediu_desfazer = true; continue # cola a banana de volta
 		if j.arg.has("desajeitado") and randf() < 0.35: # agarra qualquer coisa da tela e larga em qualquer lugar
 			var tela := get_viewport().get_visible_rect().size
@@ -261,18 +266,33 @@ func _roda() -> void:
 			s += await q() * minf(v, 1.0); nq += 1
 		j.mao.forca(j.mao.pos, false)
 		await q()
+func _pecas() -> void: ## onde esta cada alimento, para entender um robo preso
+	for d: Dictionary in j.etapas.pecas: print("  peca ", d.tipo, " ", d.id, " posta=", d.posta, " c=", d.get("c", -1), " pos=", d.get("pos"), " rot=", d.rot, " base=", d.get("base"), " fatia=", d.get("ini"), "-", d.get("fim"), " em ", (d.no as Node3D).global_position.snappedf(0.1), " modo=", j.fis.c[d.no].modo if j.fis.tem(d.no) else -1)
+var _dito := ""
 var _plano: Array = []
+@onready var _alto: bool = j.arg.has("alto")
 func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, com os lugares de testes/perfeitas.json
 	var e := j.etapas
-	if _plano.is_empty(): _plano = (JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json")) as Dictionary)[j.cartoes.qual()]
+	_plano = (JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json")) as Dictionary)[j.cartoes.qual()]
+	if _alto: # uma estrela em cima do potinho: a tampa tem de bater nela, voltar e deixar arrumar de novo
+		var po: Array = _plano.filter(func(x: Array) -> bool: return x[0] == "iogurte")[0]
+		var es: Array = _plano.filter(func(x: Array) -> bool: return x[0] == "estrela")[-1]
+		_plano.erase(es); _plano.append(["estrela", po[1], po[2] + 1, po[3] + 1, 0])
 	for d: Dictionary in e.pecas:
-		if d.tipo == "banana" and d.fim - d.ini == 9: return {"no": e.faca, "de": e.meio_de(e.faca), "para": (d.no as Banana).marca(4)}
+		if d.tipo != "banana": continue
+		if d.fim - d.ini == 9: return {} if j.camera_anda() else {"no": e.faca, "de": e.meio_de(e.faca), "para": (d.no as Banana).marca(4)}
+		if not d.posta and not _plano.any(func(z: Array) -> bool: return z[0] == "banana" and int(z[5]) == d.ini and int(z[6]) == d.fim): return {"desfaz": true} # cortou no lugar errado
 	var usadas := {}
 	for x: Array in _plano:
 		var rot := int(x[4])
 		var iguais: Array = e.pecas.filter(func(d: Dictionary) -> bool: return d.tipo == x[0] and not usadas.has(d.id) and (x[0] != "banana" or d.ini == int(x[5])))
 		var posta: Array = iguais.filter(func(d: Dictionary) -> bool: return d.posta and d.c == int(x[1]) and d.pos == Vector2i(int(x[2]), int(x[3])))
-		var d: Dictionary = (posta if not posta.is_empty() else iguais.filter(func(y: Dictionary) -> bool: return not y.posta))[0]
+		if posta.is_empty(): # a que falta; ou a que caiu no lugar errado
+			posta = iguais.filter(func(y: Dictionary) -> bool: return not y.posta)
+			if posta.is_empty(): posta = iguais.filter(func(y: Dictionary) -> bool: return not _plano.any(func(z: Array) -> bool: return z[0] == y.tipo and int(z[1]) == y.c and Vector2i(int(z[2]), int(z[3])) == y.pos))
+			if posta.is_empty(): print("ROBO TRAVOU sem peca para ", x); _pecas(); get_tree().quit(1); return {}
+			iguais = posta; posta = []
+		var d: Dictionary = (posta if not posta.is_empty() else iguais)[0]
 		usadas[d.id] = true
 		if not posta.is_empty(): continue
 		var q := {"c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "base": 0, "pw": d.w if rot % 2 == 0 else d.h, "ph": d.h if rot % 2 == 0 else d.w}
