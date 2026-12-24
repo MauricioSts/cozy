@@ -177,12 +177,15 @@ func hora(h: float) -> void:
 	ceu.set_shader_parameter("hora", h)
 	ceu.set_shader_parameter("chuva", ch); ceu.set_shader_parameter("arco", arco_iris(h))
 	ceu.set_shader_parameter("calor", 1.0 if fase.janela == "dia_de_calor" else 0.0); ceu.set_shader_parameter("treme", 0.0 if Salvo.op("reduzir") else 1.0)
+	var ne := neblina(h)
+	ceu.set_shader_parameter("neblina", ne)
 	casa.hora(h); Som.chove = ch
 	sol.rotation = Vector3(lerpf(-0.95, -0.62, clampf(h, 0, 1)), lerpf(-0.62, 0.85, h), 0)
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))
 	c = c.lerp(Color(0.80, 0.88, 1.0), ch * 0.8) # nublado: a luz e fria e vem de todo lado
+	c = c.lerp(Color(0.84, 0.90, 1.0), ne * 0.55) # e o sol da manha de frio atravessa a nevoa
 	sol.light_color = c
-	sol.light_energy = (2.07 - 1.98 * smoothstep(0.82, 1.0, h)) * _k_sol * (1.0 if rico() else 0.44) * (1.0 - 0.80 * ch)
+	sol.light_energy = (2.07 - 1.98 * smoothstep(0.82, 1.0, h)) * _k_sol * (1.0 if rico() else 0.44) * (1.0 - 0.80 * ch) * (1.0 - 0.38 * ne)
 	var e := amb.environment
 	# com a luz ambiente vindo do ceu, quem manda e a energia do fundo (ambient_light_energy nao tem efeito)
 	e.background_energy_multiplier = (0.71 - 0.07 * smoothstep(0.62, 0.8, h) - 0.53 * smoothstep(0.82, 1.0, h)) * _k_amb * (1.0 if rico() else 1.24 + 0.5 * smoothstep(0.84, 1.0, h)) * (1.0 - (0.34 if rico() else 0.16) * ch)

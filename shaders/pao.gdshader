@@ -10,13 +10,15 @@ uniform float torto : hint_range(0.0, 1.0) = 0.0;
 uniform float duro : hint_range(0.0, 1.0) = 0.0;
 uniform float semente = 0.0;
 varying vec3 q;
-float calombo(vec3 p) { vec2 a = p.xz * 2.6 + semente; return (n(a + p.y * 1.7) - 0.5) * 0.52 + (n(a * 2.3 - p.y * 2.9) - 0.5) * 0.24; }
+float calombo(vec3 p) { vec2 a = p.xz * 2.6 + semente; return (n(a * 0.75 + p.y * 1.3) - 0.5) * 0.40 + (n(a * 1.7 - p.y * 2.1) - 0.5) * 0.13; }
+float tira(vec3 p) { return torto * smoothstep(0.0, 0.16, p.y) * calombo(p) + duro * 0.035 * (n(p.xz * 9.0 + semente) - 0.6) * smoothstep(0.05, 0.2, p.y); }
 void vertex() {
 	q = VERTEX;
 	vec3 d = normalize(vec3(VERTEX.x, max(VERTEX.y, 0.02) * 1.1, VERTEX.z));
-	float k = torto * smoothstep(0.0, 0.16, VERTEX.y) * calombo(q) + duro * 0.035 * (n(q.xz * 9.0 + semente) - 0.6) * smoothstep(0.05, 0.2, VERTEX.y);
-	VERTEX += d * k;
-	NORMAL = normalize(NORMAL + torto * 0.55 * vec3(n(q.xz * 3.0 + semente + 5.0) - 0.5, 0.0, n(q.zx * 3.0 + semente + 9.0) - 0.5));
+	VERTEX += d * tira(q);
+	if (torto > 0.0) { // a luz acompanha os calombos de verdade
+		vec2 e = vec2(0.05, 0.0); vec3 g = vec3(tira(q + e.xyy) - tira(q - e.xyy), tira(q + e.yxy) - tira(q - e.yxy), tira(q + e.yyx) - tira(q - e.yyx)) / 0.10;
+		NORMAL = normalize(NORMAL - 0.85 * (g - NORMAL * dot(g, NORMAL))); }
 }
 void fragment() {
 	vec3 b = texture(t_cor, UV).rgb; vec3 o = texture(t_orm, UV).rgb;

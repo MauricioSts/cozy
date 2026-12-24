@@ -9,6 +9,7 @@ uniform vec4 pele : source_color = vec4(1.0);
 uniform float lado = 1.0; // 1 = metade de cima, -1 = de baixo
 uniform float meio = 0.9;
 uniform float dentes = 10.0;
+uniform float amp = 0.15;
 uniform float corte = 0.0;
 uniform float torce = 0.0;
 varying vec3 q;
@@ -17,7 +18,7 @@ void fragment() {
 	float a = atan(q.z, q.x); // a volta comeca na frente, onde a faca entra
 	float volta = fract((a - PI * 0.5) / TAU + 1.0);
 	float z = abs(fract(a / TAU * dentes) * 2.0 - 1.0) * 2.0 - 1.0;
-	float d = q.y - (meio + 0.10 * z);
+	float d = q.y - (meio + amp * z);
 	if (d * lado < 0.0) discard;
 	vec3 c = texture(t_cor, UV).rgb * pele.rgb; vec3 o = texture(t_orm, UV).rgb;
 	float ja = smoothstep(0.0, 0.004, corte - volta) * step(0.0005, corte);

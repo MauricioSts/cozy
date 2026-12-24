@@ -4,6 +4,7 @@ const ALTO := 1.80
 const MEIO := 0.90 ## altura da linha do corte
 const R := 0.86
 const DENTES := 10
+const AMP := 0.15 ## meia altura do zigue-zague
 var corte := 0.0: set = _corte ## 0 a 1: quanto da volta a faca ja deu
 var torce := 0.0: set = _torce ## giro da metade de cima
 var _baixo: MeshInstance3D
@@ -17,7 +18,7 @@ func _init() -> void:
 		if q < 0.0: _baixo = x
 		else: _cima = x; x.set_meta("sem_corpo", true)
 static func _mat(lado: float) -> ShaderMaterial: ## as duas metades sao a mesma malha: cada uma so desenha o seu lado do corte
-	var p := {"lado": lado, "meio": MEIO, "dentes": float(DENTES)}
+	var p := {"lado": lado, "meio": MEIO, "dentes": float(DENTES), "amp": AMP}
 	if ResourceLoader.exists("res://arte/kiwi_cor.webp"):
 		for x: String in ["cor", "normal", "orm"]: p["t_" + x] = load("res://arte/kiwi_%s.webp" % x)
 	return Liquido.mat("kiwi", p)

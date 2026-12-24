@@ -4,7 +4,6 @@ static var _malhas := {}
 static var _mats := {}
 static func malha(nome: String) -> Mesh:
 	if not _malhas.has(nome):
-		if not ResourceLoader.exists("res://arte/%s.glb" % nome): _malhas[nome] = Provisorio.malha(nome); return _malhas[nome]
 		var c: Node = (load("res://arte/%s.glb" % nome) as PackedScene).instantiate()
 		var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0] if not c is MeshInstance3D else c
 		_malhas[nome] = m.mesh
@@ -19,11 +18,12 @@ const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.2
 	"folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03), "alface_meia": Color(0.20, 0.34, 0.06), "tomate_meia": Color(0.34, 0.06, 0.02),
 	"queijo_meia": Color(0.36, 0.24, 0.05), "queijo_cubo": Color(0.30, 0.24, 0.10), "uva_meia": Color(0.20, 0.03, 0.09), "gomo": Color(0.44, 0.19, 0.02),
 	"morango0": Color(0.30, 0.03, 0.02), "morango1": Color(0.30, 0.03, 0.02), "morango2": Color(0.30, 0.03, 0.02), "cabinho": Color(0.24, 0.16, 0.05), "laranja_meia": Color(0.40, 0.18, 0.02), "laranja_vazia": Color(0.34, 0.18, 0.05),
-	"broto1": Color(0.22, 0.34, 0.06), "broto2": Color(0.22, 0.34, 0.06), "broto3": Color(0.18, 0.30, 0.05), "algodao": Color(0.20, 0.20, 0.19), "elastico": Color(0.20, 0.06, 0.04), "elasticos": Color(0.22, 0.10, 0.04)}
+	"broto1": Color(0.22, 0.34, 0.06), "broto2": Color(0.22, 0.34, 0.06), "broto3": Color(0.18, 0.30, 0.05), "algodao": Color(0.20, 0.20, 0.19), "elastico": Color(0.20, 0.06, 0.04), "elasticos": Color(0.22, 0.10, 0.04),
+	"pao_rasgo": Color(0.36, 0.27, 0.10), "massa": Color(0.34, 0.28, 0.14), "abobora0": Color(0.42, 0.18, 0.02), "abobora1": Color(0.42, 0.18, 0.02), "abobora2": Color(0.42, 0.18, 0.02), "grao_milho": Color(0.38, 0.26, 0.03), "sabugo": Color(0.26, 0.20, 0.08),
+	"kiwi_meia": Color(0.16, 0.28, 0.03), "kiwi_casca": Color(0.14, 0.24, 0.03), "queijo_branco": Color(0.28, 0.26, 0.20), "queijo_mordido": Color(0.28, 0.26, 0.20), "saquinho": Color(0.24, 0.19, 0.09), "luvas": Color(0.05, 0.06, 0.07)}
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
-		if not ResourceLoader.exists("res://arte/%s_cor.webp" % nome): s.albedo_color = Provisorio.COR.get(nome, Color.MAGENTA); s.roughness = 0.6; _mats[nome] = s; return s
 		s.albedo_texture = load("res://arte/%s_cor.webp" % nome)
 		s.normal_enabled = true
 		s.normal_texture = load("res://arte/%s_normal.webp" % nome)

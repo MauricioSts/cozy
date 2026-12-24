@@ -4,6 +4,7 @@ uniform float hora = 0.12; // 0 manha, 1 noite
 uniform float chuva = 0.0; // 0 seco, 1 chovendo: escurece la fora e o vidro se enche de gotas
 uniform float arco = 0.0; // arco-iris
 uniform float calor = 0.0; // dia de calor: ceu limpo que desbota no horizonte, sol grande, ar tremendo e, de noite, vaga-lumes
+uniform float neblina = 0.0; // manha fria: o longe some no branco e o sol vira uma moeda palida
 uniform float treme = 1.0; // 0 = quem pediu menos movimento: o ar fica parado e os vaga-lumes so acendem e apagam
 uniform sampler2D paisagem : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D luzes : source_color, filter_linear_mipmap, repeat_disable; // janelas e postes acesos, para somar de noite
@@ -57,6 +58,13 @@ void fragment() {
 		c += vec3(0.62, 0.70, 0.78) * fi * 0.20 * chuva * (1.0 - go.z);
 		c = mix(c, c * 1.10 + 0.05, go.z * 0.8); c *= 1.0 - 0.30 * go.z * smoothstep(0.0, 0.09, -go.y);
 		if (!OUTPUT_IS_SRGB) c = mix(c, pow(max(c, vec3(0.0)), vec3(1.75)) * vec3(0.78, 0.82, 0.88), chuva); } // o tom do computador clareia o cinza: aqui ele volta a ser chumbo
+	if (neblina > 0.0) { // bancos de nevoa que passam devagar, mais densos la longe
+		vec3 ne = r4(t, vec3(0.80, 0.84, 0.88), vec3(0.90, 0.93, 0.95), vec3(0.80, 0.67, 0.64), vec3(0.20, 0.23, 0.36));
+		float ba = n(vec2(u.x * 2.6 + TIME * 0.014 * treme, u.y * 8.0)) * 0.6 + n(vec2(u.x * 6.1 - TIME * 0.009 * treme, u.y * 19.0 + 4.0)) * 0.4;
+		float fu = mix(0.70, 0.97, smoothstep(0.18, 0.48, u.y)) * mix(1.0, 0.34, smoothstep(0.54, 0.98, u.y));
+		c = mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, 1.0 - 0.35 * neblina); c = mix(c, ne, clamp(fu * (0.76 + 0.40 * ba), 0.0, 1.0) * neblina * 0.96);
+		float ds = 1.0 - smoothstep(0.80, 0.94, t); c = mix(c, vec3(1.0, 0.97, 0.90), neblina * ds * (0.75 * smoothstep(0.050, 0.044, d) + 0.26 * exp(-d * 5.0)));
+		if (!OUTPUT_IS_SRGB) c = mix(c, pow(max(c, vec3(0.0)), vec3(1.35)) * vec3(0.93, 0.97, 1.02), neblina * 0.7); }
 	vec2 fv = (u - vec2(0.4871, 0.4961)) * vec2(1.75, 1.0); float fr = length(fv); // o farol da ponta pisca de noite
 	float fa = smoothstep(0.82, 0.96, t) * pow(max(0.0, sin(TIME * 1.15)), 20.0);
 	vec3 farol = vec3(1.0, 0.86, 0.56) * fa * (1.6 * exp(-fr * 300.0) + 0.42 * exp(-fr * 46.0) + 0.30 * exp(-abs(fv.y) * 330.0 - abs(fv.x) * 14.0));

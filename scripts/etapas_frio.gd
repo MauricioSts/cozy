@@ -12,7 +12,7 @@ const MONTE := Vector3(-8.1, 0.3, 0.55) ## onde os graos caem
 const COLHERZINHA := Vector3(-6.4, 0.3, 2.35)
 const GARRAFINHA := Vector3(-15.4, 0, -0.35)
 const CHALEIRA := Vector3(-17.25, 0, -2.9)
-const SAQUINHO := Vector3(-16.2, 0, 0.75)
+const SAQUINHO := Vector3(-16.2, 0.09, 0.95) ## deitado, com o fio para o fundo
 const RELOGIO := Vector3(-12.3, 0, -5.6)
 const MOEDA := Vector3(-14.9, 0, -5.85)
 const COISAS := {"massa_tigela": [Vector3(-12.3, 0, 3.95), 0.0, "plastico"], "termico_tampa": [Vector3(-16.6, 0, 2.55), 0.0, "plastico"], "garrafa_tampa": [Vector3(-13.95, 0, -0.62), 0.0, "plastico"],
@@ -81,13 +81,21 @@ func poe_mesa(n: int) -> void:
 	j.fis.poe(ki, "mole", 0.6); mesa["kiwi"] = ki
 	garrafa = faz_garrafa(GARRAFINHA)
 	j.fis.poe(garrafa, "plastico", 1.0)
-	poe_coisa("saquinho", [SAQUINHO, 0.5, "mole"], "L_SAQUINHO")
+	_saquinho()
 	prontas()
 static func _espeto() -> Shape3D:
 	var c := CapsuleShape3D.new()
 	c.radius = 0.70; c.height = Milho.COMP + 0.3
 	return c
 func _firma(t: Node3D) -> void: j.fis.poe(t, "metal", 3.0, false, [[Jogo._cx(6.5, 0.08, 1.9), Transform3D(Basis.IDENTITY, Vector3(0, 0.04, 0))]])
+const DEITADO := Vector3(-PI / 2, 0.5, 0)
+func _saquinho() -> void:
+	poe_coisa("saquinho", [SAQUINHO, 0.5, "mole"], "L_SAQUINHO")
+	var s: Node3D = mesa.saquinho
+	s.rotation = DEITADO
+	var f := Pecas.criar("saquinho_fio")
+	f.name = "fio"; f.position = Vector3(0, 0.77, 0.012); f.set_meta("sem_corpo", true)
+	s.add_child(f)
 func _chaleira() -> void: ## o bico olha para a garrafinha
 	var c := Node3D.new()
 	j.add_child(c)
@@ -630,7 +638,7 @@ func kiwi() -> void:
 			var a := PI / 2 # a faca entra pela frente
 			var dente := Kiwi.dente(a + k.corte * TAU)
 			var fundo: float = 0.42 * absf(cos(k.corte * Kiwi.DENTES * TAU)) * est[0] # a cada ponta, entra; no meio, quase sai
-			var alvo := meio + Vector3(0, 0.10 * dente, Kiwi.R + 0.10 - fundo + 0.9 * (1.0 - est[0]))
+			var alvo := meio + Vector3(0, Kiwi.AMP * dente, Kiwi.R + 0.10 - fundo + 0.9 * (1.0 - est[0]))
 			f.quaternion = f.quaternion.slerp(Quaternion.from_euler(Vector3(0.45 * signf(sin(k.corte * Kiwi.DENTES * TAU)), PI / 2, -0.36)), 1.0 - exp(-dt * 16.0))
 			f.global_position = f.global_position.lerp(alvo - f.global_basis * EtapasCalor.PONTA, 1.0 - exp(-dt * 26.0))
 			return true)
@@ -719,7 +727,7 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 	var boca := GARRAFINHA + Vector3(0, 3.35, 0)
 	var tinge := 0.0
 	var mt := ag.material_override as ShaderMaterial
-	var larga := func() -> void: arco(s, SAQUINHO, 0.4, Vector3(0, 0.5, 0), 0.6)
+	var larga := func() -> void: arco(s, SAQUINHO, 0.4, DEITADO, 0.6)
 	while tinge < 1.0:
 		guia(s, meio_de(s), boca if s.position.y < 1.0 else GARRAFINHA + Vector3(0, 1.0, 0))
 		j.guia["esfrega"] = true
@@ -738,7 +746,7 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 				if absf(al.x - s.position.x) > 0.3: al.y = maxf(al.y, 3.0) # por cima do gargalo, nunca pelo vidro
 				if s.position.y < 2.6 and absf(s.position.x - GARRAFINHA.x) < 1.5: al.x = s.position.x
 				s.position = s.position.lerp(al, 1.0 - exp(-dt * 14.0))
-				s.rotation.y = lerp_angle(s.rotation.y, 0.0, 1.0 - exp(-dt * 9.0))
+				s.rotation = Vector3(lerp_angle(s.rotation.x, 0.0, 1.0 - exp(-dt * 9.0)), lerp_angle(s.rotation.y, 0.0, 1.0 - exp(-dt * 9.0)), 0) # levantado pelo fio, ele fica em pe
 				na_boca = s.position.distance_to(boca) < 0.25
 				ant = s.position.y
 				continue
@@ -768,6 +776,9 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 	mesa.erase("saquinho"); j.brinq.erase(s)
 	s.name = "casca_cha"
 	j.vai("cha", 0.8)
+	var fio: Node3D = s.get_node("fio")
+	var w := s.create_tween().set_parallel().set_trans(Tween.TRANS_SINE) # solto da mao, o fio dobra em cima dele
+	w.tween_property(fio, "rotation:x", 2.95, 0.40); w.tween_property(fio, "scale:y", 0.36, 0.40)
 	arco(s, bowl.position + Vector3(0, 2.6, 0), 0.55, Vector3(0.4, 0.5, 0.3), 0.9)
 	await espera(0.56)
 	await no_lixo(s)

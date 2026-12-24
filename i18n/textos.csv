@@ -420,6 +420,8 @@ G_JANELINHA,Minha lancheira também está sem um dente!,My lunchbox is missing a
 G_AMARELINHA,Dava para pular amarelinha na minha lancheira!,You could play hopscotch in my lunchbox!
 G_BICICLETA,Tinha uma bicicleta sem rodinha na minha lancheira!,There was a bicycle with no training wheels in my lunchbox!
 SOM_MASSA,"massa macia, puxada com a mão","soft dough, pulled by hand"
+SOM_MASSINHA,a bolinha de massa roda entre as mãos,dough rolling between two palms
+SOM_VENTO,vento frio lá fora,cold wind outside
 SOM_PUXADOR,a mão no puxador do forno,a hand on the oven handle
 SOM_FORNO_ABRE,a porta do forno se abre,the oven door opens
 SOM_FORNO_FECHA,a porta do forno se fecha,the oven door closes
