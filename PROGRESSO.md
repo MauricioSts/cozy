@@ -1,11 +1,11 @@
 # Progresso
 
-**Estado (23/12/2026):** fase 1 refeita e jogável do começo ao fim, nas 12 etapas, com três lancheiras e nove estrelas. Versão 0.2.0, Godot 4.8 estável.
+**Estado (23/12/2026):** duas fases jogáveis do começo ao fim, cada uma com 12 etapas, três lancheiras e nove estrelas: o primeiro dia de aula e um dia de chuva. Versão 0.3.0, Godot 4.8 estável.
 
 ## Como rodar
-- Editor: abrir a pasta no Godot 4.8 e apertar F5. F1 a F12 pulam para cada etapa (só em debug).
+- Editor: abrir a pasta no Godot 4.8 e apertar F5. F1 a F12 pulam para cada etapa (só em debug). O dia se escolhe no menu, em "Escolher o dia".
 - Testes sem janela:
-  - `godot --headless --path . -s testes/solucionador.gd` confere que a comida cabe nas três lancheiras e que as três estrelas de cada uma são possíveis (`testes/perfeitas.json`).
+  - `godot --headless --path . -s testes/solucionador.gd` confere, nos dois dias, que a comida cabe nas três lancheiras e que as três estrelas de cada uma são possíveis (`testes/perfeitas.json`).
   - `godot --headless --path . --fixed-fps 240 -- --robo` joga a fase inteira. Repetir com 60 e 20: já houve defeito que só aparecia em 240.
 - Navegador: `python3 testes/navegador.py [etapa] [segundos] [lancheira]` (precisa da versão web exportada em `saida/web`).
 
@@ -13,6 +13,7 @@
 | Argumento | Efeito |
 |---|---|
 | `--robo` | joga com os mesmos gestos do jogador |
+| `--fase=N` | qual dia jogar (sem ele, o do progresso salvo) |
 | `--etapa=N` `--ate=N` | começa com N etapas já feitas e para quando N estiverem feitas |
 | `--vel=2` | velocidade da mão |
 | `--lancheira=tres\|quatro\|colunas` `--cor=N` | lancheira e cor |
@@ -22,7 +23,7 @@
 | `--fotos=pasta` `--passo=2` `--so=ESFREGA` | captura a cada tantos segundos, ou só durante uma dica |
 | `--perf` | tempo de quadro por etapa, quadros travados e memória da placa (usar sem `--fixed-fps`) |
 | `--placa=vista` | quanto custa cada parte da imagem, com a cena parada |
-| `--recarrega=5` | troca língua e lancheira no meio do jogo, duas vezes |
+| `--recarrega=5` `--troca` | troca língua e lancheira no meio do jogo, duas vezes; com `--troca`, troca também de dia |
 | `--toca` | mexe em tudo o que está na tela durante o dia |
 | `--devolve --etapa=2` | erra o encaixe de cada alimento em cada vão e confere que ele volta sem atravessar nada |
 | `--desajeitado=7` | joga mal, com a semente dada: larga no meio do caminho e no lugar errado, agarra o que não deve, desfaz o corte. A fase tem de terminar assim mesmo |
@@ -31,7 +32,7 @@
 | `--perfeito` | arruma do jeito de que ela gosta e ganha as três estrelas |
 | `--trava` | em vez do botão "Pronto", toca direto na trava |
 | `--fiscal=1` | confere os cruzamentos em todos os quadros da física, e não um a cada 24: demora mais e pega o toque de um instante só |
-| `--alto` | põe uma estrela em cima do potinho: a tampa bate, volta e deixa arrumar de novo |
+| `--alto` | empilha alto demais (no primeiro dia, uma estrela em cima do potinho): a tampa bate, volta e deixa arrumar de novo |
 | `--abertura` `--visita` `--menu` | vê o cartão do começo; abre a geladeira no meio da fase; vai direto ao menu do fim do dia |
 | `--lugares --etapa=1` | confere que cada coisa da bancada cabe de volta onde estava |
 | `--atalho` | ensaboa tudo de uma vez, para chegar logo ao enxágue e à secagem |
@@ -41,10 +42,10 @@
 O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.
 
 ### Refazer a arte (Blender 5.x)
-1. `blender -b -t 8 -P blender/fase01.py -- [peças]` modela, assa e exporta. Sem nomes, refaz tudo.
+1. `blender -b -t 8 -P blender/fase01.py -- [peças]` e `blender/fase02.py` modelam, assam e exportam. Sem nomes, refazem tudo.
 2. `blender -b -P blender/superficies.py -- [madeira azulejo parede tecido]` para o que se repete.
 3. `blender -b -t 8 -P blender/paisagem.py` para a vista da janela.
-4. `python3 blender/cartoes.py` e `python3 blender/desenhos.py` para os cartões dela e os adesivos.
+4. `python3 blender/cartoes.py [nomes]` e `python3 blender/desenhos.py [nomes]` para os cartões dela e os adesivos (precisam só de numpy e pycairo).
 5. Importar no Godot, rodar `python3 blender/ajusta_import.py` e importar de novo. Sem isso, o Godot troca as texturas para um formato que cria blocos.
 
 `blender/madeira.py`, `blender/pos_bake.py` e `audio/gera_audio.py` são antigos. Os dois primeiros se recusam a rodar, porque estragariam as texturas novas.
@@ -57,20 +58,29 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 2. **A banana perde a casca inteira**, em três tiras, e a casca vai para a composteira. Substitui a decisão antiga, de deixar casca na ponta. O que volta na lancheira é o último pedacinho de banana, já escurecido.
 3. **A bancada começa posta:** todos os alimentos e utensílios já estão no balcão, e nada surge no meio da fase.
 4. Pontinho da faca é descoberta: a banana inteira pode ser levada até a lancheira, e só então a dica sugere cortar.
-5. Regra de convivência (molhado e crocante) fica para a fase 2: aqui a mecânica nova é só descascar e cortar.
+5. Regra de convivência (molhado longe do crocante) é da fase 2: na primeira, a mecânica nova é só descascar e cortar.
 6. Água de coco e talheres vão na mochila, fora da grade.
 7. Escala: 1 unidade = 3 cm, e não metro. Evita erro de sombra em objetos pequenos.
-8. Três lancheiras por fase (`data/lancheiras.json`), escolhidas ao fim da fase. O solucionador testa todas.
+8. Três lancheiras por fase (`data/lancheiras.json`), escolhidas ao fim da fase. Os dias não têm tranca: quem quiser começa pelo segundo. O solucionador testa todas.
 9. Quem prepara a lancheira é a mãe. A menina não aparece: ela é conhecida pelos cartões de giz de cera que prende na geladeira, pelas frases que surgem ao tocar nas coisas da casa (`L_*` em `i18n/textos.csv`) e pelo bilhete da mãe, que volta grudado na mochila.
 10. **Três estrelas por lancheira, sem dizer a regra.** Uma vem por mandar a lancheira completa. As outras duas são gostos escondidos: o desenho do dia, na geladeira, mostra o que ela imagina (uma lua entre estrelas, um trem, um prédio) e o jogador descobre como montar aquilo com a comida. Quando acerta, as peças certas brilham uma vez. Na volta, ela cola as estrelas no cartão e conta do que gostou. Com as nove, aparece o último cartão. As regras estão em `gostos.gd`, e nenhum texto do jogo as entrega.
 11. **Ordem livre** onde a ordem não importa: o que preparar primeiro, onde pôr cada comida, quando dar a lancheira por pronta (botão "Pronto", ou um toque na trava) e qual peça lavar primeiro. A geladeira pode ser vista a qualquer momento durante essas escolhas. O jogo guarda a arrumação do jogador, e não uma pronta.
 12. **Travas por clique.** Fechar é clicar nas duas travas: a tampa desce sozinha e três riscos marcam cada clique. Baixar a tampa com a mão e puxar a trava para abrir continuam valendo.
 13. **Água só depois do sabão.** A cuba fica seca enquanto a esponja passa. Depois do enxágue a peça sobe, despeja a água no ar e vai para o escorredor sem afundar de novo.
+14. **A regra da fase 2 não é dita.** Maçã seca que encosta em mexerica ou palitinho murcha na hora e volta a estalar longe deles. Nada impede de mandar assim: ela volta sem ser comida, e a estrela não vem.
+15. **O que a mão fez de manhã volta de tarde.** No dia de chuva, o bilhete desenhado pelo jogador volta dobrado em barco de papel e fica na janela da cozinha também nos outros dias.
+
+O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/fase-2.md](docs/fase-2.md).
 
 ## Como o jogo está montado
 | Assunto | Onde |
 |---|---|
-| Etapas e gestos | `scripts/etapas.gd` |
+| Etapas e gestos | `scripts/etapas.gd`; o que é só do dia de chuva, em `scripts/etapas_chuva.gd` |
+| O que cada dia tem: comidas, horário, janela, conquista | `data/fases/fase_01.json`, `fase_02.json` |
+| Comida do dia de chuva: recheio, sanduíche, palitinho, mexerica | `recheio.gd`, `sanduiche.gd`, `palitinho.gd`, `mexerica.gd` |
+| Quem molha e quem é crocante; onde cada peça cabe | `grade.gd` |
+| Barco de papel | `barco.gd`, `barco.gdshader` |
+| Chuva na janela e arco-íris | `ceu.gdshader`, `hora()` em `jogo.gd` |
 | Física: massa, atrito, empilhar, não atravessar (Jolt, 120 passos por segundo) | `scripts/fisica.gd` |
 | Travas que caem, quicam e se apoiam no que houver embaixo | `scripts/trava.gd` |
 | Água que enche, transborda, tomba e escoa | `pia.gd`, `piscina.gd`, `agua.gd`, `piscina.gdshader` |
@@ -91,6 +101,10 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 
 **Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
 
+## Medidas da versão 0.3.0 (vídeo integrado AMD, 1280 × 800, nível médio)
+- Dia de chuva, nas quatro etapas mais pesadas (preparar, encaixar, volta e guardar): média de 16,5 ms por quadro. De 8,4 mil quadros, um passou de 25 ms (30,3 ms, na volta).
+- A peça na mão freia antes do contato e só gira onde há espaço (`_freia` em `fisica.gd`, `vira_na_mao` em `etapas.gd`). Com um robô desajeitado e o fiscal olhando 60 vezes por segundo, os cruzamentos de um instante caíram de uns dois por partida para um em 14 partidas. O tempo de encaixar tudo não mudou.
+
 ## Medidas da versão 0.2.0 (vídeo integrado AMD, 1280 × 800, nível médio)
 - Média de 16,4 ms por quadro (60 quadros por segundo) nas 12 etapas, igual à da 0.1.0 medida no mesmo dia. De 13,3 mil quadros, um passou de 25 ms (25,8 ms, na etapa 9).
 - O `--perf` desliga o fiscal de colisões do robô. Ligado, ele atrasava cerca de 7% dos quadros e parecia travamento do jogo.
@@ -106,8 +120,8 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 - Enxugar e adesivos: os sons novos foram medidos (volume, picos, espectro), mas nenhuma pessoa os ouviu ainda.
 - História: os cartões da geladeira, o que ela conta ao ganhar cada estrela (chaves `G_` em `i18n/textos.csv`) e as frases ditas ao tocar nas coisas da casa (chaves `L_`) são propostas. Revise, troque ou corte.
 
-## Falta na fase 1
-- Ouvir e ajustar todos os sons com gente de verdade; trocar os provisórios por gravações (`docs/lista-de-gravacao.md`).
+## Falta nas duas fases
+- Ouvir e ajustar todos os sons com gente de verdade; trocar os provisórios por gravações (`docs/lista-de-gravacao.md`). Os do dia de chuva foram feitos por código e só medidos.
 - Testar o jogo num Windows de verdade: até aqui, só pelo Wine. A versão web precisa ser exportada de novo.
 - Memória de textura na web: medir em celular e, se pesar, reduzir as peças grandes.
 - Testar com controle, em Steam Deck, Firefox, Safari e celular.
@@ -117,4 +131,4 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 - Personagem e final: só na fase 12.
 
 ## Próximo
-Fase 2, reaproveitando `etapas.gd`: os gestos novos são camadas, palitinho e gomos.
+Fase 3. O caminho está aberto: um arquivo em `data/fases/`, uma classe que estende `Etapas` com o que é daquele dia, os cartões em `blender/cartoes.py` e as peças num novo arquivo ao lado de `blender/fase02.py`.

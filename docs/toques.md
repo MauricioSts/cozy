@@ -42,15 +42,75 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Assentar | a casca sai inteira; levada à composteira, murcha e se acomoda no fundo da tigela |
 | Silêncio | 200 ms entre as tiras |
 
-## Palitinho (falta: fase 2)
+## Camadas do sanduíche (feito)
 | Tempo | O que acontece |
 |---|---|
-| Aproximar | palito inclina |
-| Contato | ponta encosta |
-| Resistir | pele cede |
-| Soltar | ploc |
-| Assentar | uva quica |
+| Aproximar | o recheio vem com a mão e, perto do pão, começa a se abrir |
+| Contato | para no alto, alinhado com a fatia |
+| Resistir | o pão não prende: dá para tirar a camada de cima e trocar a ordem quantas vezes quiser |
+| Soltar | cai e se amolda ao que há embaixo, com o som do que é: queijo macio, tomate molhado, alface que estala |
+| Assentar | a pilha dá uma amassadinha. A segunda fatia de pão fecha |
+| Silêncio | nenhum; o farelo cai um instante depois |
+
+## Faca de serra (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca encosta na linha do meio |
+| Contato | os dentes pegam na casca do pão |
+| Resistir | só desce se a mão for e voltar; cada vaivém é um chiado que sobe de tom, com farelo |
+| Soltar | toc na tábua |
+| Assentar | as metades se separam, viram o corte para a câmera e mostram as camadas |
 | Silêncio | 200 ms |
+
+## Palitinho (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o palito inclina, com a ponta no cursor |
+| Contato | a ponta encosta e a pele soa como unha |
+| Resistir | a uva achata, a pele cede por quase 0,2 s; quem se afasta antes desiste sem furar |
+| Soltar | ploc; mais grave no queijo |
+| Assentar | o pedaço corre pelo palito até o lugar e quica |
+| Silêncio | 200 ms |
+
+## Casca da mexerica (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão vai até a fruta, que está no balcão desde o começo |
+| Contato | unha na casca |
+| Resistir | cada pétala abre na velocidade da mão, e o chiado segue a velocidade. Rodando a mão em volta, abrem uma depois da outra; dá para soltar no meio e pegar de novo |
+| Soltar | a pétala solta com um tlac macio; na última, a fruta pula para fora |
+| Assentar | a casca fica aberta como uma flor e vai inteira para a composteira |
+| Silêncio | nenhum |
+
+## Gomos (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a fruta vai para a tábua |
+| Contato | a mão segura a bola |
+| Resistir | puxando para o lado ela se abre em tira, um gomo por vez, e o tom sobe a cada um |
+| Soltar | com a tira aberta, um toque entre dois gomos separa ali |
+| Assentar | os pedaços se afastam. "Juntar os gomos", ou a tecla Z, une de novo |
+| Silêncio | nenhum |
+
+## Maçã seca que molhou (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a maçã vai para o lugar, como qualquer comida |
+| Contato | encosta em mexerica ou palitinho |
+| Resistir | nada impede: a regra não é dita |
+| Soltar | ela murcha e escurece, com um som mole no lugar do estalo |
+| Assentar | longe do molhado, volta a ficar firme e estala |
+| Silêncio | nenhum |
+
+## Barco de papel (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | está num canto da lancheira que voltou, dobrado com o bilhete da manhã |
+| Contato | papel seco |
+| Resistir | na mão, balança como se houvesse água; à noite, pende para o lado contrário ao movimento |
+| Soltar | sobe pela frente do peitoril e passa por cima da beirada |
+| Assentar | pousa onde a mão quiser, com um toque leve na madeira |
+| Silêncio | um segundo antes da cordinha da luz |
 
 ## Mel (falta: fase 5)
 | Tempo | O que acontece |

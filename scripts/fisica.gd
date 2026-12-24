@@ -109,13 +109,30 @@ func _physics_process(dt: float) -> void:
 				var q := _reto(n)
 				if not q.is_equal_approx(b.global_transform): b.global_transform = q
 				b.collision_layer = 1 if v else 0; b.collision_mask = 1 if v else 0
-			MAO: b.global_basis = _reto(n).basis
+			MAO: b.global_basis = _reto(n).basis; _freia(b, dt)
 			SOLTO:
 				if b.global_position.y < -6.0: b.global_position = Vector3(-7.4, 1.0, 1.0); b.linear_velocity = Vector3.ZERO
 				var lado := Vector2(b.linear_velocity.x, b.linear_velocity.z).limit_length(12.0) # um tranco da mao empurra, nao arremessa
 				b.linear_velocity = Vector3(lado.x, b.linear_velocity.y, lado.y)
 		d.vel = b.linear_velocity.length()
 		d.atual = b.global_transform
+## A mao e mais rapida do que os outros conseguem sair da frente. Por passo, a peca anda so ate encostar; dali em diante empurra devagar e
+## escorrega ao longo de quem encontrou: nunca entra.
+const EMPURRA := 2.5
+func _freia(b: RigidBody3D, dt: float) -> void:
+	var v := b.linear_velocity
+	for i in 3:
+		if v.length() <= EMPURRA: break
+		var bate := b.move_and_collide(v * dt, true, 0.02, true, 4)
+		if bate == null: break
+		var mudou := false
+		for k in bate.get_collision_count():
+			var fora := bate.get_normal(k)
+			var entra := -v.dot(fora)
+			var pode := maxf(EMPURRA, -bate.get_travel().dot(fora) / dt)
+			if entra > pode + 0.01: v += fora * (entra - pode); mudou = true
+		if not mudou: break
+	b.linear_velocity = v
 func _process(_dt: float) -> void:
 	var f := Engine.get_physics_interpolation_fraction()
 	for n: Variant in c:
@@ -135,10 +152,11 @@ func _bateu(_o: Node, b: RigidBody3D) -> void:
 	Som.toca_em("toque_" + d.som, j.lado(n.global_position), clampf(d.vel * 0.05, 0.12, 0.7))
 # ---------------------------------------------------------------- consultas
 func caixa(n: Node3D) -> AABB: return n.global_transform * ((c[n].lim as AABB) if c.has(n) else Pecas.limites(n))
-## altura do que ha embaixo de n se ele estivesse em p
-func topo(n: Node3D, p: Vector3) -> float:
+## altura do que ha embaixo de n se ele estivesse em p. rodando = conta tambem quem ele varre ao girar
+func topo(n: Node3D, p: Vector3, rodando := false) -> float:
 	var a := caixa(n)
 	var m := Vector2(a.size.x, a.size.z) * 0.5
+	if rodando: m = Vector2.ONE * m.length()
 	var of := a.get_center() - n.global_position
 	var t := 0.0
 	for o: Variant in c:
@@ -172,14 +190,15 @@ func cede(n: Node3D, p: Vector3) -> bool:
 			if a.grow(0.15).intersects(caixa(o)): return true
 	return false
 ## n em p atravessaria algo? Com a forma de verdade, contando a altura
-func toca(n: Node3D, p: Vector3, tol := 0.08) -> bool:
+func toca(n: Node3D, p: Vector3, tol := 0.08) -> bool: return toca_em(n, Transform3D(n.global_basis.orthonormalized(), p), tol)
+func toca_em(n: Node3D, t: Transform3D, tol := 0.08) -> bool:
 	if not c.has(n): return false
 	var b: RigidBody3D = c[n].corpo
 	for s in b.get_children():
 		if not s is CollisionShape3D or (s as CollisionShape3D).shape is ConcavePolygonShape3D: continue
 		var q := PhysicsShapeQueryParameters3D.new()
 		q.shape = (s as CollisionShape3D).shape; q.exclude = [b.get_rid()]
-		q.transform = Transform3D(n.global_basis.orthonormalized(), p) * (s as CollisionShape3D).transform
+		q.transform = t * (s as CollisionShape3D).transform
 		if not _dentro(get_world_3d().direct_space_state, q, tol).is_empty(): return true
 	return false
 func livre(n: Node3D, p: Vector3) -> bool: return _cabe(_vizinhos(n), p)

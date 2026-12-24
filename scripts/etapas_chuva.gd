@@ -108,7 +108,7 @@ func sanduiche() -> void:
 			if not pao: n.abre(lerpf(n.aberta, 0.55 if alvo[0] else 0.0, k))
 			if alvo[0]:
 				var x: Recheio = alvo[0]
-				n.global_position = n.global_position.lerp(x.position + Vector3(0, Pecas.limites(x).end.y + 0.42, 0), k)
+				ima(n, x.position + Vector3(0, Pecas.limites(x).end.y + 0.42, 0), k)
 				n.rotation.y = lerp_angle(n.rotation.y, 0.0, k)
 			return alvo[0] != null)
 		if alvo[0] == null or pao and pilha.is_empty():
@@ -142,6 +142,10 @@ func _pousa_camada(n: Recheio, base: Recheio) -> void:
 	await espera(0.12)
 	n.position = Vector3(0, y, 0)
 	_corpo_novo(base)
+	if j.fis.toca(base, base.position + Vector3(0, 0.05, 0), 0.03): # montado rente a tigela, o recheio que sobra para fora bateria nela
+		pousa(base, MESA_PAO.pao_a, 0.4, 0.3)
+		await espera(0.34)
+		_corpo_novo(base)
 ## a faca vai e vem na linha do meio, desce aos poucos e solta farelo
 func _serra(base: Recheio) -> void:
 	j.hud.mostra("SERRA")

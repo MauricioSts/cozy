@@ -312,16 +312,29 @@ func clica(l: Array, folga := 0.15, depois: Array = []) -> Node3D:
 	return n
 var _mira := Vector3.ZERO ## para onde a mao quer levar, mesmo com o objeto preso num ima
 var _pega := Vector3.ZERO ## em que ponto da peca a mao segura
+var _roda := false ## a peca na mao ainda esta girando
+## gira na mao ate o angulo pedido. Se ali dentro bateria em alguem, espera subir (leva() cuida disso) e so depois vira
+func vira_na_mao(n: Node3D, ang: float, dt: float) -> void:
+	var a := lerp_angle(n.rotation.y, ang, 1.0 - exp(-dt * 16.0))
+	_roda = absf(angle_difference(n.rotation.y, ang)) > 0.03
+	if not _roda or not j.fis.toca_em(n, Transform3D(Basis(Vector3.UP, a), n.global_position)): n.rotation.y = a
+## puxao de ima para p: enquanto esta baixa, a peca sobe antes de ir para o lado. Assim nao atravessa quem esta no caminho
+func ima(n: Node3D, p: Vector3, k: float) -> void:
+	var q := n.global_position
+	var lado := k * clampf(1.0 - maxf(0.0, p.y - 0.15 - q.y) * 5.0, 0.0, 1.0)
+	n.global_position = Vector3(lerpf(q.x, p.x, lado), lerpf(q.y, p.y, k), lerpf(q.z, p.z, lado))
 ## leva o objeto com a mao ate soltar; o objeto tem peso, passa por cima do que encontra e pende com o movimento
 func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 	Som.toca("pega", 0.8)
 	if n.has_meta("lembra") and not n.has_meta("lembrada"): n.set_meta("lembrada", true); j.lembra(n)
 	m.treme(0.15, 0.03)
-	if n.has_meta("tw") and (n.get_meta("tw") as Tween).is_valid(): (n.get_meta("tw") as Tween).kill()
+	var voava: bool = n.has_meta("tw") and (n.get_meta("tw") as Tween).is_valid()
+	if voava: (n.get_meta("tw") as Tween).kill()
 	var corpo := j.fis.tem(n)
 	var solido := corpo or j.fis.c.keys().any(func(o: Variant) -> bool: return is_instance_valid(o) and n.is_ancestor_of(o))
 	var lim := Transform3D(n.global_basis, Vector3.ZERO) * Pecas.limites(n)
 	var y0 := n.global_position.y
+	var chao := j.fis.chao(n.global_position) if voava else maxf(y0, 0.0) # pega no ar, a mao trabalha na altura do balcao, nao na do voo
 	var c := meio_de(n)
 	var dif := n.global_position - m.plano(c.y)
 	dif.y = 0.0
@@ -331,10 +344,11 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 	var vp := Vector2.ZERO
 	var y := y0
 	var muro := 0.0
+	_roda = false
+	var bal := minf(1.0, 1.3 / maxf(lim.size.x, lim.size.z)) # peca comprida balanca menos: a ponta dela anda mais
 	while m.segura:
 		var dt: float = await quadro
 		t = minf(1.0, t + dt * 7.0)
-		var chao := maxf(y0, 0.0)
 		_pega = dif * (1.0 - 0.5 * t)
 		var a := m.plano(chao + alto) + _pega
 		var quer := lerpf(y0, chao + alto, t)
@@ -342,6 +356,7 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 			a.z = maxf(a.z, Jogo.fundo(a.x + lim.position.x, a.x + lim.end.x) - lim.position.z)
 			var logo := n.global_position.move_toward(Vector3(a.x, n.global_position.y, a.z), 1.1) # quem esta no caminho: sobe antes de esbarrar
 			var borda := maxf(maxf(muro, j.fis.topo(n, logo)), maxf(j.fis.topo(n, n.global_position), j.fis.topo(n, a))) + 0.22
+			if _roda: borda = maxf(borda, j.fis.topo(n, n.global_position, true) + 0.22)
 			quer = maxf(quer, borda)
 			var solta := 1.0 - clampf((borda - 0.30 - y) * 1.6, 0.0, 0.97) # obstaculo mais alto que a mao: primeiro sobe, depois passa por cima
 			a.x = lerpf(n.global_position.x, a.x, solta); a.z = lerpf(n.global_position.z, a.z, solta)
@@ -363,7 +378,7 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 			var d := minf(dt, 0.033)
 			vp += ((m.vel * 0.16).limit_length(0.30) - pende) * 150.0 * d - vp * 15.0 * d
 			pende += vp * d
-			n.rotation.x = -pende.y * 0.7; n.rotation.z = -pende.x
+			n.rotation.x = -pende.y * 0.7 * bal; n.rotation.z = -pende.x * bal
 	j.fis.modo(n, Fisica.FIXO)
 	if corpo: n.rotation = Vector3(0, n.rotation.y, 0)
 func volta(n: Node3D, p: Vector3, som := "nao_cabe", area := AREA) -> void:
@@ -624,7 +639,7 @@ func batata() -> void:
 			alvo[0] = null
 			for f: Node3D in fat:
 				if Vector2(_mira.x - f.position.x, _mira.z - f.position.z).length() < 1.0: alvo[0] = f
-			if alvo[0]: cor.global_position = cor.global_position.lerp(alvo[0].position + Vector3(0, 0.62, 0), 1.0 - exp(-dt * 16.0)); cor.rotation.y = lerp_angle(cor.rotation.y, 0.0, 1.0 - exp(-dt * 14.0))
+			if alvo[0]: ima(cor, alvo[0].position + Vector3(0, 0.62, 0), 1.0 - exp(-dt * 16.0)); cor.rotation.y = lerp_angle(cor.rotation.y, 0.0, 1.0 - exp(-dt * 14.0))
 			return alvo[0] != null)
 		if alvo[0] == null: volta(cor, casa, "pega", BALCAO); continue
 		var f: Node3D = alvo[0]
@@ -1048,7 +1063,7 @@ func arranja() -> void:
 		var ult := [Vector2i(-9, -9)]
 		await leva(n, 1.5, func(dt: float) -> void:
 			if m.gira != 0: d.rot = (d.rot + m.gira + 4) % 4; Som.toca("pega", 0.9, 1.2)
-			n.rotation.y = lerp_angle(n.rotation.y, -d.rot * PI / 2, 1.0 - exp(-dt * 16.0))
+			vira_na_mao(n, -d.rot * PI / 2, dt)
 			o[0] = onde(d)
 			f.visible = not o[0].is_empty()
 			if f.visible:
@@ -1207,7 +1222,7 @@ func _corta(al: Array) -> void:
 			var b: Banana = al[0].no
 			var v := b.direcao(al[1])
 			r.y = atan2(-v.z, v.x) + PI / 2
-			faca.global_position = faca.global_position.lerp(b.marca(al[1]) + Vector3(0, 0.35, 0), 1.0 - exp(-dt * 22.0))
+			ima(faca, b.marca(al[1]) + Vector3(0, 0.35, 0), 1.0 - exp(-dt * 22.0))
 		faca.rotation = faca.rotation.lerp(r, 1.0 - exp(-dt * 14.0))
 		return al[0] != null)
 	if al[0] == null:
@@ -1870,6 +1885,8 @@ func suja_lancheira(calma: bool) -> void:
 		for i in 5: mb.pincel(Vector3(c.x + randf_range(-w, w) * 0.8, 0, c.z + randf_range(-h, h) * 0.8), randf_range(0.3, 0.55), Vector4(0.85, -1, -1, -1), 0.8)
 		for i in 2: # secou e grudou: so sai depois da espuma
 			_seca(mb, Vector3(c.x + randf_range(-w, w) * 0.55, 0, c.z + randf_range(-h, h) * 0.55))
+	if calma: await quadro
+	mb.apara(Vector2(3.50, 2.50), 0.55)
 	mb.manda()
 	j.base.set_meta("masc", mb)
 	if calma: await quadro

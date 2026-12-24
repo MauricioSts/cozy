@@ -17,4 +17,23 @@ Fontes consultadas em 22/12/2026 (lidas pelo resultado de busca, não o PDF inte
 - Composição do lanche segundo o manual da SBP: https://www.uai.com.br/app/noticia/saude/2016/09/27/noticias-saude,194888/frutas-biscoitos-e-iogurtes-compoem-lanche-de-98-2-das-criancas-bras.shtml
 - Guia Alimentar para a População Brasileira, versão resumida: https://www.fsp.usp.br/lcsoabcpaulista/wp-content/uploads/2021/08/guiadebolso2018.pdf
 
-Fases 2 a 12: ainda não pesquisadas.
+## Fase 2: 5 anos
+| Alimento | Entra porque | Cuidado aplicado no jogo |
+|---|---|---|
+| Sanduíche de pão de forma com queijo, tomate e alface | carboidrato e lácteo com verdura no meio | pão e queijo são processados no Guia Alimentar: entram com comida fresca em volta. Cortado em duas metades |
+| Uva | fruta de lancheira | nunca inteira: uva inteira aparece entre os alimentos que mais engasgam criança pequena. No jogo ela já vem cortada ao meio, ao comprido |
+| Queijo em cubos | lácteo | cubos do tamanho da uva cortada |
+| Palito | é o gesto novo da fase | bolinha numa ponta e a outra arredondada; volta na lancheira, vazio |
+| Mexerica | fruta que se come com a mão | sem casca, em gomos; o jogo mostra as sementes que voltam |
+| Maçã seca | fruta seca sem açúcar entra no grupo in natura ou minimamente processado | rodelas finas e crocantes. Se molham, ficam borrachudas: daí a regra da fase |
+| Água | bebida preferida para acompanhar o lanche | garrafinha com tampa, enchida da moringa |
+
+Fontes consultadas em 23/12/2026 (lidas pelo resultado de busca, não os documentos inteiros; vale a mesma conferência com nutricionista):
+- Sociedade Brasileira de Pediatria, aspiração de corpo estranho: https://www.sbp.com.br/pediatria-para-familias/seguranca-e-prevencao/aspiracao-de-corpo-estranho/
+- Afya, como evitar engasgos por alimentos em crianças (cita a Academia Americana de Pediatria: uvas partidas e picadas para crianças pequenas): https://portal.afya.com.br/pediatria/como-evitar-engasgos-por-alimentos-em-criancas
+- Guia Alimentar para a População Brasileira, versão resumida (frutas secas entre os minimamente processados; pão e queijo entre os processados): https://www.fsp.usp.br/lcsoabcpaulista/wp-content/uploads/2021/08/guiadebolso2018.pdf
+- Universidade Federal do Sul da Bahia, material que segue a SBP (um alimento de cada grupo na lancheira; água como bebida): https://ufsb.edu.br/proaf/images/SEPSE/edital_saúde_102022/COMENDO_BEM_CRESCENDO_SAÚDAVEL.pdf
+
+Não encontrei orientação da SBP sobre cortar a uva em quatro, nem sobre palito em lancheira. Para uma criança de 5 anos, um nutricionista deve dizer se meia uva basta e se o palito passa.
+
+Fases 3 a 12: ainda não pesquisadas.

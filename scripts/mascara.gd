@@ -35,6 +35,18 @@ func pincel(l: Vector3, raio: float, alvo: Vector4, forca: float) -> void:
 				var o := d[i + a]
 				var n := int(lerpf(o, v * 255.0, k) + (0.5 if v > 0.0 else 0.0))
 				d[i + a] = n; somas[a] += n - o
+## tira mancha e crosta de fora do contorno (meia largura, meio fundo, raio do canto). O mapa e visto de cima: sem isto, a mancha que passa
+## da beira desceria em faixa pelo lado de fora da parede
+func apara(a: Vector2, raio: float) -> void:
+	for y in LY:
+		for x in LX:
+			var p := (Vector2(x + 0.5, y + 0.5) / Vector2(LX, LY) - Vector2(0.5, 0.5)) * 2.0 * meio + centro
+			var qx := absf(p.x) - a.x + raio
+			var qy := absf(p.y) - a.y + raio
+			if qx < raio and qy < raio and (qx < 0.0 or qy < 0.0 or qx * qx + qy * qy < raio * raio): continue
+			var i := (y * LX + x) * 4
+			somas[0] -= d[i]; d[i] = 0
+			somas[3] -= d[i + 3]; d[i + 3] = 0
 ## uma passada de esponja: faz espuma, leva a mancha, e a crosta so cede onde ja ha espuma. Devolve [mancha, crosta] tiradas
 func esfrega(l: Vector3, raio: float, forca: float) -> Vector2:
 	var c := uv(l)

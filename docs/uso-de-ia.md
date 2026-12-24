@@ -9,7 +9,7 @@
 | Efeitos sonoros | quase tudo síntese por código escrito por IA; alguns levam por baixo gravações CC0 de pessoas (ver creditos-audio.md) |
 | Música | melodia e síntese por código escrito por IA |
 | Textos em português e inglês | IA, a partir do seu roteiro |
-| Frases ao tocar nas coisas da casa, coração de iogurte e bilhete que volta na mochila | IA, dentro do seu conceito; **revise antes de lançar** |
+| Frases ao tocar nas coisas da casa, coração de iogurte, bilhete que volta na mochila e a história do dia de chuva (comidas, cartões, barco de papel) | IA, dentro do seu conceito; **revise antes de lançar** |
 | Código do jogo | IA |
 | Conceito, história, fases e direção | você |
 

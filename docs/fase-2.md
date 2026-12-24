@@ -40,9 +40,11 @@ Prova feita com um solucionador antes de construir (1.500 arrumações sorteadas
 
 Chove desde cedo; a luminária está acesa e a janela, molhada. Ela sai de capa e galocha amarelas: os ganchos ficam vazios. No recreio a chuva passa, e à tarde aparece um arco-íris. A capa e a galocha voltam pingando.
 
-O bilhete da manhã volta dobrado em **barco de papel**, com o desenho do jogador no casco: ele navegou nas poças do pátio. À noite, o barco vai para a janela e fica lá.
+O bilhete da manhã volta dobrado em **barco de papel**, com o desenho do jogador no casco: ele navegou nas poças do pátio. À noite a mão põe o barco no peitoril, onde quiser, e nos outros dias ele continua lá.
 
-Na trouxa vai um par de **meias secas**. Voltam a casquinha do pão, os palitos, as sementes da mexerica e, se alguma maçã se molhou, ela também. A mancha para lavar é de suco de laranja.
+Na trouxa vai um par de **meias secas**. Voltam a casquinha do pão, os palitos, as sementes da mexerica e, se alguma maçã se molhou, ela também. A mancha para lavar é de suco de mexerica, e no fundo da tampa há um guarda-chuva desenhado com o dedo.
+
+A cartela de adesivos é a do dia: guarda-chuva, nuvem, gota, sapo e barco entre os de sempre. Quatro deles também carimbam o bilhete.
 
 Os cartões da fase 1 ficam empilhados num ímã só, e a porta da geladeira recebe os deste dia: três pedidos, três respostas e o cartão de todas as estrelas.
 
