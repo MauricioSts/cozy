@@ -118,6 +118,13 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 
 **Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
 
+## Medidas da versão 0.5.0, no dia de frio (vídeo integrado AMD, 1280 × 800, nível médio)
+- Média de 16,7 ms por quadro (60 quadros por segundo) nas doze etapas. De 17,9 mil quadros, um passou de 25 ms (32,6 ms, enquanto o dia passa na janela).
+- Dois engasgos achados e tirados. O kiwi, ao abrir, parava o jogo por 140 ms: a casca de colisão dele era calculada na hora; agora a de todas as peças sai pronta da importação. E a primeira dica de encaixe custava até 68 ms, procurando lugar para os cinco pães grudados, que não cabem em lancheira nenhuma.
+- Memória de placa: 1,2 GB, dos quais 1,0 GB são texturas.
+- Tampa: ao fechar, ela entrava de 0,06 a 0,11 unidade nos pães postos em cima do pote. Agora eles cedem sob ela, e `--teto` não acha cruzamento nas doze lancheiras.
+- Envelope: a moeda e o dente atravessavam a folha da frente. Agora escorregam pela aba e somem atrás do papel.
+
 ## Medidas da versão 0.4.0, no dia de calor (vídeo integrado AMD, 1280 × 800, nível médio)
 - Média de 16,6 ms por quadro (60 quadros por segundo) nas doze etapas. Nas medidas finais, nenhum quadro passou de 25 ms; o pior foi de 24,5 ms, ao guardar.
 - Três engasgos achados e tirados: a casca do ovo sair em placas (50 ms), o corte do ovo (74 ms) e a volta da escola (75 ms). O que pesava foi para a tela de carga ou dividido em vários quadros.
