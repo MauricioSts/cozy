@@ -7,7 +7,9 @@ const SEM_USO: Array[String] = ["porta_giz", "torneira"] ## pecas prontas que es
 const SO := { ## o que so aparece num dia: os outros nem carregam
 	1: ["capa", "chaleira", "galocha", "batata", "coco", "colher", "cortador", "estrela", "estrela_mordida", "fatia", "fatia_furo", "jarra", "polvilho0", "polvilho1", "polvilho2", "pote", "pote_tampa", "prato", "saco_polvilho"],
 	2: ["capa", "chaleira", "galocha", "alface_meia", "casquinha", "gomo", "maca0", "maca1", "maca2", "meias", "moringa", "palito", "pao_forma", "pao_meia", "pires", "queijo_cubo", "queijo_meia", "sementes", "tomate_meia", "travessa", "uva_meia"],
-	3: ["cabinho", "chapeu", "chinelo", "colher", "elastico", "elasticos", "espremedor", "helice", "laranja_meia", "laranja_vazia", "morango0", "morango1", "morango2", "ovo_meia", "pinguim", "travessa", "ventilador"]}
+	3: ["cabinho", "chapeu", "chinelo", "colher", "elastico", "elasticos", "espremedor", "helice", "laranja_meia", "laranja_vazia", "morango0", "morango1", "morango2", "ovo_meia", "pinguim", "travessa", "ventilador"],
+	4: ["amassador", "armario", "assadeira", "cachecol", "chaleira", "colherzinha", "copinho", "dente", "forno", "forno_grade", "forno_porta", "galinha", "galinha_base", "gorro", "grao_milho", "kiwi", "kiwi_casca", "kiwi_meia",
+		"luvas", "massa", "massa_tigela", "pao", "pao_rasgo", "pires", "queijo_branco", "queijo_mordido", "sabugo", "saquinho", "termico", "termico_tampa"]}
 const DO_FEIJAO: Array[String] = ["algodao", "broto1", "broto2", "broto3", "vidro_geleia"] ## depois do dia de calor, o feijao mora na janela
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena
 static var _pecas: Array[String] = []

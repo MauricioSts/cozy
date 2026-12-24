@@ -350,7 +350,7 @@ func manga() -> void:
 			vez[4] = minf(1.0, vez[4] + dt * 7.0) # encosta antes de cortar
 			var a: float = vez[2]
 			if vez[4] >= 1.0: vez[2] = move_toward(a, t, dt * 5.0)
-			f.rotation = Vector3(lerp_angle(f.rotation.x, 0.16, k), lerp_angle(f.rotation.y, PI / 2 if x == 0 else PI, k), lerp_angle(f.rotation.z, 0.0, k))
+			f.rotation = Vector3(lerp_angle(f.rotation.x, 0.16, k), lerp_angle(f.rotation.y, PI / 2 if x == 0 else PI, k), lerp_angle(f.rotation.z, -0.30, k))
 			var ponta := g.global_transform * Manga.linha(x, vez[1], vez[2]) + Vector3(0, 0.5 * (1.0 - vez[4]) - 0.10, 0)
 			f.global_position = f.global_position.lerp(ponta - f.global_basis * PONTA, 1.0 - exp(-dt * 26.0))
 			if vez[4] >= 1.0:
@@ -370,7 +370,7 @@ func manga() -> void:
 	j.guia = {}
 	Som.nota(2, 0.5)
 	await _vira_manga(g)
-const PONTA := Vector3(-3.0, 0.30, 0) ## a ponta da lamina, no eixo da faca
+const PONTA := Vector3(1.44, 0.05, 0) ## a ponta da lamina, no eixo da faca
 func _vira_manga(g: Manga) -> void:
 	j.hud.mostra("VIRA_MANGA")
 	var k := 0.0
@@ -742,14 +742,15 @@ func restos(calma: bool) -> Array: ## ovo que ficou perto do gelo ela comeu; o q
 			j.cx.add_child(f); f.position = p; f.rotation = Vector3(randf_range(-0.3, 0.3), randf() * TAU, 0.0)
 	return s
 func dedo(mt: Mascara, calma: bool) -> void: ## um caracol, com o dedo sujo de calda
-	for i in 96:
+	var l: Array[Vector2] = []
+	for i in 54: var t := i / 53.0; l.append(Vector2(0.28, 0.36) + Vector2(cos(t * TAU * 2.05), sin(t * TAU * 2.05)) * (0.05 + 0.56 * t)) # a concha, de dentro para fora
+	for i in 26: var t := i / 25.0; l.append(Vector2(1.25 - 2.40 * t, -0.34 + 0.05 * sin(t * 9.0))) # o corpo
+	for i in 9: var t := i / 8.0; l.append(Vector2(-1.15 - 0.26 * t, -0.34 + 0.66 * t)) # o pescoco
+	for d: float in [-0.18, 0.20]:
+		for i in 6: var t := i / 5.0; l.append(Vector2(-1.41 + d * t, 0.32 + 0.40 * t)) # as antenas
+	for i in l.size():
 		if calma and i % 30 == 0: await quadro
-		var x := i / 96.0
-		var p: Vector2
-		if x < 0.62: var a := x / 0.62 * TAU * 2.1; p = Vector2(0.25, 0.25) + Vector2(cos(a), sin(a)) * (0.10 + 0.105 * a / PI * 0.62) # a concha, de dentro para fora
-		elif x < 0.86: var y := (x - 0.62) / 0.24; p = Vector2(0.75 - 2.2 * y, -0.52 + 0.05 * sin(y * PI)) # o corpo
-		else: var y := (x - 0.86) / 0.14; p = Vector2(-1.42 - 0.16 * y + (0.30 if i % 2 else 0.0), -0.45 + 0.62 * y) # o pescoco e as antenas
-		mt.pincel(Vector3(p.x, 0, 2.55 - p.y), 0.12 + 0.02 * sin(x * 40.0), Vector4(1.0, -1, -1, -1), 1.0)
+		mt.pincel(Vector3(l[i].x, 0, 2.70 + l[i].y), 0.10 + 0.015 * sin(i * 0.9), Vector4(1.0, -1, -1, -1), 1.0)
 # ---------------------------------------------------------------- retomar de uma etapa salva
 func refaz() -> void:
 	do_gelo()

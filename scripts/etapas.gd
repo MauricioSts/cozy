@@ -56,12 +56,15 @@ func abertura() -> void:
 		var dt: float = await quadro
 		s += dt
 		if not m.apertou or j.hud.ocupado(): continue
+		if await no_vidro(): s = minf(s, 0.4); continue
 		if j.escolhe(j.brinq) == null: break # tocar no vazio pula a abertura; tocar numa coisa da casa conta algo sobre ela
 		j.brinca(); s = minf(s, 0.4)
 	j.hud.titulo(false)
 	if j.cartoes.novo(): await j.cartoes.visita(true) # o dia comeca no desenho que ela deixou
 	j.vai("abrir", 2.2)
 	await espera(2.1)
+## o toque foi no vidro da janela, e hoje da para mexer nele? Devolve se foi
+func no_vidro() -> bool: return false
 # ---------------------------------------------------------------- a bancada posta
 ## Tudo o que a manha usa ja esta sobre o balcao desde a abertura. Nada surge: cada coisa sai do seu lugar e, se nao foi usada, volta.
 const MESA := {"jarra": [Vector3(-12.7, 0, 0.75), 0.0, "plastico"], "coco": [Vector3(-16.3, 0, -2.7), 0.0, "madeira"],
@@ -860,6 +863,8 @@ func enche(fonte: Node3D, o: Dictionary) -> void:
 	await derrama(fonte, garrafa, o, func(v: float, f: float) -> void:
 		ag.nivel = 1.55 * v; ag.agita = maxf(ag.agita, f * 0.75)
 		if o.has("vaza"): (o.vaza as Callable).call(v)) # a fonte e aberta: da para ver o que sai dela
+	await fecha_garrafa()
+func fecha_garrafa() -> void:
 	j.hud.mostra("ROSCA")
 	var t: Node3D = mesa.garrafa_tampa
 	await leva_ate([t], garrafa.position, 1.2, func(n: Node3D) -> void:
@@ -1276,7 +1281,7 @@ func parte(d: Dictionary, k: int, guarda := true) -> Array: ## vale para tudo o 
 		var n := pedaco(d.tipo, x[0], x[1])
 		j.add_child(n)
 		var f := forma(d.tipo, x[0], x[1])
-		var meio: float = (x[1] - x[0]) * 0.3
+		var meio: float = (x[1] - x[0]) * passo_de(d.tipo) * 0.5
 		var p := Vector3(q.x, b.global_position.y, q.z) + v * float(x[2]) * (meio + 0.16)
 		n.global_position = p
 		n.rotation.y = b.rotation.y
@@ -1288,6 +1293,7 @@ func parte(d: Dictionary, k: int, guarda := true) -> Array: ## vale para tudo o 
 	b.queue_free()
 	if guarda: historico.append([d.ini, d.fim, novas, d.id, d.tipo])
 	return novas
+func passo_de(_tipo: String) -> float: return CEL ## comprimento de um segmento
 var casa_tira := Vector3(-7.2, 0.3, 0.5) ## onde a comida que se divide espera, inteira
 func cola() -> void: ## desfaz o ultimo corte
 	var h: Array = historico.pop_back()
@@ -1823,7 +1829,7 @@ func _passeia() -> void: ## enquanto ela esta na escola, a mao pode mexer nas co
 	_passeando = true
 	while _passeando:
 		await quadro
-		if m.apertou and not j.hud.ocupado(): j.brinca()
+		if m.apertou and not j.hud.ocupado() and not await no_vidro(): j.brinca()
 ## a mochila volta com o que ela viveu: a garrafinha vazia e o bilhete grudado na frente, com um adesivo de coracao
 func ela_volta() -> void:
 	for n: Variant in [j.mochila, j.cx, garrafa, trouxa]: # a trouxa ja se desfez: o guardanapo foi para a roupa suja
@@ -1867,7 +1873,11 @@ func _relevo_de(m: MeshInstance3D) -> Relevo:
 	return Relevo.de(m.mesh, s.get_shader_parameter("meio"), s.get_shader_parameter("centro"), -1.0 if v else 1.0, -0.5 if v else 0.0)
 func relevos() -> void: ## contas feitas ainda na tela de abertura
 	for m: MeshInstance3D in [j.base, j.tampa_m]: _relevo_de(m)
-	Relevo.de(Pecas.malha("pote"), Vector2(1.2, 1.2), Vector2.ZERO)
+	var q := do_pote()
+	if not q.is_empty(): Relevo.de(Pecas.malha(q.peca), q.meio, Vector2.ZERO)
+## o pote que viaja na lancheira e volta para ser lavado. meio = metade dele; vao = metade do vao; espera = no balcao, antes da pia; seca = depois dela;
+## pano = a que altura fica, de boca para baixo no pano; sobe = quanto a mao o levanta para escorrer
+func do_pote() -> Dictionary: return {"peca": "pote", "meio": Vector2(1.2, 1.2), "vao": Vector2(1.1, 1.1), "redondo": true, "espera": Vector3(-20.6, 0, 7.3), "seca": Vector3(-12.4, 0, -1.8), "pano": 1.08, "sobe": 1.75} if int(j.fase.id) == 1 else {}
 static func _seca(ma: Mascara, o: Vector3) -> void: ## um borrao puxado para um lado, com respingos em volta
 	var d := Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 	for k in 7: ma.pincel(o + d * (k - 2) * 0.085 + Vector3(randf_range(-0.05, 0.05), 0, randf_range(-0.05, 0.05)), 0.25 - 0.024 * k, Vector4(-1, -1, -1, 1.0 - 0.07 * k), 0.95)
@@ -2028,7 +2038,7 @@ func lavar() -> void:
 	var largo := func() -> void: j.olha(Vector3(-22.6, 0, 2.2) + Jogo.INCL * 1.28, Vector3(-22.6, 0, 2.2), 29.5, 1.0) # as tres pecas, lado a lado
 	largo.call()
 	if pote:
-		arco(pote, Vector3(-20.6, 0, 7.3), 0.9, null, 2.4) # longe das travas abertas da base
+		arco(pote, do_pote().espera, 0.9, Vector3.ZERO, 2.4) # longe das travas abertas da base
 		await espera(0.35)
 	arco(j.tampa, Vector3(-17.4, 0.50, 5.4), 1.0, Vector3(-PI, 0, 0), 2.4)
 	await espera(0.80)
@@ -2058,8 +2068,8 @@ func lavar() -> void:
 			if suja.has("base"): arco(j.tampa, Vector3(-17.4, 0.50, 5.4), 1.1, null, 2.6) # o escorredor e da base: a tampa volta para o lugar dela
 			else: arco(j.tampa, Jogo.ESC + Vector3(0, 2.36, 3.0), 1.0)
 		else:
-			await lava(pote, pote.get_child(0), 4, [Vector2.ZERO], true)
-			arco(pote, Vector3(-12.4, 0, -1.8), 1.1)
+			await lava(pote, pote.get_child(0), 4, [Vector2.ZERO], do_pote())
+			arco(pote, do_pote().seca, 1.1)
 		suja.erase(q)
 		await espera(0.9)
 	for i: int in [0, 2, 4, 7]: Som.nota(i, 0.8); await espera(0.26)
@@ -2115,9 +2125,9 @@ func espuma(n: int, r: float) -> MultiMeshInstance3D: ## bolhinhas de verdade
 	o.multimesh = mm
 	o.material_override = Liquido.mat("bolha")
 	return o
-func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, redondo := false) -> void:
+func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, po := {}) -> void: ## po = o que do_pote() diz, quando e a vez dele
 	var ma: Mascara = me.get_meta("masc")
-	pia.recebe(me, ma, vaos, Vector2(1.1, 1.1) if redondo else Vector2(3.7, 2.9), redondo)
+	pia.recebe(me, ma, vaos, po.get("vao", Vector2(3.7, 2.9)), po.get("redondo", false))
 	var s := me.material_override as ShaderMaterial
 	var vira := signf(me.global_basis.z.z) # a tampa esta de costas: z ao contrario
 	j.hud.mostra("ESFREGA")
@@ -2224,7 +2234,7 @@ func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, redondo := fal
 	ma.tudo(1, 0.0); ma.tudo(2, 0.9); ma.manda()
 	while m.segura: await quadro
 	await espera(0.30)
-	await levanta(no, me, 1.75 if redondo else 1.22)
+	await levanta(no, me, po.get("sobe", 1.22))
 	j.create_tween().tween_method(func(x: float) -> void: s.set_shader_parameter("brilho", x), -1.4, 1.4, 0.7)
 	Som.toca("rangido_limpo", 0.8); Som.nota(nota, 1.0); m.treme(0.2, 0.1)
 	pia.solta()
@@ -2385,7 +2395,7 @@ func guardar() -> void:
 		await espera(0.22); Som.toca("assenta", 0.9); Som.toca("toque_metal", 0.4, 1.2))
 	if pote: # o pano molhado fica estendido e vira a cama do pote
 		await leva_ate([pote], pn.position, 1.6, func(n: Node3D) -> void:
-			arco(n, Vector3(pn.position.x, 1.08, pn.position.z), 0.45, Vector3(PI, 0, 0), 1.0) # vira no alto: a boca nao raspa no balcao
+			arco(n, Vector3(pn.position.x, do_pote().pano, pn.position.z), 0.45, Vector3(PI, 0, 0), 1.0) # vira no alto: a boca nao raspa no balcao
 			await espera(0.45); Som.toca("pote", 0.7); Som.toca("toque_mole", 0.6))
 	await espera(0.5)
 	# noite: apaga a luz
@@ -2566,7 +2576,7 @@ func arruma(n: int) -> void:
 		j.cx.position = Jogo.ESC + Vector3(0, 0.62, 0)
 		j.tampa.position = Jogo.ESC + Vector3(0, 2.36, 3.0); j.tampa.rotation = Vector3(-PI, 0, 0)
 		bowl.position = Vector3(-10.6, 0, -4.9)
-		if pote: pote.position = Vector3(-12.4, 0, -1.8)
+		if pote: pote.position = do_pote().seca
 ## para o robo vigiar: objetos da bancada que por ora so se mexem por animacao
 func sem_corpo() -> Array: return ([pote, garrafa, mesa.get("banana")] + mesa.get("fatias", [])).filter(func(n: Variant) -> bool: return is_instance_valid(n) and not j.fis.tem(n))
 ## o que mais este dia desenha, alem das pecas de arte: passa uma vez pela tela de abertura para nada ser compilado no meio de um gesto

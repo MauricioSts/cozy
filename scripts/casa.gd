@@ -136,10 +136,11 @@ func _entrada() -> void: ## porta de casa: altura riscada, capa e galocha dela
 	_brinca(riscos, "lapis", "L_REGUA", true)
 	_poe("ganchos", Vector3(19.0, 11.8, -8.05))
 	var sol := int(j.fase.id) == 3
-	capa = _poe("chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
+	var frio := int(j.fase.id) == 4
+	capa = _poe("gorro" if frio else "chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
 	_brinca(capa, "pano", "L_CAPA")
 	_poe("prateleira", Vector3(19.0, 4.9, -8.05))
-	galocha = _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
+	galocha = _poe("cachecol", Vector3(19.95, 11.78, -7.45)) if frio else _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
 	_brinca(galocha, "toque_plastico", "L_GALOCHA")
 func _bancada() -> void:
 	var pl := _poe("planta", Vector3(6.2, 4.0, -7.1), 0.4, 0.92)
@@ -154,6 +155,15 @@ func _bancada() -> void:
 		add_child(vd)
 		vd.position = Vector3(float(Salvo.dados.get("feijao_x", -4.6)), 4.0, -7.28); vd.rotation.y = 0.12
 		_brinca(vd, "folha", "L_FEIJAO")
+	if Salvo.dados.get("fada", false) and int(j.fase.id) != 4: # a moeda da fada, colada na geladeira com fita: ela nao quis gastar
+		var mo := Node3D.new()
+		add_child(mo)
+		mo.position = Vector3(-17.45, 7.7, Cartoes.Z + 0.03); mo.rotation = Vector3(PI / 2, 0, 0.12)
+		mo.add_child(Pecas.criar("moeda"))
+		var ft := Papelaria.folha(Vector2(1.5, 0.42), null, {"cor": Color(0.97, 0.93, 0.78), "pontas": Vector4(0.02, 0.0, 0.03, 0.01), "brilho": 0.5}, 0.01)
+		ft.position.y = 0.09
+		mo.add_child(ft)
+		_brinca(mo, "moeda", "L_MOEDA_FADA")
 	var p2 := _poe("planta", Vector3(7.0, 0, -5.9), 1.0, 0.95)
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
 	var rd := _poe("radio", Vector3(-17.45, 0, -6.35), 0.06) # entre o escorredor e a banana, fora do caminho da lancheira molhada
@@ -164,7 +174,7 @@ func _bancada() -> void:
 		add_child(ventilador)
 		ventilador.position = Vector3(11.0, 0, -5.9); ventilador.rotation.y = -0.42
 		_brinca(ventilador, "interruptor", "L_VENTILADOR"); _solido(ventilador, AABB(Vector3(-1.55, 0, -1.2), Vector3(3.1, 4.3, 2.4)))
-	else:
+	elif int(j.fase.id) != 4: # no dia de frio ela trabalha: esta na bancada
 		var ch := _poe("chaleira", Vector3(11.3, 0, -6.2), 0.5)
 		_brinca(ch, "toque_metal", "L_CHALEIRA"); _solido(ch, AABB(Vector3(-1.5, 0, -1.5), Vector3(3.0, 2.4, 3.0)))
 	var fr := _poe("fruteira", Vector3(2.3, 0, -5.85), 0.4)

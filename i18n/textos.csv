@@ -340,3 +340,103 @@ SOM_GELADEIRA,a porta do congelador,the freezer door
 SOM_ESPREME,a laranja é espremida,an orange is squeezed
 SOM_CIGARRA,cigarras,cicadas
 SOM_VENTILADOR,o ventilador,the fan whirs
+DIA_4,Dia de frio,Cold day
+N_PAO,pão de queijo,cheese bread
+N_FORNEADA,os pães no forno,the bread in the oven
+N_CREME,creme de abóbora,pumpkin mash
+N_MILHO,milho,corn
+N_KIWI,kiwi,kiwi
+N_CHA,chá de maçã com canela,apple cinnamon tea
+MASSA,Segure a massa e passe por cima da assadeira,Hold the dough and sweep it over the tray
+ENROLA_PAO,"Alise as bolinhas com a palma, em círculos","Smooth the balls with your palm, in circles"
+LEVA_FORNO,Leve a assadeira até a beira do balcão,Bring the tray to the edge of the counter
+ABRE_FORNO,Puxe a porta do forno para baixo,Pull the oven door down
+POE_FORNO,Ponha a assadeira no forno,Slide the tray into the oven
+FECHA_FORNO,Feche a porta,Close the door
+PRONTO_FORNO,A galinha deu a volta: os pães estão prontos.,The hen has turned all the way round: the bread is ready.
+ESPIA_FORNO,Ainda estão crescendo. Toque fora do forno para voltar,Still rising. Tap away from the oven to go back
+ESPERA_FORNO,Falta pouco,Almost there
+TIRA_FORNO,Tire a assadeira do forno,Take the tray out of the oven
+AMASSA,Suba e desça o amassador,Move the masher up and down
+FECHA_POTE,Tampe o pote,Put the lid on
+DEBULHA,"Passe a faca pela espiga, de ponta a ponta","Run the knife along the cob, end to end"
+SABUGO,O sabugo vai para a composteira,The bare cob goes in the compost
+JUNTA_MILHO,Junte o milho no copinho,Scoop the corn into the cup
+CORTA_KIWI,Dê a volta no kiwi com a ponta da faca,Work the tip of the knife around the kiwi
+TORCE_KIWI,Torça até abrir,Twist until it opens
+CHA,Despeje a água quente na garrafinha,Pour the hot water into the bottle
+MERGULHA,Suba e desça o saquinho até a cor tomar a água,Dip the tea bag up and down until the colour fills the water
+SEPARA_PAO,Toque entre dois pães para separar,Tap between two breads to pull them apart
+DESFAZ_PAES,Juntar os pães,Put breads back
+ESFRIOU,"Longe do vapor, o pão de queijo esfriou.","Away from the steam, the cheese bread went cold."
+LUVAS,As luvas vão no meio,The mittens go in the middle
+OLHA_ENVELOPE,Veio uma carta nesta lancheira,There's a letter in this lunchbox
+ENVELOPE,"O seu bilhete virou envelope. Do lado de fora, ela escreveu para quem é.",Your note became an envelope. On the outside she wrote who it's for.
+DENTE,"O dente caiu no recreio. Ela dobrou tudo sozinha, para não perder.",The tooth came out at recess. She folded it all up herself so it wouldn't get lost.
+NOME_ENVELOPE,FADA,FAIRY
+FADA_DENTE,"Tire o dente do envelope, sem fazer barulho","Slip the tooth out of the envelope, very quietly"
+FADA_MOEDA,Agora ponha a moeda no lugar dele,Now leave the coin in its place
+L_CALENDARIO_4,Junho. Um X para cada dia que o dente aguentou.,June. An X for every day the tooth has held on.
+L_REGUA_4,Sete anos. Agora é ela que quer medir a gente.,Seven. Now she's the one who wants to measure everybody.
+L_CAPA_4,O gorro de pompom. Ela diz que é a antena.,The hat with the pompom. She says it's the antenna.
+L_GALOCHA_4,O cachecol dá três voltas nela e ainda sobra.,The scarf goes around her three times and there's still some left.
+L_JANELA1_4,Hoje não dá para ver a escola. Só dá para ouvir o sino.,You can't see the school today. You can only hear the bell.
+L_JANELA2_4,"O sol abriu um buraco na neblina, bem na hora do recreio.","The sun opened a hole in the fog, right in time for recess."
+L_JANELA3_4,Céu limpo e frio. Dá para ver até o último barco.,Clear and cold. You can see all the way to the last boat.
+L_JANELA4_4,O vidro embaçou de novo e mostrou o que os dedos desenharam.,"The glass has fogged up again, and it remembers what fingers drew on it."
+L_PLANTA_4,Ela perguntou se planta também sente frio.,She asked whether plants feel the cold too.
+L_CHALEIRA_4,A água já chiou. Primeiro o chá dela. O café pode esperar.,The water has boiled. Her tea first. The coffee can wait.
+L_FRUTEIRA_4,"A preferida, esta semana, é a que não precisa morder.",This week's favourite is whichever one you don't have to bite.
+L_MOCHILA_4,Um dia esta mochila foi enorme nas costas dela.,This backpack used to look enormous on her.
+L_PILHA_4,Três anos de desenhos num ímã só. Ele está aguentando.,Three years of drawings under one magnet. It's holding on.
+L_PIRES,O pires da xícara que ela quebrou. Ninguém teve coragem de jogar fora.,The saucer from the cup she broke. Nobody had the heart to throw it away.
+L_MASSA,"Polvilho, queijo e paciência. Ela sempre prova a massa crua, escondido.","Cassava flour, cheese and patience. She always sneaks a taste of the raw dough."
+L_ASSADEIRA,Untada de leve. Ela conta os pães antes e depois do forno.,Lightly greased. She counts the breads before and after the oven.
+L_ABOBORA,Abóbora cozida até desmanchar. Hoje nada pode ser duro.,"Pumpkin, cooked until it falls apart. Nothing can be hard today."
+L_TERMICO,O pote da tampa vermelha. No recreio ainda sai fumacinha.,The jar with the red lid. At recess it's still steaming.
+L_MILHO,"Ela gosta é da espiga. Com o dente assim, hoje ele vai no copinho.","She'd rather have the cob. With that tooth, today it goes in a cup."
+L_KIWI,Ela diz que é um bichinho peludo que está dormindo.,"She says it's a furry little animal, fast asleep."
+L_QUEIJO_4,"Queijo branco, bem macio. Esta semana ela só mastiga de um lado.",Soft white cheese. This week she's only chewing on one side.
+L_PAO_QUEIJO,"Quentinho, ele puxa fio. Ela mede para ver quem faz o mais comprido.","While it's warm, it pulls strings. She measures to see who gets the longest one."
+L_SAQUINHO,Maçã e canela. A casa inteira já sabe.,Apple and cinnamon. The whole house knows by now.
+L_GALINHA,"Quando a galinha olha para a gente, está pronto.","When the hen is looking at you, it's ready."
+L_LUVAS,"As luvas andam presas por um cordão. Assim, nenhuma se perde.",The mittens travel on a string. That way neither one gets lost.
+L_MOEDA,Separada desde domingo. O dente está por um fio.,Set aside since Sunday. That tooth is hanging by a thread.
+L_MOEDA_FADA,A moeda da fada. Ela não quis gastar: diz que tem cheiro de pão de queijo.,The fairy's coin. She won't spend it: she says it smells like cheese bread.
+L_ENVELOPE,O dente está aí dentro. Ela conferiu três vezes.,The tooth is in there. She checked three times.
+L_SOBRA_KIWI,"Raspado de colher, até a casca ficar transparente.",Scraped with the spoon until the skin was see-through.
+L_SOBRA_MILHO,Cinco grãos. Ela explicou que são para os passarinhos do pátio.,Five kernels. She explained they're for the birds in the schoolyard.
+L_SOBRA_QUEIJO,Esta mordida tem uma janelinha no meio.,This bite mark has a little gap in the middle.
+L_SOBRA_PAO,"Este esfriou. Duro assim, nem mastigando de um lado só.","This one went cold. Too hard, even on just one side."
+PEDIDO_4_TRES,Um sorriso com uma janelinha. O gato dorme em cima do que é quentinho.,A smile with a gap in it. The cat sleeps on top of whatever is warm.
+PEDIDO_4_QUATRO,"A amarelinha: um, dois, um. O gato dorme em cima do que é quentinho.","Hopscotch: one, two, one. The cat sleeps on top of whatever is warm."
+PEDIDO_4_COLUNAS,Uma bicicleta sem rodinha. O gato dorme em cima do que é quentinho.,A bicycle with no training wheels. The cat sleeps on top of whatever is warm.
+VOLTA_4_TRES,A Bia me ajudou a procurar o dente. Ele estava na minha mão.,Bia helped me look for the tooth. It was in my hand.
+VOLTA_4_QUATRO,Pulei a amarelinha inteira. Quem pisou na linha foi o cachecol.,I did the whole hopscotch. It was my scarf that stepped on the line.
+VOLTA_4_COLUNAS,"Fui sem rodinha até o portão. Aí eu caí, mas já tinha chegado.","I rode with no training wheels all the way to the gate. Then I fell, but I was already there."
+TUDO_4,Estava muito frio. A minha mãe pôs uma nuvem quente na minha lancheira.,It was so cold. My mum put a warm cloud in my lunchbox.
+G_QUENTINHO,O pão de queijo chegou quentinho!,The cheese bread was still warm!
+G_JANELINHA,Minha lancheira também está sem um dente!,My lunchbox is missing a tooth too!
+G_AMARELINHA,Dava para pular amarelinha na minha lancheira!,You could play hopscotch in my lunchbox!
+G_BICICLETA,Tinha uma bicicleta sem rodinha na minha lancheira!,There was a bicycle with no training wheels in my lunchbox!
+SOM_MASSA,"massa macia, puxada com a mão","soft dough, pulled by hand"
+SOM_PUXADOR,a mão no puxador do forno,a hand on the oven handle
+SOM_FORNO_ABRE,a porta do forno se abre,the oven door opens
+SOM_FORNO_FECHA,a porta do forno se fecha,the oven door closes
+SOM_CALOR,o bafo quente do forno,a warm breath from the oven
+SOM_GRADE,a assadeira raspa na grade,the tray scrapes the rack
+SOM_CORDA,a corda do relógio,a timer being wound
+SOM_TIQUE,tique-taque,tick-tock
+SOM_PLIM,plim!,ding!
+SOM_GALINHA,a galinha de corda,the wind-up hen
+SOM_FORNO,o forno aceso,the oven humming
+SOM_DEBULHA,a faca solta os grãos de milho,the knife frees the corn kernels
+SOM_GRAOS,um punhado de milho,a handful of corn
+SOM_FURA_KIWI,a ponta da faca entra no kiwi,the tip of the knife goes into the kiwi
+SOM_TORCE_KIWI,o kiwi range e cede,the kiwi creaks and gives
+SOM_ABRE_KIWI,o kiwi se abre,the kiwi comes apart
+SOM_SEPARA_PAO,o pão de queijo puxa fio,the cheese bread pulls a string
+SOM_VAPOR,uma nuvenzinha de vapor,a little puff of steam
+SOM_DENTE,o dente balança no papel,the tooth rattles in the paper
+SOM_MOEDA,uma moeda,a coin
+SOM_DEDO_VIDRO,o dedo no vidro embaçado,a finger on fogged glass

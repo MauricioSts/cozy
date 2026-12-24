@@ -1,0 +1,107 @@
+class_name Envelope extends Node3D
+## O bilhete da manha, dobrado por ela: virou envelope. Por fora, o desenho de quem escreveu e, por cima, para quem e.
+## Dentro vem o dente que caiu. A aba abre e fecha; o que esta dentro espia pela boca.
+const TAM := Vector2(2.30, 1.62)
+const ALT := 0.10
+var aba := 0.0: set = _aba ## 0 fechada, 1 aberta para tras
+var dentro: Node3D ## o dente, ou a moeda
+var _im: Image
+var _t: ImageTexture
+var _nome := ""
+var _pa := Node3D.new()
+var _frente: MeshInstance3D
+var _tras: MeshInstance3D
+var _bico: MeshInstance3D
+static var _malhas := {}
+## deitado, com o nome para cima; a boca fica para -z
+func _init(im: Image = null, escrito := true) -> void:
+	if im == null: # sem bilhete guardado, papel liso
+		im = Image.create_empty(512, 512, false, Image.FORMAT_RGBA8)
+		im.fill(Etapas.PAPEIS[1])
+	im.convert(Image.FORMAT_RGBA8)
+	im = im.get_region(Rect2i(0, 76, 512, 360)) # o pedaco do desenho que ficou para fora
+	_im = im
+	_t = ImageTexture.create_from_image(_im)
+	_tras = _folha(_retangulo(), 0.006)
+	_frente = _folha(_retangulo(0.055), 0.058)
+	add_child(_tras); add_child(_frente)
+	_pa.position = Vector3(0, 0.034, -TAM.y * 0.5)
+	add_child(_pa)
+	_bico = _folha(_triangulo(), 0.0)
+	_pa.add_child(_bico)
+	dentro = Pecas.criar("dente")
+	add_child(dentro)
+	aba = 0.0
+	if escrito: escreve()
+	set_meta("som", "papel"); set_meta("lembra", "L_ENVELOPE")
+	set_meta("barra", true)
+func _folha(m: Mesh, y: float) -> MeshInstance3D:
+	var f := MeshInstance3D.new()
+	f.mesh = m
+	f.material_override = Liquido.mat("papel", {"t": _t, "tam": TAM, "pontas": Vector4.ZERO, "onda": 0.0, "raio": 0.1})
+	f.position.y = y
+	return f
+static func _retangulo(barriga := 0.0) -> Mesh: ## barriga = o papel da frente estufa um pouco sobre o que esta dentro
+	if _malhas.has(barriga): return _malhas[barriga]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const A := 14
+	const B := 20
+	for i in A + 1:
+		for k in B + 1:
+			var u := Vector2(float(k) / B, float(i) / A)
+			var p := (u - Vector2(0.5, 0.5)) * TAM
+			var h := barriga * exp(-(p.x * p.x * 3.2 + p.y * p.y * 4.0)) - 0.040 * (barriga * 18.0) * maxf(pow(absf(p.x) / TAM.x * 2.0, 6.0), pow(maxf(0.0, p.y) / TAM.y * 2.0, 6.0))
+			st.set_uv(u); st.add_vertex(Vector3(p.x, h, p.y))
+	_malhas[barriga] = Pecas.tece(st, A, B)
+	return _malhas[barriga]
+static func _triangulo() -> Mesh:
+	if _malhas.has("aba"): return _malhas.aba
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const A := 10
+	const B := 12
+	for i in A + 1:
+		var v := float(i) / A
+		for k in B + 1:
+			var x := (float(k) / B - 0.5) * TAM.x * (1.0 - 0.93 * v)
+			st.set_uv(Vector2(x / TAM.x + 0.5, 0.92 - v * 0.5)); st.add_vertex(Vector3(x, 0.018 * sin(v * PI), v * TAM.y * 0.60))
+	_malhas["aba"] = Pecas.tece(st, A, B)
+	return _malhas.aba
+func _aba(x: float) -> void: ## fechada, ela fica por baixo, do lado de tras; aberta, aponta para fora da boca
+	aba = x
+	_pa.rotation.x = lerpf(-0.03, -PI + 0.25, x) if x > 0.0 else 0.0
+	_pa.position.y = lerpf(-0.012, 0.034, x)
+	dentro.position = Vector3(0.0, 0.035, lerpf(0.05, -TAM.y * 0.5 - 0.02, x)); dentro.rotation = Vector3(-PI / 2, 0, 0)
+func troca(n: Node3D) -> void: ## quem passou a noite deixou outra coisa no lugar
+	if is_instance_valid(dentro): dentro.queue_free()
+	dentro = n
+	if n.get_parent(): n.reparent(self)
+	else: add_child(n)
+	aba = aba
+const TRACOS := { ## as letras que o feijao nao tem
+	"F": [[[0.10, 0.0], [0.06, 1.0]], [[0.04, 0.03], [0.96, 0.0]], [[0.08, 0.48], [0.74, 0.44]]],
+	"D": [[[0.10, 0.0], [0.08, 1.0]], [[0.02, 0.02], [0.52, 0.06], [0.92, 0.36], [0.90, 0.68], [0.52, 0.96], [0.02, 1.0]]],
+	"I": [[[0.50, 0.0], [0.46, 1.0]]],
+	"R": [[[0.10, 0.0], [0.08, 1.0]], [[0.04, 0.03], [0.62, 0.04], [0.86, 0.24], [0.62, 0.48], [0.10, 0.52]], [[0.36, 0.52], [0.94, 1.0]]],
+	"Y": [[[0.04, 0.0], [0.48, 0.48]], [[0.96, 0.02], [0.48, 0.50], [0.46, 1.0]]]}
+func _notification(o_que: int) -> void:
+	if o_que == NOTIFICATION_TRANSLATION_CHANGED and _nome != "": escreve()
+func escreve() -> void:
+	var nome := tr("NOME_ENVELOPE")
+	if nome == _nome: return
+	_nome = nome
+	var im := _im.duplicate() as Image
+	var cor := Color(0.62, 0.16, 0.42)
+	var l := 512.0 / (nome.length() + 0.9)
+	for i in nome.length():
+		var o := Vector2(l * (i + 0.62), 96.0 + [4.0, -10.0, 8.0, -6.0, 2.0][i % 5])
+		var t := Vector2(l * 0.66, 150.0 + [0.0, 14.0, -8.0, 10.0, 4.0][i % 5])
+		var g: float = [0.03, -0.05, 0.04, -0.02, 0.06][i % 5]
+		for r: Array in TRACOS.get(nome[i], Feijao.TRACOS.get(nome[i], [])):
+			for k in r.size() - 1:
+				var a := o + (Vector2(r[k][0], r[k][1]) * t).rotated(g)
+				var b := o + (Vector2(r[k + 1][0], r[k + 1][1]) * t).rotated(g)
+				for d: Vector2 in [Vector2(-4, -3), Vector2(4, 3), Vector2(0, 4)]: Papelaria.risca(im, a + d, b + d, cor)
+	_t.update(im)
+func formas() -> Array: return [[Jogo._cx(TAM.x, ALT, TAM.y), Transform3D(Basis.IDENTITY, Vector3(0, ALT * 0.5, 0))]]

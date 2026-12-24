@@ -4,6 +4,7 @@ static var _malhas := {}
 static var _mats := {}
 static func malha(nome: String) -> Mesh:
 	if not _malhas.has(nome):
+		if not ResourceLoader.exists("res://arte/%s.glb" % nome): _malhas[nome] = Provisorio.malha(nome); return _malhas[nome]
 		var c: Node = (load("res://arte/%s.glb" % nome) as PackedScene).instantiate()
 		var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0] if not c is MeshInstance3D else c
 		_malhas[nome] = m.mesh
@@ -22,6 +23,7 @@ const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.2
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
+		if not ResourceLoader.exists("res://arte/%s_cor.webp" % nome): s.albedo_color = Provisorio.COR.get(nome, Color.MAGENTA); s.roughness = 0.6; _mats[nome] = s; return s
 		s.albedo_texture = load("res://arte/%s_cor.webp" % nome)
 		s.normal_enabled = true
 		s.normal_texture = load("res://arte/%s_normal.webp" % nome)
@@ -68,7 +70,7 @@ static func lavavel(nome: String, meio: Vector2, centro := Vector2.ZERO) -> Mesh
 	m.mesh = malha(nome)
 	var s := ShaderMaterial.new()
 	s.shader = load("res://shaders/lancheira.gdshader")
-	for x: String in ["cor", "normal", "orm"]: s.set_shader_parameter("t_" + x, load("res://arte/%s_%s.webp" % [nome, x]))
+	for x: String in ["cor", "normal", "orm"]: s.set_shader_parameter("t_" + x, load("res://arte/%s_%s.webp" % [nome if ResourceLoader.exists("res://arte/%s_cor.webp" % nome) else "pote", x]))
 	if ResourceLoader.exists("res://arte/%s_tinta.webp" % nome): s.set_shader_parameter("t_tinta", load("res://arte/%s_tinta.webp" % nome))
 	else: s.set_shader_parameter("t_tinta", ImageTexture.create_from_image(Image.create_empty(4, 4, false, Image.FORMAT_RGB8)))
 	s.set_shader_parameter("meio", meio)
