@@ -16,6 +16,7 @@ func _ready() -> void:
 					if k == "op": (dados.op as Dictionary).merge(d.op, true)
 					else: dados[k] = d[k]
 				if not d.has("fase") and int(dados.etapa) == 0 and "PRIMEIRO_DIA" in dados.conquistas: dados.fase = 2 # salvo de quando so havia o primeiro dia, ja terminado: amanhece no segundo
+				elif int(dados.etapa) >= 12 and int(dados.fase) < FASES and not ja_viveu(int(dados.fase) + 1): dados.fase = int(dados.fase) + 1 # fechou o jogo no fim do dia: amanhece no seguinte
 	if dados.op.lingua != "": TranslationServer.set_locale(dados.op.lingua)
 	elif not OS.get_locale().begins_with("pt"): TranslationServer.set_locale("en")
 	else: TranslationServer.set_locale("pt_BR")
@@ -23,6 +24,7 @@ func grava() -> void:
 	var f := FileAccess.open(ARQ, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(dados))
 func estrelas(l: String) -> Array: return (dados.estrelas as Dictionary).get(l, [])
+func ja_viveu(f: int) -> bool: return Gostos.da_fase(f).any(func(l: String) -> bool: return (dados.voltas as Dictionary).has(l)) ## algum dia destes ja chegou ao fim?
 func todas(f: int) -> bool: return Gostos.da_fase(f).all(func(l: String) -> bool: return estrelas(l).size() >= 3)
 ## o nome de uma lancheira num dia, para os cartoes e as estrelas: "tres" no primeiro, "2_tres" no segundo
 static func chave(l: String, f: int) -> String: return l if f == 1 else "%d_%s" % [f, l]

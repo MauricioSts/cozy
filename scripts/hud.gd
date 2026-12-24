@@ -237,9 +237,8 @@ func escolhe_dia(volta := false) -> void:
 		b.text = tr("DIA_%d" % f); b.focus_mode = Control.FOCUS_NONE; b.set_meta("dia", f)
 		b.pressed.connect(func() -> void: abre.call(f))
 		abas.add_child(b)
-	var ja := func(f: int) -> bool: return Gostos.da_fase(f).any(func(k: String) -> bool: return (Salvo.dados.voltas as Dictionary).has(k))
 	var amanha := mini(int(j.fase.id) + 1, Salvo.FASES)
-	abre.call(amanha if not volta and not ja.call(amanha) else int(j.fase.id)) # um dia novo vem na frente
+	abre.call(amanha if not volta and not Salvo.ja_viveu(amanha) else int(j.fase.id)) # um dia novo vem na frente
 	var sai := [false]
 	if volta:
 		var b := Button.new()
