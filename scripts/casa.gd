@@ -147,6 +147,11 @@ func _bancada() -> void:
 		add_child(bc)
 		bc.position = Vector3(float(Salvo.dados.get("barco_x", -2.5)), 4.0, -7.08); bc.rotation.y = 0.12
 		_brinca(bc, "papel", "L_BARCO")
+	if int(Salvo.dados.feijao) > 0 and int(j.fase.id) != 3: # o feijao que veio no dia de calor, um pouco maior a cada dia
+		var vd := Vidro.new(0.0, Feijao.new(int(Salvo.dados.feijao), Salvo.le_imagem("bilhete_03")))
+		add_child(vd)
+		vd.position = Vector3(float(Salvo.dados.get("feijao_x", -4.6)), 4.0, -7.28); vd.rotation.y = 0.12
+		_brinca(vd, "folha", "L_FEIJAO")
 	var p2 := _poe("planta", Vector3(7.0, 0, -5.9), 1.0, 0.95)
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
 	var rd := _poe("radio", Vector3(-17.45, 0, -6.35), 0.06) # entre o escorredor e a banana, fora do caminho da lancheira molhada

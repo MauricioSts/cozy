@@ -835,7 +835,9 @@ func coco() -> void:
 ## derrama ate encher a garrafinha, fecha com a rosca e a deixa esperando a mochila
 func enche(fonte: Node3D, o: Dictionary) -> void:
 	var ag: Agua = garrafa.get_node("agua")
-	await derrama(fonte, garrafa, o, func(v: float, f: float) -> void: ag.nivel = 1.55 * v; ag.agita = maxf(ag.agita, f * 0.75))
+	await derrama(fonte, garrafa, o, func(v: float, f: float) -> void:
+		ag.nivel = 1.55 * v; ag.agita = maxf(ag.agita, f * 0.75)
+		if o.has("vaza"): (o.vaza as Callable).call(v)) # a fonte e aberta: da para ver o que sai dela
 	j.hud.mostra("ROSCA")
 	var t: Node3D = mesa.garrafa_tampa
 	await leva_ate([t], garrafa.position, 1.2, func(n: Node3D) -> void:
@@ -987,7 +989,7 @@ func fantasma(n: Node3D) -> Node3D:
 	return f
 func poe_na(d: Dictionary, o: Dictionary, ja := false) -> void:
 	for k: String in ["c", "pos", "base", "pw", "ph"]: d[k] = o[k]
-	d.base = grade.poe(d.id, d.c, d.pos, d.pw, d.ph, d.alt, d.fragil, d.classe)
+	d.base = grade.poe(d.id, d.c, d.pos, d.pw, d.ph, d.alt, d.fragil, d.classe, d.tipo)
 	d.posta = true
 	var n: Node3D = d.no
 	var p := mundo(d)
@@ -1211,25 +1213,24 @@ func _corta(al: Array) -> void:
 		var md := 1.5
 		var p := m.plano(0.9)
 		for d in pecas:
-			if d.tipo != "banana" or d.posta: continue
-			var b: Banana = d.no
-			for k in range(b.ini + 1, b.fim):
-				var q := b.marca(k)
+			if not tem_segmentos(d.tipo) or d.posta: continue
+			for k in range(d.ini + 1, d.fim):
+				var q: Vector3 = d.no.call("marca", k)
 				var x := Vector2(q.x - p.x, q.z - p.z).length()
 				if x < md: md = x; al[0] = d; al[1] = k
 		var r: Vector3 = Vector3(0.12, PI / 2, 0)
 		if al[0]:
-			var b: Banana = al[0].no
-			var v := b.direcao(al[1])
+			var b: Node3D = al[0].no
+			var v: Vector3 = b.call("direcao", al[1])
 			r.y = atan2(-v.z, v.x) + PI / 2
-			ima(faca, b.marca(al[1]) + Vector3(0, 0.35, 0), 1.0 - exp(-dt * 22.0))
+			ima(faca, b.call("marca", al[1]) + Vector3(0, 0.35, 0), 1.0 - exp(-dt * 22.0))
 		faca.rotation = faca.rotation.lerp(r, 1.0 - exp(-dt * 14.0))
 		return al[0] != null)
 	if al[0] == null:
 		Som.toca("pega", 0.6); anda(faca, casa[0], 0.3, casa[1]); return
 	var d: Dictionary = al[0]
-	var b: Banana = d.no
-	var q := b.marca(al[1])
+	var b: Node3D = d.no
+	var q: Vector3 = b.call("marca", al[1])
 	Som.toca("faca", 1.0)
 	var w := j.create_tween()
 	w.tween_property(faca, "global_position", q + Vector3(0, -0.05, 0), 0.07)
@@ -1297,7 +1298,7 @@ func completar() -> void:
 	# a colher sai de cima, e o guardanapo se abre no ar
 	var co: Node3D = mesa[mi.no]
 	j.brinq.erase(co)
-	arco(co, Vector3(-12.7, 0, 3.7), 0.5, Vector3(0, 0.9, 0), 0.7)
+	arco(co, mi.get("fora", Vector3(-12.7, 0, 3.7)), 0.5, Vector3(0, 0.9, 0), 0.7)
 	await espera(0.4)
 	Som.toca(mi.som, 0.35, mi.tom)
 	var g: PanoDobra = mesa.guardanapo
@@ -1821,6 +1822,23 @@ func lugar(tipo: String, k := 0) -> Vector3: ## onde aquela comida viajou, dentr
 	if tipo == "banana": l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.fim > b.fim)
 	var p := j.cx.global_transform.affine_inverse() * mundo(l[k % l.size()])
 	return Vector3(p.x, 0.22, p.z)
+## o canto da lancheira com mais folga para uma coisa de meia largura e; perto = de preferencia ao lado disto. Devolve lugar, giro e folga
+func canto_livre(ocupado: Array, meia: Vector2, perto: Variant = null) -> Dictionary:
+	var l: Array = ocupado.map(func(n: Node3D) -> AABB: return n.transform * Pecas.limites(n))
+	var r := {"p": Vector3.ZERO, "giro": 0.0, "folga": -99.0, "nota": -99.0}
+	for c: Dictionary in j.fase.compartimentos:
+		for ao_longo: bool in [true, false]:
+			var e := meia if ao_longo else Vector2(meia.y, meia.x)
+			var f := Vector2(c.colunas, c.linhas) * CEL / 2.0 - e - Vector2(0.10, 0.10)
+			if f.x < 0.0 or f.y < 0.0: continue
+			for i in 25:
+				var p := Vector2(c.x, c.z) + f * Vector2((i % 5) / 2.0 - 1.0, (i / 5) / 2.0 - 1.0)
+				var d := 1.0 # mais longe que isso tanto faz
+				for a: AABB in l: d = minf(d, maxf(maxf(a.position.x - p.x - e.x, p.x - e.x - a.end.x), maxf(a.position.z - p.y - e.y, p.y - e.y - a.end.z)))
+				var nota := d
+				if perto != null: nota = minf(d, 0.12) - 0.02 * Vector2(perto.x, perto.z).distance_to(p)
+				if nota > r.nota: r = {"p": Vector3(p.x, 0.22, p.y), "giro": 0.0 if ao_longo else PI / 2, "folga": d, "nota": nota}
+	return r
 func _relevo_de(m: MeshInstance3D) -> Relevo:
 	var s := m.material_override as ShaderMaterial
 	var v := m == j.tampa_m
@@ -2381,6 +2399,7 @@ func guardar() -> void:
 func antes_da_luz() -> void: pass ## a ultima coisa do dia, com a cozinha ja escura
 func fim() -> void:
 	Plataforma.conquista(j.fase.conquista)
+	if int(Salvo.dados.feijao) in [1, 2] and int(j.fase.id) != 3: Salvo.dados.feijao = int(Salvo.dados.feijao) + 1; Salvo.grava() # o broto no peitoril cresce um pouco por dia
 	j.hud.mostra("FIM")
 	if j.arg.has("robo") and not j.arg.has("menu"):
 		print("ROBO TERMINOU A FASE")
@@ -2399,7 +2418,7 @@ func refaz() -> void: ## tudo o que se prepara de manha, ja pronto sobre o balca
 	j.add_child(b); b.position = Vector3(-7.2, 0.3, 0.5)
 	var d := nova("banana", b, 9, 3, 2, b.position); d.ini = 0; d.fim = 9
 	faca = mesa.get("faca")
-static func medidas(d: Dictionary) -> Dictionary: return {"id": d.id, "w": d.w, "h": d.h, "alt": d.alt, "fragil": d.fragil, "classe": d.classe}
+static func medidas(d: Dictionary) -> Dictionary: return {"id": d.id, "w": d.w, "h": d.h, "alt": d.alt, "fragil": d.fragil, "classe": d.classe, "tipo": d.tipo}
 func resolve_tudo() -> Dictionary: return grade.resolve(pecas.map(medidas))
 func arruma(n: int) -> void:
 	Som.ligado = false

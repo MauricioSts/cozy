@@ -539,22 +539,8 @@ func _poe_barco(s: Array) -> void:
 	barco = Barco.new(Salvo.le_imagem(nome_bilhete()))
 	barco.set_meta("som", "papel"); barco.set_meta("lembra", "L_BARCO")
 	j.cx.add_child(barco)
-	var l: Array[AABB] = []
-	for n: Node3D in s: l.append(n.transform * Pecas.limites(n))
-	var folga := -99.0
-	for c: Dictionary in j.fase.compartimentos:
-		for ao_longo: bool in [true, false]:
-			var e := Vector2(0.95, 0.40) * Barco.TAM # metade do que ele ocupa
-			if not ao_longo: e = Vector2(e.y, e.x)
-			var f := Vector2(c.colunas, c.linhas) * CEL / 2.0 - e - Vector2(0.10, 0.10)
-			if f.x < 0.0 or f.y < 0.0: continue
-			for i in 25:
-				var p := Vector2(c.x, c.z) + f * Vector2((i % 5) / 2.0 - 1.0, (i / 5) / 2.0 - 1.0)
-				var d := 1.0 # mais longe que isso tanto faz
-				for a in l: d = minf(d, maxf(maxf(a.position.x - p.x - e.x, p.x - e.x - a.end.x), maxf(a.position.z - p.y - e.y, p.y - e.y - a.end.z)))
-				if d <= folga: continue
-				folga = d
-				barco.position = Vector3(p.x, 0.22, p.y); barco.rotation.y = 0.0 if ao_longo else PI / 2
+	var c := canto_livre(s, Vector2(0.95, 0.40) * Barco.TAM)
+	barco.position = c.p; barco.rotation.y = c.giro
 func achou() -> void:
 	if not is_instance_valid(barco): return
 	j.vai("abrir", 1.1)

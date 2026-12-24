@@ -6,7 +6,8 @@ const VAOS := [[Rect2(16, 16, 92, 138), Color("#f6d46a")], [Rect2(120, 16, 104, 
 const SEM_USO: Array[String] = ["porta_giz", "torneira"] ## pecas prontas que esta fase nao mostra
 const SO := { ## o que so aparece num dia: os outros nem carregam
 	1: ["batata", "coco", "colher", "cortador", "estrela", "estrela_mordida", "fatia", "fatia_furo", "jarra", "polvilho0", "polvilho1", "polvilho2", "pote", "pote_tampa", "prato", "saco_polvilho"],
-	2: ["alface_meia", "casquinha", "gomo", "maca0", "maca1", "maca2", "meias", "moringa", "palito", "pao_forma", "pao_meia", "pires", "queijo_cubo", "queijo_meia", "sementes", "tomate_meia", "travessa", "uva_meia"]}
+	2: ["alface_meia", "casquinha", "gomo", "maca0", "maca1", "maca2", "meias", "moringa", "palito", "pao_forma", "pao_meia", "pires", "queijo_cubo", "queijo_meia", "sementes", "tomate_meia", "travessa", "uva_meia"],
+	3: ["colher", "travessa"]}
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena
 static var _pecas: Array[String] = []
 var alvo := 0.0 ## quanto da lancheira ja encheu, 0 a 1
@@ -64,8 +65,8 @@ static func _nome(f: String) -> String: ## a peca a que o arquivo pertence
 func traz(peca: String, fase: int) -> void:
 	var l: Array[String] = []
 	var fora: Array[String] = SEM_USO.duplicate()
-	for f: int in SO:
-		if f != fase: fora.append_array(SO[f])
+	for f: int in SO: # um dia pode pedir emprestada uma peca de outro
+		if f != fase: fora.append_array((SO[f] as Array).filter(func(n: String) -> bool: return not n in SO[fase]))
 	for f: String in _guarda.keys(): # mudou o dia: o que era so do outro sai da memoria
 		if _nome(f) in fora: _guarda.erase(f)
 	for n in fora: Pecas.esquece(n)

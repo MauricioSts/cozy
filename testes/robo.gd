@@ -40,7 +40,7 @@ func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no 
 	_voltas += 1
 	await get_tree().create_timer(float(j.arg.recarrega)).timeout
 	Salvo.dados.lancheira = ["quatro", "colunas"][_voltas - 1]
-	if j.arg.has("troca"): Salvo.zera_fase(); Salvo.dados.fase = 3 - int(j.fase.id) # --troca: alem disso, muda de dia
+	if j.arg.has("troca"): Salvo.zera_fase(); Salvo.dados.fase = int(j.fase.id) % Salvo.FASES + 1 # --troca: alem disso, passa para o dia seguinte, e do ultimo volta ao primeiro
 	TranslationServer.set_locale(["en", "pt_BR"][_voltas - 1])
 	print("ROBO recarrega com ", Salvo.dados.lancheira, " no dia ", Salvo.dados.fase, ", nos soltos ", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
 	j.hud.recarrega()

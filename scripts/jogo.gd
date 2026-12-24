@@ -3,6 +3,7 @@ class_name Jogo extends Node3D
 const INCL := Vector3(0, 21.5, 9.5)
 const EST := {"abrir": [Vector3(0, 0, 0.2), 23.0], "bancada": [Vector3(-8.9, 0, -0.2), 26.5], "preparo": [Vector3(-7.4, 0, -0.25), 25.0], "escolha": [Vector3(-10.3, 0, -1.2), 30.0], "balcao": [Vector3(-3.9, 0, -0.35), 27.0], "enfeite": [Vector3(-3.7, 0, 0.2), 25.6],
 	"travessa": [Vector3(-8.7, 0, -3.7), 17.0], "mexerica": [Vector3(-13.0, 0, 1.5), 16.5], "moringa": [Vector3(-14.2, 0, -1.2), 21.5],
+	"ovo": [Vector3(-13.2, 0, 1.2), 15.5], "suco": [Vector3(-14.8, 0, -1.0), 21.0],
 	"mochila": [Vector3(14.0, 0, -1.1), 30.0], "sobras": [Vector3(-2.2, 0, 0.3), 23.0], "pia": [Vector3(-36.6, 0, 0.2), 25.0], "escorre": [Vector3(-23.5, 0, -3.0), 26.0]}
 const ESC := Vector3(-23.5, 0, -4.4) ## escorredor: encostado na parede, deixa a frente do balcao livre para a lancheira passar
 const JANELA := Vector3(1.0, 9.0, -8.1)
