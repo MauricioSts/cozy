@@ -180,6 +180,7 @@ func visita(obriga := false) -> void:
 	var antes := [h._chave, h.pronto.visible, h.desfaz.visible, h.pronto.text, j.guia, h.gela.visible, h._itens]
 	h.pronto.visible = false; h.desfaz.visible = false; h.gela.visible = false
 	j.guia = {}
+	var daqui := j.olhar.duplicate()
 	j.olha(VISTA[0], VISTA[1], VISTA[2], 2.2 if obriga else 1.2)
 	h.mostra("CARTAO_NOVO" if obriga else "CARTOES")
 	await j.etapas.espera(2.0 if obriga else 1.1)
@@ -203,7 +204,7 @@ func visita(obriga := false) -> void:
 	h.pronto.text = antes[3]; h.pronto.visible = antes[1]; h.desfaz.visible = antes[2]
 	if obriga: return
 	h.mostra(antes[0], antes[6]); j.guia = antes[4]
-	j.vai(j.vista, 1.1)
+	j.olha(daqui[0], daqui[1], daqui[2], 1.1) # para o ponto exato de antes: nem toda camera tem nome (na escolha do que lavar, as pecas ficavam fora da tela)
 	await j.etapas.espera(0.9)
 ## o cartao que veio na lancheira vai para a porta, ja com as estrelas: a mao so precisa prender com o ima
 func prende() -> void:

@@ -256,7 +256,9 @@ func poe_adesivo(nome: String, p: Vector2, r: float) -> MeshInstance3D:
 var vista := "" ## para onde a camera olha agora
 func vai(e: String, s := 1.1) -> void: vista = e; olha(EST[e][0] + INCL, EST[e][0], EST[e][1], s)
 func camera_anda() -> bool: return _cam_t != null and _cam_t.is_running()
+var olhar: Array = [] ## de onde, para onde e com que abertura a camera olha agora: quem a leva para outro lugar sabe devolver
 func olha(de: Vector3, para: Vector3, fov: float, s := 1.1) -> void:
+	olhar = [de, para, fov]
 	var b := Transform3D(Basis.IDENTITY, de).looking_at(para, Vector3.UP).basis
 	if _cam_t: _cam_t.kill()
 	# telas mais altas que 16:10 abrem o campo para nao cortar os lados

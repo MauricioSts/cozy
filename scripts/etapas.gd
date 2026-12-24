@@ -240,17 +240,22 @@ func pula(n: Node3D, p: Vector3, alto := 1.6, s := 0.45) -> Tween:
 func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector3: ## devolve onde vai cair
 	var a := n.global_position
 	var q := j.fis.vaga(n, p, area) + Vector3.UP * 0.10
-	var ponto := func(k: Array, x: float) -> Vector3: # k = quando x anda, quando z anda, altura do salto e quanto vem para a frente antes
-		return Vector3(lerpf(a.x, q.x, smoothstep(k[0], k[1], x)), lerpf(a.y, q.y, x) + k[4] * 4.0 * x * (1.0 - x), lerpf(a.z + k[5] * smoothstep(0.0, 0.25, x), q.z, smoothstep(k[2], k[3], x)))
+	var ponto := func(k: Array, x: float) -> Vector3: # k = quando x anda, quando z anda, altura do salto, quanto vem para a frente antes e, se houver, a altura que ele mantem no caminho todo
+		var y: float = lerpf(a.y, q.y, x) + k[4] * 4.0 * x * (1.0 - x) if k.size() < 7 else lerpf(lerpf(a.y, k[6], smoothstep(0.0, 0.20, x)), q.y, smoothstep(0.82, 1.0, x))
+		return Vector3(lerpf(a.x, q.x, smoothstep(k[0], k[1], x)), y, lerpf(a.z + k[5] * smoothstep(0.0, 0.25, x), q.z, smoothstep(k[2], k[3], x)))
 	var vai: Array = []
 	var menos := 99
+	var passos := clampi(ceili(a.distance_to(q) / 0.45), 16, 30) # de longe, 16 pontos pulavam a quina da tampa
 	for k: Array in [
 			[0.0, 1.0, 0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0, 1.7, 0.0], # reto; reto e mais alto
 			[0.0, 0.6, 0.4, 1.0, 1.0, 0.0], [0.4, 1.0, 0.0, 0.6, 1.0, 0.0], # primeiro x; primeiro z
 			[0.10, 0.62, 0.5, 1.0, 1.0, maxf(0.0, -0.9 - a.z)], # pela frente
+			[0.12, 0.50, 0.50, 0.86, 1.0, 0.0, 0.0], [0.16, 0.52, 0.52, 0.88, 1.0, maxf(0.0, -0.9 - a.z), 0.0], # um lado de cada vez e por cima de tudo: quem mora encostado na tampa so vai para o fundo depois de passar por ela
 			[0.0, 1.0, 0.0, 1.0, 0.0, 0.0], [0.0, 0.6, 0.4, 1.0, 0.0, 0.0]]: # rasteiro: atras da tampa inclinada, qualquer salto bate nela
 		k[4] = maxf(alto, j.fis.topo(n, ponto.call(k, 0.5)) * 0.6) * k[4] if k[4] > 0.0 else 0.12
-		var bate := range(1, 16).filter(func(i: int) -> bool: return j.fis.toca(n, ponto.call(k, i / 16.0))).size()
+		if k.size() > 6:
+			for i in 7: k[6] = maxf(k[6], j.fis.topo(n, ponto.call(k, 0.2 + 0.1 * i)) + 0.30)
+		var bate := range(1, passos).filter(func(i: int) -> bool: return j.fis.toca(n, ponto.call(k, i / float(passos)))).size()
 		if bate < menos: menos = bate; vai = k
 		if bate == 0: break
 	var t := j.create_tween()
@@ -259,7 +264,7 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 		var espere := j.fis.cede(n, ir)
 		t.set_speed_scale(0.1 if espere else 1.0)
 		if not espere: n.global_position = ir
-	t.tween_method(voa, 0.0, 1.0, s if vai[3] == 1.0 and vai[1] == 1.0 else s * 1.3)
+	t.tween_method(voa, 0.0, 1.0, s * (1.5 if vai[1] <= vai[2] else 1.0 if vai[3] == 1.0 and vai[1] == 1.0 else 1.3))
 	_troca(n, t)
 	t.tween_callback(j.fis.larga.bind(n))
 	return q

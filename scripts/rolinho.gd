@@ -190,10 +190,13 @@ func _deitada(k: float) -> Transform3D: ## a fatia sozinha: 0 = de pe, como saiu
 	var a := PI / 2 * k
 	var c := Vector3(0, lerpf(FORA, PASSO * 0.5, k) + 0.16 * sin(PI * k), 0)
 	return Transform3D(Basis(Vector3.BACK, a), c) * Transform3D(Basis.IDENTITY, Vector3(0, -FORA, 0))
-func tomba() -> void: ## acabou de ser cortada: balanca e cai de lado
-	_m.transform = _deitada(0.0)
+## deitada, a fatia ocupa mais que em pe: o corpo ja nasce no lugar vago ao lado, e o desenho escorrega ate ele enquanto cai. de = de onde ela saiu, visto do lugar novo
+const TOMBO := FORA - PASSO * 0.5
+func tomba(de := Vector3.ZERO) -> void: ## acabou de ser cortada: balanca e cai de lado
+	var cai := func(k: float) -> void: _m.transform = _deitada(k).translated(de * (1.0 - k))
+	cai.call(0.0)
 	var t := create_tween()
-	t.tween_method(func(k: float) -> void: _m.transform = _deitada(k), 0.0, 1.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.10)
+	t.tween_method(cai, 0.0, 1.0, 0.26).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(0.10)
 	t.tween_callback(func() -> void: Som.toca("rolinho", 0.7, 1.15))
 func gira(a: float) -> void: _m.transform = Transform3D(Basis.IDENTITY, Vector3(0, FORA, 0)) * Transform3D(Basis(Vector3.RIGHT, a), Vector3(0, -FORA, 0)) ## o rolo rodando sobre a tabua
 func marca(k: int) -> Vector3: return global_transform * Vector3((k - (ini + fim) / 2.0) * PASSO, FORA * 2.0 - 0.10, 0) ## em cima do corte k, no mundo

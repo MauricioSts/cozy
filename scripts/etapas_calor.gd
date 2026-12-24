@@ -493,9 +493,16 @@ func forma(tipo: String, ini := 0, fim := 0) -> Vector3i: return Grade.forma_rol
 func pedaco(_tipo: String, ini: int, fim: int) -> Node3D: return Rolinho.new(ini, fim)
 func farelo_de(tipo: String) -> Color: return {"morango": Color(0.86, 0.20, 0.18), "manga": Color(0.98, 0.70, 0.16), "pinguim": Color(0.90, 0.96, 1.0)}.get(tipo, Color(0.97, 0.95, 0.90))
 func parte(d: Dictionary, k: int, guarda := true) -> Array:
+	j.fis.tira(d.no) # o rolo inteiro ja nao ocupa lugar
 	var r := super(d, k, guarda)
 	for x in pecas:
-		if x.id in r and x.fim - x.ini == 1: (x.no as Rolinho).tomba()
+		if not x.id in r or x.fim - x.ini != 1: continue
+		var n: Rolinho = x.no
+		var de := n.global_position
+		j.fis.modo(n, Fisica.FIXO) # solto, quem manda no lugar e o corpo
+		n.global_position = j.fis.vaga(n, de + n.global_basis.x.normalized() * Rolinho.TOMBO * (-1.0 if x.ini == d.ini else 1.0), AREA) + Vector3.UP * 0.02
+		n.tomba(n.global_basis.inverse() * (de - n.global_position))
+		j.fis.larga(n)
 	return r
 func poe_na(d: Dictionary, o: Dictionary, ja := false) -> void:
 	await super(d, o, ja)

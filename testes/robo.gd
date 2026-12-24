@@ -200,7 +200,7 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 		var sem_corpo: Array = [] if j.etapa != 1 else j.etapas.sem_corpo()
 		for x: String in j.fis.cruzados(0.14, sem_corpo):
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
-			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " dica=", j.hud._chave); if j.arg.has("diz"): _pecas()
+			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " modo=", j.fis.c[j.fis.quem].modo if j.fis.c.has(j.fis.quem) else -1, " dica=", j.hud._chave); if j.arg.has("diz"): _pecas()
 func _fotos() -> void:
 	while true:
 		await get_tree().create_timer(float(j.arg.get("passo", "2.5"))).timeout
