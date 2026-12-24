@@ -26,5 +26,14 @@
  "3_colunas": [["morango", 0, 0, 0, 0], ["morango", 0, 2, 0, 0], ["morango", 0, 0, 2, 0], ["morango", 0, 2, 2, 0], ["rolinho", 0, 1, 4, 1, 0, 4],
   ["manga", 1, 0, 0, 1], ["rolinho", 1, 0, 3, 1, 4, 8], ["morango", 1, 2, 3, 0], ["morango", 1, 2, 5, 0],
   ["ovo", 2, 0, 0, 1], ["pinguim", 2, 0, 2, 0], ["ovo", 2, 0, 6, 1]],
+"4_tres": [["creme_de_abobora", 2, 0, 0, 0], ["pao_de_queijo", 2, 0, 0, 0, 0, 1], ["pao_de_queijo", 2, 0, 2, 0, 1, 4], ["pao_de_queijo", 2, 4, 0, 0, 4, 5],
+  ["kiwi", 1, 0, 0, 0], ["kiwi", 1, 3, 0, 0], ["colherzinha", 1, 0, 3, 0],
+  ["queijo_branco", 0, 0, 0, 0], ["queijo_branco", 0, 3, 0, 0], ["queijo_branco", 0, 0, 3, 0], ["queijo_branco", 0, 3, 3, 0], ["milho", 0, 1, 6, 0]],
+ "4_quatro": [["creme_de_abobora", 2, 0, 0, 0], ["pao_de_queijo", 2, 0, 0, 0, 0, 3], ["pao_de_queijo", 2, 1, 2, 0, 3, 5],
+  ["queijo_branco", 3, 0, 1, 0], ["queijo_branco", 3, 2, 0, 0], ["queijo_branco", 3, 2, 2, 0], ["queijo_branco", 3, 4, 1, 0],
+  ["kiwi", 0, 0, 0, 0], ["milho", 0, 3, 0, 1], ["colherzinha", 0, 0, 3, 0], ["kiwi", 1, 1, 0, 0]],
+ "4_colunas": [["kiwi", 2, 0, 0, 0], ["milho", 2, 0, 3, 0], ["kiwi", 2, 0, 5, 0],
+  ["creme_de_abobora", 0, 0, 0, 1], ["pao_de_queijo", 0, 0, 0, 1, 0, 3], ["pao_de_queijo", 0, 2, 0, 1, 3, 5], ["queijo_branco", 0, 0, 6, 0], ["queijo_branco", 0, 2, 6, 0],
+  ["queijo_branco", 1, 0, 0, 0], ["queijo_branco", 1, 2, 0, 0], ["colherzinha", 1, 1, 2, 1]],
 "3_tres_longe": [["rolinho", 0, 0, 0, 1, 0, 5], ["manga", 0, 2, 0, 0], ["morango", 0, 0, 5, 0], ["morango", 0, 2, 4, 0], ["morango", 0, 2, 6, 0], ["pinguim", 1, 0, 0, 0], ["rolinho", 1, 3, 0, 0, 5, 8], ["morango", 1, 3, 2, 0], ["ovo", 2, 0, 0, 1], ["ovo", 2, 0, 2, 1], ["morango", 2, 3, 0, 0], ["morango", 2, 3, 2, 0]]
 }

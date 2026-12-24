@@ -4,7 +4,8 @@ class_name Gostos extends RefCounted
 ## Uma peca e {tipo, c, pos, pw, ph, base, alt, rot, classe} e, nas que se dividem, tambem {ini, fim}. A linha 0 e a do fundo.
 const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas", "predio"], "colunas": ["mandou", "trem", "rosto"],
 	"2_tres": ["mandou", "crocou", "lagartas"], "2_quatro": ["mandou", "crocou", "metade"], "2_colunas": ["mandou", "crocou", "guarda_chuva"],
-	"3_tres": ["mandou", "fresquinho", "caracois"], "3_quatro": ["mandou", "fresquinho", "ventiladores"], "3_colunas": ["mandou", "fresquinho", "picole"]}
+	"3_tres": ["mandou", "fresquinho", "caracois"], "3_quatro": ["mandou", "fresquinho", "ventiladores"], "3_colunas": ["mandou", "fresquinho", "picole"],
+	"4_tres": ["mandou", "quentinho", "janelinha"], "4_quatro": ["mandou", "quentinho", "amarelinha"], "4_colunas": ["mandou", "quentinho", "bicicleta"]}
 const FILAS := [[0, 2], [1, 3]] ## na de quatro espacos, os do fundo e os da frente
 const PREDIO := {"estrela": 0, "banana": 1, "iogurte": 2, "polvilho": 3} ## a janela de cada um, como no desenho
 static func da_fase(f: int) -> Array: return DE.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) == str(f) if f > 1 else not "_" in k)
@@ -28,6 +29,10 @@ static func conta(l: String, ps: Array, comps: int, inteira: bool) -> Dictionary
 			"caracois": q = _caracois(ps)
 			"ventiladores": if inteira: q = _ventiladores(ps, comps)
 			"picole": q = _picole(ps)
+			"quentinho": if inteira: q = _quentinho(ps)
+			"janelinha": q = _janelinha(ps)
+			"amarelinha": q = _amarelinha(ps)
+			"bicicleta": q = _bicicleta(ps)
 		if not q.is_empty(): r[g] = q
 	return r
 static func _de(ps: Array, tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == tipo and _a_vista(d, ps))
@@ -156,4 +161,46 @@ static func _picole(ps: Array) -> Array:
 		if b.size() < 4: continue
 		for p: Dictionary in ps:
 			if p.tipo == "rolinho" and p.c == a.c and p.ph > p.pw and p.pos.y - a.pos.y - 4 in [0, 1] and p.pos.x >= a.pos.x and p.pos.x + p.pw <= a.pos.x + 4: return b + [p]
+	return []
+# ---------------------------------------------------------------- dia de frio
+## o calor sobe: todos os paes de queijo em cima do pote
+static func _quentinho(ps: Array) -> Array:
+	var l := ps.filter(func(d: Dictionary) -> bool: return d.tipo in ["pao_de_queijo", "creme_de_abobora"])
+	return l if l.size() > 1 and Grade.frias(ps).is_empty() else []
+## cinco dentes e uma janelinha: uma fila de tres paes e, na outra, um de cada lado e nada no meio
+static func _janelinha(ps: Array) -> Array:
+	var de := {} # onde esta cada pao -> a tira de que ele faz parte
+	for d: Dictionary in ps:
+		if d.tipo != "pao_de_queijo": continue
+		for k in maxi(d.pw, d.ph) / 2: de[Vector3i(d.pos.x + (k * 2 if d.pw >= d.ph else 0), d.pos.y + (0 if d.pw >= d.ph else k * 2), d.c * 10 + d.base)] = d
+	if de.size() != 5: return []
+	for p: Vector3i in de: # p = o primeiro da fila de tres
+		if not (de.has(p + Vector3i(2, 0, 0)) and de.has(p + Vector3i(4, 0, 0))): continue
+		for y: int in [-2, 2]:
+			if de.has(p + Vector3i(0, y, 0)) and de.has(p + Vector3i(4, y, 0)):
+				var r: Array = []
+				for q: Vector3i in [p, p + Vector3i(2, 0, 0), p + Vector3i(4, 0, 0), p + Vector3i(4, y, 0), p + Vector3i(0, y, 0)]:
+					if not de[q] in r: r.append(de[q])
+				return r
+	return []
+## os quadrados de queijo na calcada: um, dois lado a lado, um
+static func _amarelinha(ps: Array) -> Array:
+	var l := _de(ps, "queijo_branco")
+	for a: Dictionary in l:
+		var par := l.filter(func(d: Dictionary) -> bool: return d.c == a.c and d.pos.x == a.pos.x + 2 and absi(d.pos.y - a.pos.y) == 1)
+		var fim := l.filter(func(d: Dictionary) -> bool: return d.c == a.c and d.pos == a.pos + Vector2i(4, 0))
+		if par.size() == 2 and fim.size() == 1: return [a] + par + fim
+	return []
+## roda, cestinha, roda: o milho em linha entre as duas metades do kiwi
+static func _bicicleta(ps: Array) -> Array:
+	var ks := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "kiwi")
+	for m: Dictionary in ps:
+		if m.tipo != "milho": continue
+		for e in 2:
+			var o := 1 - e
+			var tm: Array = [m.pw, m.ph]
+			var perto := func(k: Dictionary) -> bool: return k.c == m.c and absf(k.pos[o] + 1.5 - m.pos[o] - tm[o] / 2.0) <= 1.0
+			var antes := ks.filter(func(k: Dictionary) -> bool: return perto.call(k) and m.pos[e] - k.pos[e] - 3 in [0, 1])
+			var depois := ks.filter(func(k: Dictionary) -> bool: return perto.call(k) and k.pos[e] - m.pos[e] - tm[e] in [0, 1])
+			if not antes.is_empty() and not depois.is_empty(): return [antes[0], m, depois[0]]
 	return []

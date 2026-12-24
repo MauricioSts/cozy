@@ -12,6 +12,7 @@ static func forma_banana(n: int) -> Vector3i: ## colunas, linhas, altura
 	if n <= 1: return Vector3i(2, 2, 2)
 	return Vector3i(n, 2 if n <= 5 else 3, 2)
 static func forma_gomos(n: int) -> Vector3i: return Vector3i(n, 2, 2)
+static func forma_paes(n: int) -> Vector3i: return Vector3i(n * 2, 2, 1) ## paes de queijo que assaram grudados
 static func forma_rolo(n: int) -> Vector3i: return Vector3i(n, 2, 3) if n > 1 else Vector3i(2, 2, 2) ## a fatia sozinha tomba e mostra o caracol
 ## o molhado estraga o crocante que encosta nele
 enum {SECO, MOLHADO, CROCANTE}
@@ -28,6 +29,24 @@ static func murchas(ps: Array) -> Array: ## as crocantes que encostam em algo mo
 	return ps.filter(func(d: Dictionary) -> bool: return d.get("classe", 0) == CROCANTE and ps.any(func(o: Dictionary) -> bool: return o.get("classe", 0) == MOLHADO and encosta(d, o)))
 static func quentes(ps: Array) -> Array: ## os meios ovos longe do gelo
 	return ps.filter(func(d: Dictionary) -> bool: return d.tipo == "ovo" and not ps.any(func(o: Dictionary) -> bool: return o.tipo == "pinguim" and encosta(d, o)))
+const ABERTAS := ["milho", "kiwi", "colherzinha"] ## nada pousa em cima delas
+## os pedacos de pao de queijo fora do vapor. So conta quem esta em cima do pote quente, e cada pao da tira precisa estar sobre ele
+static func frias(ps: Array) -> Array:
+	return ps.filter(func(d: Dictionary) -> bool: return d.tipo == "pao_de_queijo" and not ps.any(func(o: Dictionary) -> bool: return o.tipo == "creme_de_abobora" and _no_vapor(d, o)))
+static func _no_vapor(d: Dictionary, o: Dictionary) -> bool:
+	if d.c != o.c or d.base != o.base + o.alt: return false
+	var deitada: bool = d.pw >= d.ph
+	for k in maxi(d.pw, d.ph) / 2: # um pao por vez
+		var p: Vector2i = d.pos + (Vector2i(k * 2, 0) if deitada else Vector2i(0, k * 2))
+		if p.x >= o.pos.x + o.pw or o.pos.x >= p.x + 2 or p.y >= o.pos.y + o.ph or o.pos.y >= p.y + 2: return false
+	return true
+func _esfriaria(d: Dictionary, c: int, p: Vector2i, w: int, h: int, base: int) -> bool: ## pao de queijo posto ali ficaria fora do vapor? O pote e a maior peca: quando chega a vez do pao, ele ja tem lugar
+	if d.get("tipo", "") != "pao_de_queijo": return false
+	var q := {"c": c, "pos": p, "pw": w, "ph": h, "base": base, "alt": d.alt}
+	for id: Variant in pecas:
+		var o: Dictionary = pecas[id]
+		if o.tipo == "creme_de_abobora" and _no_vapor(q, {"c": o.c, "pos": o.pos, "pw": o.w, "ph": o.h, "base": o.base, "alt": o.alt}): return false
+	return true
 func _molharia(d: Dictionary, c: int, p: Vector2i, w: int, h: int, base: int) -> bool: ## posta ali, d encostaria em quem nao deve?
 	var k: int = d.get("classe", 0)
 	if k == SECO: return false
@@ -46,7 +65,7 @@ func cabe(id: Variant, c: int, p: Vector2i, w: int, h: int, alt: int) -> int:
 		if k == id: continue
 		var a: Dictionary = pecas[k]
 		if _toca(a, c, p, w, h):
-			if plana: return -1
+			if plana or a.tipo in ABERTAS: return -1
 			if a.fragil and not (pecas.has(id) and pecas[id].fragil) and not _novo_fragil: return -1
 			base = maxi(base, a.base + a.alt)
 	if base > 0 and base + alt > max_alt + 2: return -1
@@ -72,7 +91,7 @@ func altos() -> Array: ## quem impede a tampa de fechar
 
 ## completa o que falta. ps: [{id, w, h, alt, fragil, classe}] -> {id: {c, pos, pw, ph, base, rot}} ou {} se nao achar
 ## limite = encaixes testados: cerca de 1 ms a cada mil. Sem ele, um caso ruim congelaria a tela por segundos
-## seco = so vale arrumacao em que nada crocante encosta em nada molhado
+## seco = so vale arrumacao que respeita a regra do dia: nada crocante encosta em nada molhado, e todo pao de queijo fica no vapor
 var _seco := false
 func resolve(ps: Array, limite := 6000, seco := false) -> Dictionary:
 	if plana:
@@ -110,7 +129,7 @@ func _res(l: Array, i: int, r: Dictionary, lim: Array, desde: int) -> bool:
 				for x in int(comps[c].colunas) - w + 1:
 					var b := testa(d.id, c, Vector2i(x, y), w, h, d.alt, d.fragil)
 					var k := b * 100000 + lugares.size()
-					if b >= 0 and b + d.alt <= max_alt and k >= desde and not (_seco and _molharia(d, c, Vector2i(x, y), w, h, b)): vagas.append(k)
+					if b >= 0 and b + d.alt <= max_alt and k >= desde and not (_seco and (_molharia(d, c, Vector2i(x, y), w, h, b) or _esfriaria(d, c, Vector2i(x, y), w, h, b))): vagas.append(k)
 					lugares.append([c, x, y, w, h, rot])
 	lim[0] -= lugares.size()
 	vagas.sort()
@@ -118,7 +137,7 @@ func _res(l: Array, i: int, r: Dictionary, lim: Array, desde: int) -> bool:
 		if lim[0] < 0: return false
 		var v: Array = lugares[k % 100000]
 		var p := Vector2i(v[1], v[2])
-		r[d.id] = {"c": v[0], "pos": p, "pw": v[3], "ph": v[4], "base": poe(d.id, v[0], p, v[3], v[4], d.alt, d.fragil, d.get("classe", SECO)), "rot": v[5]}
+		r[d.id] = {"c": v[0], "pos": p, "pw": v[3], "ph": v[4], "base": poe(d.id, v[0], p, v[3], v[4], d.alt, d.fragil, d.get("classe", SECO), d.get("tipo", "")), "rot": v[5]}
 		var igual: bool = i + 1 < l.size() and l[i + 1].w == d.w and l[i + 1].h == d.h and l[i + 1].alt == d.alt and l[i + 1].fragil == d.fragil
 		if _res(l, i + 1, r, lim, k if igual else 0): return true # pecas iguais em ordem: trocar uma pela outra nao e outra tentativa
 		tira(d.id); r.erase(d.id)

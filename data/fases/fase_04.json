@@ -1,0 +1,11 @@
+{
+ "id": 4, "idade": 7, "titulo": "Dia de frio", "roteiro": "etapas_frio", "conquista": "DIA_DE_FRIO",
+ "altura_max": 3,
+ "lancheiras": ["tres", "colunas", "quatro"],
+ "alimentos": [["pao_de_queijo", 1], ["creme_de_abobora", 1], ["milho", 1], ["kiwi", 2], ["queijo_branco", 4], ["colherzinha", 1], ["cha_de_maca", 1]],
+ "transformacao_principal": "pao_de_queijo",
+ "precisa_dividir": ["tres", "quatro", "colunas"],
+ "volta": {"inesperado": "dente_no_envelope", "objeto": "cartao"},
+ "sujeira": "creme de abobora", "janela": "dia_de_frio",
+ "novidades": ["forno", "puxa-puxa", "amassar", "debulhar", "torcer", "em cima do quente"]
+}

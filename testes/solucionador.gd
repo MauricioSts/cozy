@@ -34,6 +34,7 @@ func forma(tipo: String, n := 0) -> Vector3i:
 	if tipo == "banana": return Grade.forma_banana(n)
 	if tipo == "mexerica": return Grade.forma_gomos(n)
 	if tipo == "rolinho": return Grade.forma_rolo(n)
+	if tipo == "pao_de_queijo": return Grade.forma_paes(n)
 	return Vector3i(al[tipo].celulas[0], al[tipo].celulas[1], al[tipo].altura)
 func peca(tipo: String, ini := 0, fim := 0) -> Dictionary:
 	var s := forma(tipo, fim - ini)
@@ -57,7 +58,7 @@ func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 		var d := peca(x[0], int(x[5]) if x.size() > 5 else 0, int(x[6]) if x.size() > 5 else 0)
 		var r := int(x[4]) % 2 == 1
 		d.merge({"c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "pw": d.h if r else d.w, "ph": d.w if r else d.h, "rot": int(x[4])})
-		d.base = g.poe(ps.size(), d.c, d.pos, d.pw, d.ph, d.alt, d.fragil, d.classe)
+		d.base = g.poe(ps.size(), d.c, d.pos, d.pw, d.ph, d.alt, d.fragil, d.classe, d.tipo)
 		if d.base < 0 or d.base + d.alt > g.max_alt: print("FALHA nao cabe: ", nl, " ", x); return false
 		ps.append(d)
 	var tem := {}
@@ -77,7 +78,7 @@ func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 			if x[0] != seg and al[x[0]].altura > 0:
 				for i in int(x[1]): q.append(peca(x[0]))
 		for i in q.size(): q[i].id = i
-		var r := g2.resolve(q, 60000, true)
+		var r := g2.resolve(q, 60000 if int(f.id) < 4 else 6000, true) # do quarto dia em diante, o mesmo limite do jogo
 		if r.is_empty(): continue
 		for d: Dictionary in q: d.merge(r[d.id])
 		sozinho[k] = Gostos.conta(nl, q, n, true).keys()
@@ -105,6 +106,15 @@ func _frouxa(f: int, nl: String, ps: Array, n: int) -> String:
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica": d.pos.y += 1 if d.ini == 0 else -1), ["guarda_chuva"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica" and d.ini > 0: d.pos.x += 2), ["lagartas"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica" and d.ini == 0: d.c = 1), ["metade"])
+	elif f == 4:
+		r += vale.call(sem.call("creme_de_abobora"), ["quentinho"])
+		r += vale.call(sem.call("pao_de_queijo"), ["quentinho", "janelinha"])
+		r += vale.call(sem.call("milho"), ["bicicleta"])
+		var chao: Array = copia.call(func(d: Dictionary) -> void: if d.tipo == "pao_de_queijo" and d.ini == 0: d.base = 0; d.c = 0) # so uma tira fora do pote
+		r += vale.call(chao, ["quentinho", "janelinha"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "pao_de_queijo" and d.fim == 5: d.pos.x -= 2), ["janelinha"]) # a janelinha fechou
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "queijo_branco" and d.pos.x == 0: d.pos.y = 0), ["amarelinha"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "kiwi" and d.pos.y > 0: d.c = 1), ["bicicleta"])
 	else:
 		r += vale.call(sem.call("pinguim"), ["fresquinho", "ventiladores"]) # sem ele, o quarto dele tambem precisa de ventilador
 		r += vale.call(sem.call("rolinho"), ["caracois", "ventiladores", "picole"])
@@ -135,7 +145,7 @@ func _busca(g: Grade, ps: Array, i: int, maximo: int, nos: Array, desde: int) ->
 			var h: int = d.h if r == 0 else d.w
 			for y in int(g.comps[c].linhas):
 				for x in int(g.comps[c].colunas):
-					var b := g.poe(i, c, Vector2i(x, y), w, h, d.alt, d.fragil, d.classe)
+					var b := g.poe(i, c, Vector2i(x, y), w, h, d.alt, d.fragil, d.classe, d.tipo)
 					if b < 0: continue
 					var k := b * 100000 + c * 10000 + r * 1000 + y * 20 + x
 					if k >= desde and b + d.alt <= g.max_alt and not g._molharia(d, c, Vector2i(x, y), w, h, b): t += _busca(g, ps, i + 1, maximo - t, nos, k if igual else 0)
