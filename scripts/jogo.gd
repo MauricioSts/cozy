@@ -2,6 +2,7 @@ class_name Jogo extends Node3D
 ## Monta a cozinha, conduz as 12 etapas e guarda o estado da fase.
 const INCL := Vector3(0, 21.5, 9.5)
 const EST := {"abrir": [Vector3(0, 0, 0.2), 23.0], "bancada": [Vector3(-8.9, 0, -0.2), 26.5], "preparo": [Vector3(-7.4, 0, -0.25), 25.0], "escolha": [Vector3(-10.3, 0, -1.2), 30.0], "balcao": [Vector3(-3.9, 0, -0.35), 27.0], "enfeite": [Vector3(-3.7, 0, 0.2), 25.6],
+	"travessa": [Vector3(-8.7, 0, -3.7), 17.0], "mexerica": [Vector3(-13.0, 0, 1.5), 16.5], "moringa": [Vector3(-14.2, 0, -1.2), 21.5],
 	"mochila": [Vector3(14.0, 0, -1.1), 30.0], "sobras": [Vector3(-2.2, 0, 0.3), 23.0], "pia": [Vector3(-36.6, 0, 0.2), 25.0], "escorre": [Vector3(-23.5, 0, -3.0), 26.0]}
 const ESC := Vector3(-23.5, 0, -4.4) ## escorredor: encostado na parede, deixa a frente do balcao livre para a lancheira passar
 const JANELA := Vector3(1.0, 9.0, -8.1)
@@ -164,17 +165,23 @@ func _vigia_gpu(dt: float) -> void:
 		escala()
 ## 0 = manha, 0.55 = meio da tarde, 0.8 = por do sol, 1 = noite
 var agora := 0.0 ## 0 = manha, 0.76 = ela chegou, 1 = noite
+## quanto chove agora, 0 a 1: so depende do dia e da hora, para valer igual ao retomar um dia salvo
+func chuva(h := agora) -> float: return 1.0 - smoothstep(0.30, 0.44, h) if fase.janela == "chuva_que_passa" else 0.0
+func arco_iris(h := agora) -> float: return smoothstep(0.46, 0.56, h) * (1.0 - smoothstep(0.72, 0.84, h)) if fase.janela == "chuva_que_passa" else 0.0
 func hora(h: float) -> void:
 	agora = h
+	var ch := chuva(h)
 	ceu.set_shader_parameter("hora", h)
+	ceu.set_shader_parameter("chuva", ch); ceu.set_shader_parameter("arco", arco_iris(h))
 	casa.hora(h)
 	sol.rotation = Vector3(lerpf(-0.95, -0.62, clampf(h, 0, 1)), lerpf(-0.62, 0.85, h), 0)
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))
+	c = c.lerp(Color(0.80, 0.88, 1.0), ch * 0.8) # nublado: a luz e fria e vem de todo lado
 	sol.light_color = c
-	sol.light_energy = (2.07 - 1.98 * smoothstep(0.82, 1.0, h)) * _k_sol * (1.0 if rico() else 0.44)
+	sol.light_energy = (2.07 - 1.98 * smoothstep(0.82, 1.0, h)) * _k_sol * (1.0 if rico() else 0.44) * (1.0 - 0.72 * ch)
 	var e := amb.environment
 	# com a luz ambiente vindo do ceu, quem manda e a energia do fundo (ambient_light_energy nao tem efeito)
-	e.background_energy_multiplier = (0.71 - 0.07 * smoothstep(0.62, 0.8, h) - 0.53 * smoothstep(0.82, 1.0, h)) * _k_amb * (1.0 if rico() else 1.24 + 0.5 * smoothstep(0.84, 1.0, h))
+	e.background_energy_multiplier = (0.71 - 0.07 * smoothstep(0.62, 0.8, h) - 0.53 * smoothstep(0.82, 1.0, h)) * _k_amb * (1.0 if rico() else 1.24 + 0.5 * smoothstep(0.84, 1.0, h)) * (1.0 - 0.10 * ch)
 	# o Compatibility (web) nao comprime os claros: menos sol e menos exposicao para chegar na mesma imagem
 	var tarde := smoothstep(0.5, 0.78, h) # a luz da tarde ja e quente: menos saturacao, para a madeira nao virar laranja
 	e.adjustment_saturation = 1.25 - 0.17 * tarde if rico() else 0.92 - 0.06 * tarde
@@ -314,6 +321,7 @@ func _process(dt: float) -> void:
 	_vigia_gpu(dt)
 	mao.atualiza(dt)
 	if guia.has("segue") and is_instance_valid(guia.no): guia["de"] = etapas.meio_de(guia.no)
+	if guia.has("marca") and is_instance_valid(guia.no): guia["de"] = guia.no.call("marca", guia.marca) # um ponto da peca, onde quer que ela esteja
 	var im: Array[Vector2] = []
 	if guia.has("de"): im.append(na_tela(guia.de))
 	if guia.has("para"): im.append(na_tela(guia.para))

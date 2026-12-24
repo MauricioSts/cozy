@@ -199,9 +199,15 @@ func acende(v: float, s: float) -> void:
 	t.tween_property(_bulbo, "emission_energy_multiplier", v * 6.0, s)
 ## o relogio, a luz da janela e a cortina seguem a hora do dia (0 = manha, 0.76 = ela chegou, 1 = noite)
 func hora(h: float) -> void:
+	var ch := j.chuva(h)
+	if h < 0.6 and (ch > 0.0 or lampada.visible): # dia escuro: a luz fica acesa ate a chuva passar
+		lampada.visible = ch > 0.02
+		lampada.shadow_enabled = false # o sol ja faz a sombra: duas pesariam na placa sem se notar
+		lampada.light_energy = 3.4 * ch
+		_bulbo.emission_energy_multiplier = 5.0 * ch
 	var r := lerpf(6.6, 17.5, (h - 0.10) / 0.66) if h < 0.76 else lerpf(17.5, 20.2, (h - 0.76) / 0.21)
 	_ph.rotation.z = -TAU * r / 12.0; _pm.rotation.z = -TAU * r
 	var fora := Color(0.80, 0.90, 1.0).lerp(Color(1.0, 0.72, 0.48), smoothstep(0.5, 0.80, h)).lerp(Color(0.30, 0.38, 0.72), smoothstep(0.84, 1.0, h))
 	janela_luz.light_color = fora
-	janela_luz.light_energy = 0.42 + 0.22 * smoothstep(0.84, 1.0, h) ## a noite sobra o luar
-	for c in _cort: c.set_shader_parameter("luz", Color(1.0, 0.90, 0.72).lerp(Color(1.0, 0.62, 0.36), smoothstep(0.5, 0.80, h)).lerp(Color(0.10, 0.12, 0.24), smoothstep(0.84, 1.0, h)))
+	janela_luz.light_energy = 0.42 + 0.22 * smoothstep(0.84, 1.0, h) + 0.16 * ch ## a noite sobra o luar
+	for c in _cort: c.set_shader_parameter("luz", Color(1.0, 0.90, 0.72).lerp(Color(0.62, 0.68, 0.76), ch).lerp(Color(1.0, 0.62, 0.36), smoothstep(0.5, 0.80, h)).lerp(Color(0.10, 0.12, 0.24), smoothstep(0.84, 1.0, h)))

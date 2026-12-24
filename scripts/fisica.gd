@@ -30,7 +30,7 @@ static func oca(m: Mesh) -> Shape3D:
 	return f
 static var _cache := {}
 static func _formas(n: Node3D) -> Array: ## [[forma, transformacao local]]
-	if n is Banana: return (n as Banana).formas()
+	if n.has_method("formas"): return n.call("formas") # comida feita aqui sabe do seu proprio corpo
 	var r: Array = []
 	var l: Array = n.find_children("*", "MeshInstance3D", true, false)
 	if n is MeshInstance3D: l.append(n)

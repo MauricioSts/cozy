@@ -318,6 +318,7 @@ func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, co
 		usadas[d.id] = true
 		if not posta.is_empty(): continue
 		var q := {"c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "base": 0, "pw": d.w if rot % 2 == 0 else d.h, "ph": d.h if rot % 2 == 0 else d.w}
+		q.base = maxi(0, e.grade.testa(d.id, q.c, q.pos, q.pw, q.ph, d.alt, d.fragil)) # em cima de outra, mira mais alto
 		return {"no": d.no, "de": e.meio_de(d.no), "para": e.mundo(q) + Vector3(0, 0.2, 0), "gira": posmod(rot - int(d.rot), 4)}
 	return {"botao": true}
 var _tri := {}

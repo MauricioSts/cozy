@@ -9,6 +9,25 @@ N_BATATA,batata-doce,sweet potato
 N_IOGURTE,iogurte,yogurt
 N_COCO,água de coco,coconut water
 N_BANANA,banana,banana
+N_SANDUICHE,sanduíche,sandwich
+N_PALITINHO,palitinho,skewers
+N_MEXERICA,mexerica,tangerine
+N_AGUA,água da moringa,water from the clay jug
+RECHEIO,"Ponha o recheio no pão, na ordem que quiser","Fill the bread, in any order you like"
+RECHEIO2,Mais recheio? Ou feche com a outra fatia,More filling? Or close it with the other slice
+FECHA_PAO,Feche com a outra fatia,Close it with the other slice
+SEM_RECHEIO,Pão com pão ela não come,She won't eat bread on bread
+SERRA,Corte ao meio: vá e venha com a faca,"Cut it in half: back and forth with the knife"
+ESPETA,Leve o palito até uma uva ou um queijinho,Bring the stick to a grape or a cheese cube
+ESPETA2,"Quatro em cada palito, na ordem que quiser","Four on each stick, in any order"
+DESFAZ_PALITO,Tirar o último,Take the last one off
+DESCASCA_M,Puxe a casca para fora,Pull the peel outwards
+ABRE_GOMOS,Abra os gomos,Open up the segments
+SEPARA,Toque entre dois gomos para separar,Tap between two segments to split them
+DESFAZ_GOMOS,Juntar os gomos,Put segments back
+MURCHOU,"Encostou no molhado, a maçã murchou.",It touched something wet and the apple went soggy.
+MORINGA,Segure a moringa sobre a garrafinha,Hold the clay jug over the bottle
+MEIAS,As meias secas vão no meio,The dry socks go in the middle
 CORTADOR,Leve o cortador até a batata-doce e solte,Bring the cutter to the sweet potato and let go
 APARAS,As aparas vão para a composteira,Scraps go in the compost bowl
 IOGURTE,Segure o pote grande sobre o potinho,Hold the big jar over the little pot

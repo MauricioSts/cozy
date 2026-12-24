@@ -920,7 +920,9 @@ func mundo(d: Dictionary) -> Vector3:
 func dims(d: Dictionary) -> Vector2i: return Vector2i(d.w, d.h) if d.rot % 2 == 0 else Vector2i(d.h, d.w)
 func onde(d: Dictionary) -> Dictionary: ## encaixe mais proximo da mao
 	var g: Vector3 = (d.no as Node3D).global_position
-	var p: Vector3 = j.cx.global_transform.affine_inverse() * (m.plano(0.4) + (g - m.plano(g.y)).limit_length(1.0)) ## cai onde a mao aponta
+	var des := (g - m.plano(g.y)).limit_length(1.0)
+	var mira := func(b: int) -> Vector3: return j.cx.global_transform.affine_inverse() * (m.plano(0.4 + b * 0.4) + des) ## cai onde a mao aponta, contando a altura em que vai pousar
+	var p: Vector3 = mira.call(0)
 	var s := dims(d)
 	for c in j.fase.compartimentos.size():
 		var k: Dictionary = j.fase.compartimentos[c]
@@ -930,10 +932,11 @@ func onde(d: Dictionary) -> Dictionary: ## encaixe mais proximo da mao
 		var cen := Vector2((p.x - x0) / CEL - s.x / 2.0, (p.z - z0) / CEL - s.y / 2.0)
 		var melhor := {}
 		var md := 2.3
-		for y in range(floori(cen.y) - 1, floori(cen.y) + 3):
+		for y in range(floori(cen.y) - 1, floori(cen.y) + 5):
 			for x in range(floori(cen.x) - 1, floori(cen.x) + 3):
 				var b := grade.testa(d.id, c, Vector2i(x, y), s.x, s.y, d.alt, d.fragil)
-				var dist := Vector2(x, y).distance_to(cen) + b * 0.25
+				var sobe: Vector3 = mira.call(maxi(b, 0)) - p # em cima de outra peca, o mesmo ponto da tela fica mais perto de quem olha
+				var dist := Vector2(x, y).distance_to(cen + Vector2(sobe.x, sobe.z) / CEL) + b * 0.25
 				if b >= 0 and dist < md: md = dist; melhor = {"c": c, "pos": Vector2i(x, y), "base": b, "pw": s.x, "ph": s.y, "ok": true}
 		if not melhor.is_empty(): return melhor
 		return {"c": c, "pos": Vector2i(clampi(roundi(cen.x), 0, maxi(0, int(k.colunas) - s.x)), clampi(roundi(cen.y), 0, maxi(0, int(k.linhas) - s.y))), "base": 0, "pw": s.x, "ph": s.y, "ok": false}
@@ -1233,6 +1236,7 @@ func parte(d: Dictionary, k: int, guarda := true) -> Array: ## vale para tudo o 
 	b.queue_free()
 	if guarda: historico.append([d.ini, d.fim, novas, d.id, d.tipo])
 	return novas
+var casa_tira := Vector3(-7.2, 0.3, 0.5) ## onde a comida que se divide espera, inteira
 func cola() -> void: ## desfaz o ultimo corte
 	var h: Array = historico.pop_back()
 	for id: int in h[2]:
@@ -1241,7 +1245,7 @@ func cola() -> void: ## desfaz o ultimo corte
 			pecas.erase(d); (d.no as Node3D).queue_free()
 	var n := pedaco(h[4], h[0], h[1])
 	j.add_child(n)
-	n.position = Vector3(-7.2, 0.3, 0.5)
+	n.position = casa_tira
 	var f := forma(h[4], h[0], h[1])
 	var e := nova(h[4], n, f.x, f.y, f.z, n.position)
 	e.ini = h[0]; e.fim = h[1]
@@ -1413,7 +1417,7 @@ func _emperra() -> void: ## a tampa bate numa comida alta, volta, e a peca sai p
 func rearranja(alt := []) -> void: ## volta para a arrumacao; alt = pecas que saem sozinhas
 	j.vai("balcao")
 	for d in pecas:
-		if d.id in alt: sai(d); pousa(d.no, d.espera, 1.8, 0.5); await espera(0.3)
+		if d.id in alt: sai(d); pousa(d.no, d.espera, 1.8, 0.5); await espera(0.72) # uma de cada vez: a proxima escolhe lugar vendo onde a anterior ficou
 	await espera(0.5)
 	await arranja()
 	j.vai("abrir")
@@ -1733,13 +1737,13 @@ func dia() -> void:
 	Som.tema("tema_dia")
 	var t := j.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_method(j.hora, 0.10, 0.76, 11.5)
-	Som.laco("amb_passaros", 0.9)
+	ambiente(0)
 	await espera(3.4)
 	Som.toca("sino", 0.8)
 	j.set_meta("sobras", await monta_sobras(true))
 	await espera(1.1)
 	for i in 6: Som.toca("lapis", 0.45 + 0.08 * (i % 3)); await espera([0.24, 0.30, 0.52][i % 3])
-	Som.laco("amb_passaros", 0.25); Som.laco("amb_mar", 1.0)
+	ambiente(1)
 	await espera(4.0)
 	Som.toca("porta", 0.9)
 	await espera(0.9)
@@ -1747,9 +1751,13 @@ func dia() -> void:
 	await espera(1.0)
 	ela_volta()
 	Som.toca("mochila_chao", 0.9)
-	Som.laco("noite", 0.18)
+	ambiente(2)
 	await espera(0.5)
 	_passeando = false
+func ambiente(q: int) -> void: ## o som la fora: 0 = ela saiu, 1 = depois do recreio, 2 = ela chegou
+	if q == 0: Som.laco("amb_passaros", 0.9)
+	elif q == 1: Som.laco("amb_passaros", 0.25); Som.laco("amb_mar", 1.0)
+	else: Som.laco("noite", 0.18)
 func ela_foi() -> void:
 	for n: Node3D in [j.mochila, j.cx, garrafa, trouxa]: # foi tudo com ela
 		if is_instance_valid(n): n.visible = false
@@ -1769,7 +1777,8 @@ func ela_volta() -> void:
 	for n: Variant in [j.mochila, j.cx, garrafa, trouxa]: # a trouxa ja se desfez: o guardanapo foi para a roupa suja
 		if is_instance_valid(n): (n as Node3D).visible = true
 	if is_instance_valid(garrafa): (garrafa.get_node("agua") as Agua).nivel = 0.07
-	if not bilhete: return
+	if bilhete: volta_bilhete()
+func volta_bilhete() -> void:
 	bilhete.reparent(j.mochila, false)
 	bilhete.transform = Transform3D((Basis(Vector3.RIGHT, PI / 2 - 0.24) * Basis(Vector3.UP, 0.09)).scaled(Vector3.ONE * 0.46), Vector3(0.45, 4.72, 2.95))
 	var c := Pecas.placa(load("res://arte/ad_coracao.png"), Vector2(2.0, 2.0))
@@ -1927,7 +1936,7 @@ func lavar() -> void:
 			pula(c, bowl.position + Vector3(randf_range(-0.5, 0.5), 0.5, randf_range(-0.5, 0.5)), randf_range(1.0, 1.8), randf_range(0.35, 0.6)).tween_callback(c.queue_free)
 			far += 1
 	if far > 0: Som.toca_em("polvilho", j.lado(bowl.position), 0.35, 1.3); await espera(0.45)
-	Plataforma.conquista("RASPOU_O_POTE")
+	if pote: Plataforma.conquista("RASPOU_O_POTE")
 	# a lancheira aberta escorrega pelo balcao ate a cuba, com a tampa e o potinho dentro
 	leva_tigela(Vector3(-10.6, 0, -4.9), 0.8)
 	esp = Node3D.new(); j.add_child(esp)
@@ -2359,7 +2368,8 @@ func refaz() -> void: ## tudo o que se prepara de manha, ja pronto sobre o balca
 	j.add_child(b); b.position = Vector3(-7.2, 0.3, 0.5)
 	var d := nova("banana", b, 9, 3, 2, b.position); d.ini = 0; d.fim = 9
 	faca = mesa.get("faca")
-func resolve_tudo() -> Dictionary: return grade.resolve(pecas.map(func(x: Dictionary) -> Dictionary: return {"id": x.id, "w": x.w, "h": x.h, "alt": x.alt, "fragil": x.fragil}))
+static func medidas(d: Dictionary) -> Dictionary: return {"id": d.id, "w": d.w, "h": d.h, "alt": d.alt, "fragil": d.fragil, "classe": d.classe}
+func resolve_tudo() -> Dictionary: return grade.resolve(pecas.map(medidas))
 func arruma(n: int) -> void:
 	Som.ligado = false
 	for t: Trava in j.travas: t.abre(true)

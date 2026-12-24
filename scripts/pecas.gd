@@ -2,7 +2,22 @@ class_name Pecas extends RefCounted
 ## Carrega as pecas do Blender (GLB + texturas do bake) e guarda em cache.
 static var _malhas := {}
 static var _mats := {}
+## formas provisorias, ate a peca do Blender chegar: nome -> [tamanho, cor, altura da origem]
+const PROVISORIO := {"pao_meia": [Vector3(1.72, 0.24, 2.28), Color(0.93, 0.80, 0.55), 0.0], "queijo_meia": [Vector3(1.68, 0.07, 2.16), Color(0.98, 0.80, 0.30), 0.0],
+	"tomate_meia": [Vector3(1.68, 0.11, 2.10), Color(0.86, 0.22, 0.14), 0.0], "alface_meia": [Vector3(1.78, 0.12, 2.38), Color(0.48, 0.72, 0.24), 0.0],
+	"uva_meia": [Vector3(0.62, 0.34, 0.85), Color(0.42, 0.16, 0.36), 0.15], "queijo_cubo": [Vector3(0.52, 0.52, 0.52), Color(0.98, 0.84, 0.45), 0.26],
+	"palito": [Vector3(3.5, 0.09, 0.09), Color(0.80, 0.62, 0.38), 0.045], "gomo": [Vector3(0.58, 0.70, 1.12), Color(0.96, 0.55, 0.12), 0.70],
+	"maca0": [Vector3(1.10, 0.34, 1.10), Color(0.90, 0.72, 0.42), 0.0], "maca1": [Vector3(1.10, 0.34, 1.10), Color(0.92, 0.75, 0.46), 0.0], "maca2": [Vector3(1.10, 0.34, 1.10), Color(0.88, 0.70, 0.40), 0.0],
+	"moringa": [Vector3(2.4, 3.0, 2.4), Color(0.72, 0.38, 0.22), 0.0], "pires": [Vector3(2.5, 0.16, 2.5), Color(0.92, 0.93, 0.90), 0.0], "travessa": [Vector3(4.4, 0.08, 3.7), Color(0.94, 0.94, 0.90), 0.0],
+	"pao_forma": [Vector3(3.0, 2.0, 2.2), Color(0.76, 0.50, 0.26), 0.0], "meias": [Vector3(1.6, 0.5, 1.0), Color(0.90, 0.45, 0.40), 0.0], "casquinha": [Vector3(1.3, 0.22, 0.5), Color(0.70, 0.45, 0.22), 0.0], "sementes": [Vector3(0.5, 0.08, 0.4), Color(0.90, 0.85, 0.70), 0.0]}
+static func _provisoria(nome: String) -> bool: return PROVISORIO.has(nome) and not ResourceLoader.exists("res://arte/%s.glb" % nome)
 static func malha(nome: String) -> Mesh:
+	if not _malhas.has(nome) and _provisoria(nome):
+		var b := BoxMesh.new()
+		b.size = PROVISORIO[nome][0]
+		var st := SurfaceTool.new()
+		st.append_from(b, 0, Transform3D(Basis.IDENTITY, Vector3(0, b.size.y * 0.5 - PROVISORIO[nome][2], 0)))
+		_malhas[nome] = st.commit()
 	if not _malhas.has(nome):
 		var c: Node = (load("res://arte/%s.glb" % nome) as PackedScene).instantiate()
 		var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0] if not c is MeshInstance3D else c
@@ -17,6 +32,7 @@ static func esquece(nome: String) -> void: ## quem so aparece noutro dia
 const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.20, 0.05), "estrela": Color(0.42, 0.20, 0.05), "estrela_mordida": Color(0.42, 0.20, 0.05),
 	"folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03)}
 static func material(nome: String) -> StandardMaterial3D:
+	if not _mats.has(nome) and _provisoria(nome): _mats[nome] = fosco(PROVISORIO[nome][1], 0.6)
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
 		s.albedo_texture = load("res://arte/%s_cor.webp" % nome)
@@ -51,6 +67,8 @@ static func criar(nome: String) -> MeshInstance3D:
 		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/garrafa_normal.webp")})
 		m.material_override.render_priority = 2
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	elif nome.begins_with("maca") and not _provisoria(nome): # cada montinho murcha por sua conta
+		m.material_override = Liquido.mat("maca", {"t_cor": load("res://arte/%s_cor.webp" % nome), "t_normal": load("res://arte/%s_normal.webp" % nome), "t_orm": load("res://arte/%s_orm.webp" % nome)})
 	else: m.material_override = material(nome)
 	return m
 ## plastico com cor, sujeira, espuma e agua
