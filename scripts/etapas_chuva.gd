@@ -144,7 +144,7 @@ func _pousa_camada(n: Recheio, base: Recheio) -> void:
 	_corpo_novo(base)
 	if j.fis.toca(base, base.position + Vector3(0, 0.05, 0), 0.03): # montado rente a tigela, o recheio que sobra para fora bateria nela
 		pousa(base, MESA_PAO.pao_a, 0.4, 0.3)
-		await espera(0.34)
+		await espera(0.42)
 		_corpo_novo(base)
 ## a faca vai e vem na linha do meio, desce aos poucos e solta farelo
 func _serra(base: Recheio) -> void:

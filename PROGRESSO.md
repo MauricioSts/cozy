@@ -103,7 +103,7 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 
 ## Medidas da versão 0.3.0 (vídeo integrado AMD, 1280 × 800, nível médio)
 - Dia de chuva, nas quatro etapas mais pesadas (preparar, encaixar, volta e guardar): média de 16,5 ms por quadro. De 8,4 mil quadros, um passou de 25 ms (30,3 ms, na volta).
-- A peça na mão freia antes do contato e só gira onde há espaço (`_freia` em `fisica.gd`, `vira_na_mao` em `etapas.gd`). Com um robô desajeitado e o fiscal olhando 60 vezes por segundo, os cruzamentos de um instante caíram de uns dois por partida para um em 14 partidas. O tempo de encaixar tudo não mudou.
+- A peça na mão freia antes do contato e só gira onde há espaço (`_freia` em `fisica.gd`, `vira_na_mao` em `etapas.gd`). Medido só na etapa de encaixar, com um robô desajeitado, o fiscal olhando 60 vezes por segundo e partidas cortadas aos 48 segundos: os cruzamentos de um instante caíram de uns dois por partida para um em 14 partidas (sete em cada dia). O tempo de encaixar tudo não mudou.
 
 ## Medidas da versão 0.2.0 (vídeo integrado AMD, 1280 × 800, nível médio)
 - Média de 16,4 ms por quadro (60 quadros por segundo) nas 12 etapas, igual à da 0.1.0 medida no mesmo dia. De 13,3 mil quadros, um passou de 25 ms (25,8 ms, na etapa 9).

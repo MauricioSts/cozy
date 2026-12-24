@@ -63,7 +63,9 @@ func poe(n: Node3D, som := "mole", massa := 1.0, livre := false, formas: Array =
 	b.body_entered.connect(_bateu.bind(b))
 func tira(n: Node3D) -> void:
 	if not c.has(n): return
-	(c[n].corpo as Node).queue_free()
+	var b: RigidBody3D = c[n].corpo
+	b.collision_layer = 0; b.collision_mask = 0 # ele so sai de verdade no fim do quadro: sem camada, ninguem esbarra no que sobrou
+	b.queue_free()
 	c.erase(n)
 static func _reto(n: Node3D) -> Transform3D: return Transform3D(n.global_basis.orthonormalized(), n.global_position)
 func tem(n: Node3D) -> bool: return c.has(n)
