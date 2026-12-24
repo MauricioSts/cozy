@@ -173,7 +173,7 @@ func hora(h: float) -> void:
 	var ch := chuva(h)
 	ceu.set_shader_parameter("hora", h)
 	ceu.set_shader_parameter("chuva", ch); ceu.set_shader_parameter("arco", arco_iris(h))
-	casa.hora(h)
+	casa.hora(h); Som.chove = ch
 	sol.rotation = Vector3(lerpf(-0.95, -0.62, clampf(h, 0, 1)), lerpf(-0.62, 0.85, h), 0)
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))
 	c = c.lerp(Color(0.80, 0.88, 1.0), ch * 0.8) # nublado: a luz e fria e vem de todo lado

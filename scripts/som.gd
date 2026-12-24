@@ -2,9 +2,9 @@ extends Node
 ## Efeitos com variacao, lacos que seguem a mao, ambiente, frases esparsas e temas.
 ## No navegador tudo toca como amostra e os efeitos de barramento nao existem: a sala ja vem gravada nos arquivos, aqui e so acabamento.
 signal legenda(nome: String)
-const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite"]
+const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite", "chuva"]
 const TEMAS: Array[String] = ["tema_dia", "tema_desenho", "tema_fim"]
-const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0}
+const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0, "chuva": 0.0}
 const LADOS: Array[float] = [-0.35, -0.18, 0.0, 0.18, 0.35]
 const COCO := 4.2 ## segundos do coco.ogg em que a garrafa enche (ver gera_audio2.py)
 const CAUDA := 2.4 ## depois disso, garrafa cheia, em laco
@@ -37,6 +37,10 @@ var _duck := 1.0
 var _silencio := 0.0
 var _cena := 0
 var ligado := false
+var chove := 0.0: ## o som da chuva acompanha a janela, tambem ao retomar um dia salvo
+	set(v):
+		chove = v
+		if ligado: _alvo["chuva"] = 0.9 * v
 var radio := true:
 	set(v):
 		if v and not radio: _prox = 0.5
@@ -166,6 +170,7 @@ func liga() -> void:
 	_amanhece()
 func _amanhece() -> void: # Som sobrevive a troca de cena: sem isto o dia seguinte nascia sem passaros e com lacos presos
 	for n: String in _lacos: _alvo[n] = MANHA.get(n, 0.0)
+	_alvo["chuva"] = 0.9 * chove; _alvo["amb_passaros"] *= 1.0 - chove
 	_onde.clear()
 	_ta = [0.0, 0.0]
 ## tema por cima de tudo: as frases esparsas calam e so voltam depois. tema("") encerra. O arquivo ja nasce do silencio, entao entra inteiro

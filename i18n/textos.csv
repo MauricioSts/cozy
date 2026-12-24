@@ -208,3 +208,51 @@ G_TREM,O trem chegou na hora do recreio!,The train arrived right at recess!
 G_ROSTO,Minha lancheira estava rindo para mim!,My lunchbox was smiling at me!
 G_COMPLETA,Do jeitinho que eu gosto!,Just the way I like it!
 FALTA,Ainda cabe estrela neste cartão.,There's still room for stars on this card.
+SOM_PAO,o pão assenta,the bread settles
+SOM_QUEIJO,queijo macio,soft cheese
+SOM_TOMATE,tomate fresco,fresh tomato
+SOM_ALFACE,a alface estala,the lettuce crackles
+SOM_SERRA,a faca serra o pão,the knife saws the bread
+SOM_ESPETA,a ponta atravessa,the tip slides through
+SOM_PALITINHO,o palitinho pousa,the skewer is set down
+SOM_GOMO,os gomos se separam,the segments pull apart
+SOM_MACA,maçã crocante,crisp apple
+SOM_MURCHA,a maçã murcha,the apple goes soft
+SOM_CHUVA,chuva na janela,rain on the window
+L_CALENDARIO_2,"O círculo vermelho, agora, é do aniversário: cinco anos.",The red circle is for her birthday this time. Five.
+L_REGUA_2,"Dois, três, quatro, cinco. O risco do ano passado ficou lá embaixo.","Two, three, four, five. Last year's line is way down there."
+L_CAPA_2,"Hoje, sim, é dia de capa amarela.",Today really is a yellow raincoat day.
+L_GALOCHA_2,Este ano as galochas vão nos pés certos. Quase sempre.,This year the boots go on the right feet. Most days.
+L_JANELA1_2,Chove desde cedo. A rua da escola virou um riacho.,Rain since dawn. The road to school has turned into a stream.
+L_JANELA2_2,A chuva passou. No recreio vai ter poça para todo mundo.,The rain has stopped. There will be puddles for everyone at recess.
+L_JANELA3_2,"Um arco-íris, bem em cima da escola.","A rainbow, right over the school."
+L_JANELA4_2,O céu limpou. Amanhã dá para secar as galochas.,The sky has cleared. The boots can dry tomorrow.
+L_PLANTA_2,Hoje o bom-dia dela foi para a planta e para a chuva.,Today she said good morning to the plant and to the rain.
+L_CHALEIRA_2,"Dia de chuva. O café, hoje, ainda está quente.","A rainy day. For once, the coffee is still hot."
+L_FRUTEIRA_2,A preferida agora é mexerica. Banana era no ano passado.,Tangerines are the favourite now. Bananas were last year.
+L_MOCHILA_2,Este ano só cabe um pé dela aqui dentro.,This year only one of her feet fits in here.
+L_MORINGA,A moringa era da avó. A água fica fresca o dia inteiro.,The clay jug was her grandmother's. The water stays cool all day.
+L_PAO,"Pão de ontem. Em dia de chuva, ninguém reclama.","Yesterday's bread. On a rainy day, nobody minds."
+L_QUEIJO,Ela espia pelos furinhos antes de comer.,She peeks through the holes before she eats it.
+L_TOMATE,"Tomate, só se estiver escondido no meio do pão.","Tomato, only if it hides in the middle of the bread."
+L_ALFACE,Ela diz que é o cobertor do sanduíche.,She says it's the sandwich's blanket.
+L_MEXERICA,Dá para saber que é época de mexerica pelo cheiro da mão dela.,You can tell it's tangerine season by the smell of her hands.
+L_MEIAS,Um par seco. Ela nunca desviou de uma poça.,A dry pair. She has never once walked around a puddle.
+L_PILHA,"Os desenhos do primeiro ano, todos num ímã só.","The drawings from her first year, all under one magnet."
+L_BARCO,O barco do dia de chuva. Continua na janela.,The boat from the rainy day. Still on the windowsill.
+L_SOBRA_CASQUINHA,A casquinha do pão sempre volta. Sempre.,The crust always comes back. Always.
+L_SOBRA_SEMENTES,Ela guardou as sementes. Quer plantar um pé de mexerica.,She saved the seeds. She wants to grow a tangerine tree.
+L_SOBRA_MACA,"Esta encostou em fruta molhada. Murcha, ela não come.",This one touched wet fruit. She won't eat it soft.
+BARCO,O seu bilhete virou barco. Navegou em todas as poças do pátio.,Your note became a boat. It sailed every puddle in the schoolyard.
+BARCO_JANELA,Ponha o barco na janela,Set the boat on the windowsill
+PEDIDO_2_TRES,A lagarta grande vai na frente e a pequena vai atrás. Maçã não gosta de chuva.,The big caterpillar goes in front and the little one goes behind. Apples don't like rain.
+PEDIDO_2_QUATRO,"Metade é minha, metade é da Bia. Igualzinho. Maçã não gosta de chuva.","Half is mine, half is Bia's. Exactly the same. Apples don't like rain."
+PEDIDO_2_COLUNAS,Um guarda-chuva de mexerica para nós duas. Maçã não gosta de chuva.,One tangerine umbrella for the two of us. Apples don't like rain.
+VOLTA_2_TRES,A lagarta grande carregou a pequena até o outro lado da poça.,The big caterpillar carried the little one across the puddle.
+VOLTA_2_QUATRO,A Bia esqueceu o lanche dela. Então a metade de trás foi da Bia.,Bia forgot her lunch. So the back half was Bia's.
+VOLTA_2_COLUNAS,A gente voltou do pátio num guarda-chuva só. Este braço molhou.,We came back from the yard under one umbrella. This arm got wet.
+TUDO_2,Choveu e eu nem fiquei triste. Foi a minha mãe que arrumou o lanche.,It rained and I wasn't even sad. My mum packed my lunch.
+G_CROCOU,A maçã fez crec-crec no recreio!,The apples went crunch-crunch at recess!
+G_LAGARTAS,Tinha duas lagartas na minha lancheira!,There were two caterpillars in my lunchbox!
+G_METADE,A metade da Bia era igualzinha à minha!,Bia's half was just like mine!
+G_GUARDA_CHUVA,Tinha um guarda-chuva na minha lancheira!,There was an umbrella in my lunchbox!

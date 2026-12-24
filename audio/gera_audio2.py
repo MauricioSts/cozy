@@ -222,6 +222,42 @@ def _(i):# tampa de pote: ar preso + aro
     f=U(225,275);t=T(.2);y=np.sin(2*np.pi*np.cumsum(f*(1+.55*np.exp(-t/.012)))/SR)*(1-np.exp(-t/.0015))*np.exp(-t/.036);return filt(soma((0,y*.9),(.002,bate(U(1.6,2.2),potinho(U(380,460),.05),.45)),(U(.03,.04),bate(2,potinho(425,.035),.1))),*MACIO)
 @ef('rosca',-27,8,.08,1.4)
 def _(i):M=presilha(U(695,895),.026);return filt(soma((0,bate(U(1.2,1.7),M,.7)),(0,ruido(.05,250,2100,.016,.012,1.2)*.22),(U(.014,.022),bate(1.4,M,U(.15,.35)))),*MACIO)
+# ---------------------------------------------------------------- dia de chuva: camadas, palitinho, gomos, maca seca
+@ef('pao',-23.5,6,.09,0.78)
+def _(i):# miolo com ar dentro: o baque e longo e sem ataque; a casca solta dois farelos
+    return filt(soma((0,bate(U(12,16),carne(U(98,122),.075),1.,.06)),(.002,ruido(.10,160,1500,.012,.026,1.3)*.20),(U(.01,.03),farelo(.06,int(U(4,8)),(.6,1.4),900,2600,(1.2,2.))*.16),(U(.07,.09),bate(14,carne(112,.05),U(.10,.2)))),('lp',3000))
+@ef('queijo',-25,6,.08,0.8)
+def _(i):# fatia fina e flexivel: uma ponta encosta antes da outra
+    a=U(.022,.036);return filt(soma((0,bate(U(6,8),carne(U(165,195),.05),.6,.1)),(a,bate(U(8,10),carne(U(140,160),.06),1.,.08)),(.002,ruido(.07,260,1900,.012,.018,1.2)*.17),(a+.01,bolha(U(520,700),.3)*.06)),('lp',3200))
+@ef('tomate',-24,6,.08,0.86)
+def _(i):# rodelas molhadas: tapinhas em seguida e um fio de suco
+    x=[(0,bate(U(6,9),carne(U(140,165),.055),1.,.12)),(0,chuva(.07,70,480,1500,.16,1.2,lambda u:(1-u)**2,am=1.7)),(.003,ruido(.06,300,2100,.006,.018,1.2)*.16)]
+    for k in(1,2):x.append((k*U(.035,.05),bate(U(7,10),carne(U(150,185),.045),U(.25,.5),.1)))
+    return filt(soma(*x),('lp',3600))
+@ef('alface',-25.5,8,.08,1.45)
+def _(i):# folha fresca: nervuras que estalam, sem chiar como papel
+    n=U(.10,.16);return filt(soma((0,farelo(n,int(U(16,26)),(.8,2.2),900,3400,(1.3,2.1),1.5,1.5)*1.3),(0,ruido(n+.03,420,2600,n*.35,.03,1.2)*.26),(U(.01,.02),bate(U(6,8),carne(U(185,215),.04),.35,.1))),('pk',4000,-4,.8),('lp',8200))
+@ef('serra',-26,8,.07,1.12)
+def _(i):# uma passada da faca no pao: os dentes ralam a casca e afundam no miolo
+    n=U(.17,.24);k=N(n);x=filt(rosa(k+500,1.),('hp',320),('lp',3000))[500:];u=np.arange(k)/k;f=U(58,78)*(1+.5*np.sin(np.pi*u));d=np.maximum(0,np.sin(2*np.pi*np.cumsum(f)/SR))**2
+    y=x*(.30+.70*d)*np.sin(np.pi*u**.8)**.9/2;return filt(soma((0,y),(0,ruido(n,150,700,n*.5,.03,1.4)*.30),(.02,farelo(n,int(U(9,16)),(.6,1.6),900,3400,(1.6,1.6))*.42)),('pk',3300,-3,.8),('lp',6800))
+@ef('espeta',-25,8,.07,0.95)
+def _(i):# a ponta passa pela polpa e o pedaco corre na madeira
+    n=U(.05,.08);return filt(soma((0,ruido(n+.03,260,2000,n*.4,.02,1.2)*.42),(0,chuva(n,60,420,1300,.22,1.1,am=2.2)),(n*.8,bate(U(2.2,3.),chapa(U(520,640),.030,6,.9,.5),.55)),(n*.8,bate(7,carne(U(165,190),.045),.5,.1))),('lp',4800))
+@ef('palitinho',-24.5,6,.13,1.05)
+def _(i):# palito carregado assentando na louca esmaltada
+    a=U(.03,.045);return filt(soma((0,bate(U(1.8,2.4),chapa(U(620,740),.040,7,.9,.5),.6)),(0,bate(U(7,9),carne(U(150,175),.055),.8,.1)),(.002,bate(2.2,louca(U(900,1040),.10),.18)),(a,bate(2.,chapa(U(660,780),.032,6,.9,.5),U(.15,.28)))),*MACIO)
+@ef('gomo',-24,8,.08,1.02)
+def _(i):# a pele fina entre dois gomos cede: rasguinho umido e um estalo macio no fim
+    n=U(.06,.09);return filt(soma((0,farelo(n,int(U(12,20)),(1.,2.4),420,2100,(2.2,1.2))*1.1),(0,ruido(n+.03,280,1800,n*.7,.015,1.2)*.22),(n,bate(U(5,7),carne(U(175,205),.05),.8,.1)),(n+.004,bolha(U(560,740),.35)*.16)),('lp',5200))
+@ef('maca',-24.5,8,.07,1.72)
+def _(i):# rodelinhas secas: mais finas e mais agudas que o biscoito, tres ou quatro batendo entre si
+    x=[(0,farelo(U(.03,.05),int(U(9,15)),(.4,1.),1300,4200,(1.1,2.4))*1.1)]
+    for k in range(rg.integers(3,5)):x.append((k*U(.012,.022),bate(U(1.3,1.9),chapa(U(700,980),.024,6,.9,.6),U(.3,.7)*(1-.15*k))))
+    return filt(soma(*x),('pk',3600,-4,.8),('lp',9000))
+@ef('murcha',-25,6,.09,0.74)
+def _(i):# perdeu o estalo: um suspiro que desce e uma gota
+    n=U(.20,.26);t=T(n);f=U(330,390)*(1-.38*t/n);y=np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*(t/n)**.6)**1.5;return filt(soma((0,y*.16),(0,ruido(n,220,1300,n*.3,.07,1.3)*.5),(U(.02,.04),farelo(.08,6,(2,4),350,1000,(1.5,1.5))*.5),(n*.8,bolha(U(480,620),.2)*.16)),('lp',2600))
 # ---------------------------------------------------------------- papel, tecido, adesivo, ziper
 @ef('papel',-27,7,.07,1.75)
 def _(i):n=U(.16,.26);return filt(soma((0,farelo(n,int(U(34,52)),(.5,2.),800,4600,(1.5,2.),1.,1.4)*1.4),(0,ruido(n+.05,300,3300,n*.4,.05,1.2)*.3)),('pk',4200,-3,.7),('lp',12800))
@@ -442,6 +478,18 @@ def _():ogg('amb_mar',mar(N(27),((0,.8),(8.4,1.),(18.2,.9))),-39.5,2,gira=True)
 @la('amb_geladeira')
 def _():
     n=N(10);t=np.arange(n)/SR;h=sum(g*np.sin(2*np.pi*f*t+U(0,6)) for f,g in((60,.7),(120,1.),(120.3,.35),(180,.35),(240,.22),(300,.08)));x=ganho(h)*(1+.08*np.sin(2*np.pi*.2*t))+ganho(filt(rosa(n,1.5),('hp',90),('lp',380),circ=True))*.45;ogg('amb_geladeira',filt(x,('hp',55),('lp',700),circ=True),-42,gira=True)
+@la('chuva')
+def _():# chuva mansa de dentro de casa: chiado macio ao longe, telhado, pingos no vidro e uma calha que goteja
+    n=N(18);onda=np.clip(1+.15*suave(n,.45),.62,1.4);tel=[balcao(U(210,330),.05) for _ in range(8)];vid=[chapa(U(900,1500),.020,5,.9,.7) for _ in range(8)];A=[]
+    for c in(0,1):
+        longe=ganho(filt(rosa(n,1.15),('hp',300),('lp',3600),('pk',900,2,.6),circ=True));t=np.zeros(n);v=np.zeros(n)
+        for _ in range(int(60*n/SR)):poe(t,rg.integers(n),bate(U(3,6),tel[rg.integers(8)],U(.2,1),.3,.07))
+        for _ in range(int(26*n/SR)):poe(v,rg.integers(n),bate(U(1.2,2.2),vid[rg.integers(8)],min((1-rg.random())**(-1/2),4)/4,.4,.04))
+        A.append((longe*1.+ganho(t)*.42)*onda+ganho(v)*.20)
+    b=np.zeros(n);bolhas(b,34,520,1900,.5,.7);g=np.zeros(n);t=.4
+    while t<17.4:
+        poe(g,N(t),bolha(U(640,900),.35,.8)*U(.5,1));t+=U(.55,1.5)
+    A=np.array([filt(c+ganho(b)*.20+ganho(g)*(.07+.05*k),('lp',5600),circ=True) for k,c in enumerate(A)]);ogg('chuva',A,-36,3,nit=1.2,gira=True)
 @la('noite')
 def _():# grilos longe, mar quase nada
     n=N(28);A=np.zeros((2,n))

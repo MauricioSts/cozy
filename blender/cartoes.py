@@ -198,6 +198,114 @@ def tudo():# a mae, do tamanho que a filha ve
     for i in range(9):a=math.pi*(1.03-i*1.06/8);estrela(2.08*math.cos(a),-.06+1.62*math.sin(a),.24 if i%2 else.28,giro=random.uniform(-.2,.2),larg=.06)
     grama();mae(-.28,.42,1.18,((-1.02,-.30),(.52,-.44)));x=-.28;forma([(x-.30,.88),(x-.33,1.20),(x-.16,1.04),(x,1.27),(x+.16,1.04),(x+.33,1.20),(x+.30,.88)],'#D79C1C','#F8D648',.07,.2,.82,.06)
     ela(1.02,-.34,.68,((.58,-.48),(1.52,-.30)));coracao(-1.25,.42,.21);coracao(.80,.62,.17)
+# ---------------------------------------------------------------- dia de chuva, cinco anos
+LAR=('#DD741A','#F8A63E')
+def pingos(evita=(),passo=(.36,.40),x0=-2.4,x1=2.4,y0=-1.2,y1=1.85):# chuva em riscos curtos; evita = [(x,y,a,b)] retangulos onde nao chove
+    j=0;y=y1
+    while y>y0:
+        x=x0+(j%2)*passo[0]*.5
+        while x<x1:
+            u,v=x+random.uniform(-.06,.06),y+random.uniform(-.07,.07)
+            if not any(abs(u-a)<c and abs(v-b)<d for a,b,c,d in evita):traco(reta((u,v),(u-.045,v-random.uniform(.13,.21)),4),random.choice(('#6FA9D8','#4F8FCB','#8DBBE6')),.055,.80,1)
+            x+=passo[0]
+        y-=passo[1];j+=1
+def guarda(x,y,r,cores,borda,alt=1.05,cabo=True,veia=None):# guarda-chuva de gomos: a barra ondulada embaixo, o bico em cima
+    n=len(cores)
+    if cabo:
+        g=.11*r+.05;traco(torto([(x,y+r*.9),(x+.01,y-alt+g)]+[(x+g-g*math.cos(t),y-alt+g-g*math.sin(t))for t in[i/8*math.pi for i in range(9)]],.006),'#6B4425',.075,.92,2,.005)
+    P=lambda f,u:(x+f*r*math.sin(u),y+r*.92*math.cos(u))
+    for i,c in enumerate(cores):
+        a,b=2*i/n-1,2*(i+1)/n-1;U=[k/9*math.pi/2 for k in range(10)];on=[(x+r*(b+(a-b)*k/7),y+.10*r*math.sin(math.pi*k/7))for k in range(1,7)]
+        forma([P(a,u)for u in U][::-1]+[P(b,u)for u in U]+on,borda,c,.075*max(.75,min(1,r)),.9+i*.35,.74,.07)
+        if veia:m=(a+b)/2;traco([P(m,u)for u in U[3:9]],veia,.035,.80,1,.005)
+    traco(reta((x,y+r*.92),(x,y+r*1.08),4),borda,.075,.9,2,.004)
+def maca(x,y,r,cara=True):# rodela de maca seca: aro vermelho e a estrelinha das sementes
+    pinta(el(x,y,r*.92,r*.9,24),'#F8E3AE',.6,.06,.10,.72);traco(torto(el(x,y,r,r*.97),.006),'#C8352B',.085,.88,2);estrela(x,y+(.16*r if cara else 0),.36*r,'#A8743A','#7B4A22',.035)
+    if cara:carinha(x,y-.34*r,r*3.4)
+def maca_seca(x,y,s=1.):# em todo pedido: a maca embaixo do guarda-chuva dela
+    guarda(x,y+.28*s,.50*s,['#3BA396','#F6E9C8','#3BA396','#F6E9C8'],'#23786E',.02,False);traco(reta((x+.30*s,y+.30*s),(x+.31*s,y-.36*s)),'#6B4425',.055,.9,2);maca(x-.02*s,y-.10*s,.27*s)
+def lagarta(P,r,pes=None):# do rabo para a cabeca; cada gomo e um pedaco do corpo
+    for i,(x,y)in enumerate(P):
+        d=(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])if i else(P[1][0]-x,P[1][1]-y);a=math.atan2(d[1],d[0]);f=i==len(P)-1;c,z=math.cos(a),math.sin(a);u,v=(r*1.02,r*1.12)if f else(r*.74,r*1.18)
+        if pes and not f:
+            traco(reta((x,y-r*.9),(x,y-r*1.55),4),'#B5571A',.06,.85,2);pinta(ret(x+.03,y-r*1.62,r*.34,r*.26),pes,.2,.05,.08,.85)
+        forma([(x+p*c-q*z,y+p*z+q*c)for p,q in el(0,0,u,v,22)],LAR[0],LAR[1],.07,.5+i*.5,.76,.06)
+        if not f:traco([(x+p*c-q*z,y+p*z+q*c)for p,q in((0,-v*.55),(.03,0),(0,v*.55))],'#FCE0A8',.035,.85,1,.004)
+    x,y=P[-1]
+    for k in(-1,1):traco(curva([(x+k*r*.35,y+r*.95),(x+k*r*.55,y+r*1.5),(x+k*r*.95,y+r*1.75)],5),'#6B4425',.045,.9,2,.004);traco(el(x+k*r*.95,y+r*1.78,.02,.02,6),'#D8432F',.075,.95,1,.002)
+    carinha(x,y+r*.05,r*4.2)
+def ela_capa(x,y,s,maos=(None,None)):# capa amarela com capuz e galochas vermelhas
+    for d in(-1,1):
+        for i in range(5):a=.7-i*.36;traco(torto(curva([(x+d*.36*s,y+.02*s),(x+d*(.52+.05*math.cos(a))*s,y+(.05+.10*math.sin(a))*s),(x+d*(.57+.13*math.cos(a))*s,y+(-.10+.24*math.sin(a))*s)],6),.008),CAB,.075,.86,2)
+    pinta(el(x,y+.03*s,.42*s,.43*s,26),'#F7CF55',.4,.07,.12,.74);corpo(x,y,s,'#D99A14','#F7CF55',.52)
+    for k in(-.58,-.78,-.98):traco(el(x,y+k*s,.018,.018,8),'#C8452F',.075*s+.01,.96,2,.003)
+    for d in(-1,1):forma(ret(x+d*.18*s,y-1.42*s,.085*s,.13*s),'#A93427','#E0543E',.06,.3,.8,.05)
+    for d,p in zip((-1,1),maos):
+        if p:o=(x+d*.17*s,y-.46*s);braco(x,y,s,d,p);traco(torto(reta(o,(o[0]+(p[0]-o[0])*.66,o[1]+(p[1]-o[1])*.66),9),.008),'#E9B21E',.13*max(s,.8),.86,2)
+    rosto(x,y-.02*s,s*.92);traco(torto(el(x,y+.03*s,.42*s,.44*s,34,-.9,math.pi+.9),.010),'#D99A14',.10,.86,2)
+    for i in range(7):a=.75+i*.27;traco(torto(curva([(x+.29*s*math.cos(a),y+.27*s*math.sin(a)),(x+.24*s*math.cos(a+.15),y+.21*s*math.sin(a+.15))],5),.004),CAB,.07*max(s,.72),.86,2)
+def poca(x,y,a,b=.16):pinta(el(x,y,a*.95,b*.9,30),'#8DBBE6',.05,.05,.11,.72);traco(torto(el(x,y,a,b,40),.012),'#4F8FCB',.075,.82,2)
+def sanduba(x,y,a=.30,b=.34):# metade do sanduiche, com as camadas aparecendo no corte
+    forma(ret(x,y,a,b),'#A8692C','#F6DDA8',.07,.3,.72,.07)
+    for k,c in((-.42,'#6FAE3F'),(-.60,'#D8432F'),(-.78,'#F3C22F')):traco(torto(reta((x-a*.92,y+k*b),(x+a*.92,y+k*b),12),.012),c,.06,.95,2)
+def espeto(x,y,n,passo,em_pe=False,uva=True,r=.11):# palitinho: queijo e uva
+    q=(n-1)/2*passo+r*2.1;e=(lambda k:(x,y+k))if em_pe else(lambda k:(x+k,y));traco(reta(e(-q),e(q)),'#A8742E',.055,.92,2);traco(el(*e(q if not em_pe else-q),.02,.02,8),'#F3B22F',.09,.97,2,.002)
+    for i in range(n):
+        u,v=e((i-(n-1)/2)*passo)
+        if(i%2==0)==uva:forma(el(u,v,r,r*.92,16),'#4B1F4A','#8A3D80',.055,.6,.82,.05)
+        else:forma(ret(u,v,r*.88,r*.88),'#D79C1C','#FBE38A',.05,.3,.8,.05)
+def fila_gomos(x,y,n,r=.12):
+    for i in range(n):u=x+(i-(n-1)/2)*r*1.75;forma(el(u,y,r*.80,r*1.45,18),LAR[0],LAR[1],.05,.6,.8,.05);traco([(u,y-r*.7),(u+.012,y),(u,y+r*.7)],'#FCE0A8',.028,.8,1,.003)
+def girassol(x,y0,y1):# o talo em pe onde as lagartas sobem
+    traco(torto(reta((x,y0),(x+.03,y1),30),.02),'#4F9440',.15,.86,2)
+    for d,y in((1,-.95),(1,.15)):forma([(x+.03,y),(x+d*.22,y+.17),(x+d*.50,y+.16),(x+d*.62,y+.02),(x+d*.36,y-.08)],'#4F9440','#8CC168',.06,.4,.72,.06)
+    for i in range(12):a=i*TAU/12;forma(el(x+.03+.33*math.cos(a),y1+.30*math.sin(a),.10,.10,10),'#E0A21F','#F8D648',.05,.4,.8,.05)
+    pinta(el(x+.03,y1,.20,.19,20),'#7B4A22',.5,.05,.09,.85);carinha(x+.03,y1,1.5,'#FBF4E3')
+def pedido_2_tres():# duas lagartas de mexerica sobem o talo: a grande na frente, a pequena atras
+    pingos(((-1.05,0,.62,2.2),(.98,-.02,1.02,1.12),(-.35,-.42,.45,1.6)));nuvem(1.75,1.52,1.);nuvem(.35,1.58,.8);grama()
+    girassol(-1.05,-1.35,1.36);x=-1.27;r=.165
+    lagarta([(x,-.05+i*.265)for i in range(4)]+[(x+.02,1.02)],r);lagarta([(x,-1.13),(x,-.865),(x+.02,-.57)],r*.96)
+    maca_seca(.98,-.30,1.55);traco(reta((.80,-.86),(.77,-1.33),6),'#C8352B',.06,.88,2);traco(reta((1.12,-.86),(1.16,-1.33),6),'#C8352B',.06,.88,2)
+    flor(2.12,-1.34,'#E0527A');flor(-2.12,-1.33,'#8E63C0')
+def pedido_2_quatro():# a lancheira vista de cima: a fila da Bia igual a fila dela
+    pingos(((-.25,-.18,1.62,1.32),(1.85,-.2,.75,1.5),(-2.02,-.55,.50,.95)));V='#23786E'
+    forma(ret(-.25,-.18,1.42,1.16),V,'#7CC9BD',.12,.5,.60)
+    for y in(.36,-.72):janela(-.95,y,.50,.45,'#FFF6DC');janela(.44,y,.70,.45,'#FFF6DC');sanduba(-1.08,y,.27,.33);maca(-.63,y+.18,.12,False);maca(-.63,y-.18,.12,False);espeto(.44,y+.19,4,.27);fila_gomos(.44,y-.19,4,.10)
+    bia_c,ela_c=(1.80,.50),(1.80,-.78);global COURO
+    COURO=['#6E4128','#A5714C'];rosto(*bia_c,.92)
+    for i in range(13):a=-.35+i*.32;traco(torto(el(bia_c[0]+.34*math.cos(a),bia_c[1]+(.05+.31*math.sin(a)),.078,.078,14),.006),'#221611',.07,.88,2)
+    COURO=[PELE,FUNDO];x,y,s=*ela_c,.92
+    for d in(-1,1):
+        for i in range(6):a=.9-i*.36;traco(torto(curva([(x+d*.30*s,y+.16*s),(x+d*(.44+.05*math.cos(a))*s,y+(.20+.10*math.sin(a))*s),(x+d*(.48+.12*math.cos(a))*s,y+(.06+.24*math.sin(a))*s)],6),.008),CAB,.07,.86,2)
+    rosto(x,y,s)
+    for i in range(8):a=.62+i*.272;traco(torto(curva([(x+.34*s*math.cos(a),y+.33*s*math.sin(a)),(x+.29*s*math.cos(a+.1),y+.29*s*math.sin(a+.1)),(x+.25*s*math.cos(a+.22),y+.255*s*math.sin(a+.22))],5),.004),CAB,.07,.86,2)
+    for d in(-1,1):traco(el(x+d*.345*s,y+.17*s,.025*s,.03*s,8),'#F0B21F',.08,.96,2,.003)
+    maca_seca(-2.02,-.55,.86);nuvem(-1.95,1.42,.8);nuvem(.95,1.50,.9);coracao(-.25,1.32,.20)
+def pedido_2_colunas():# o guarda-chuva: quatro gomos em cima, o palitinho e o cabo
+    pingos(((0,.62,1.78,1.25),(0,-.75,1.45,1.0)));nuvem(-1.95,1.52,.9);nuvem(1.98,1.55,.9);grama()
+    guarda(0,.52,1.55,[LAR[1],'#FBB658',LAR[1],'#FBB658'],LAR[0],.0,False,'#FDE6BC')
+    espeto(0,-.28,4,.33,True,True,.145);traco(torto(reta((0,-.95),(0,-1.30),6),.004),'#A8742E',.06,.9,2)
+    ela_capa(-.72,-.36,.66,((-1.16,-.80),(-.12,-.62)));bia(.74,-.36,.66,((.14,-.62),(1.18,-.80)));maca(-1.72,-.98,.23);maca(1.74,-.98,.23)
+    guarda(-1.72,-.70,.36,['#3BA396','#F6E9C8','#3BA396'],'#23786E',.02,False);guarda(1.74,-.70,.36,['#3BA396','#F6E9C8','#3BA396'],'#23786E',.02,False)
+def volta_2_tres():# a grande leva a pequena por cima da poca
+    pingos(((.1,-.35,1.75,1.15),(-1.93,-.9,.5,.5),(1.95,-.4,.6,1.1)),y0=.1);nuvem(-1.6,1.45,.95);nuvem(.9,1.55,.85);grama();poca(.02,-1.34,1.45,.17)
+    lagarta([(-1.02+i*.40,-.62+.03*math.sin(i*2))for i in range(4)]+[(.66,-.46)],.245,'#C8452F');lagarta([(-.72,-.10),(-.41,-.07),(-.06,.02)],.17)
+    for x,y in((-1.35,-1.02),(-1.22,-.86),(1.18,-1.05),(1.02,-.88)):traco(reta((x,y),(x+.02,y-.12),4),'#4F8FCB',.06,.85,1)
+    coracao(.35,.52,.16);ela_capa(1.98,-.28,.66,((1.52,-.10),(2.36,-.06)));lancheira()
+def volta_2_quatro():# um sanduiche, duas metades
+    nuvem(-1.55,1.42,.9);sol(2.02,1.42,.27);grama();poca(-1.12,-1.42,.55,.11);ela(-.72,.10,1.0,((-1.30,-.10),(-.20,-.28)));bia(1.16,.08,1.02,((.62,-.28),(1.80,-.06)))
+    sanduba(-.02,-.30,.21,.27);sanduba(.46,-.30,.21,.27);coracao(.22,.62,.22);maca(-1.42,.10,.15,False);maca(1.94,.12,.15,False);lancheira();flor(2.22,-1.34,'#E0527A')
+def volta_2_colunas():# voltando do patio no mesmo guarda-chuva; o braco de fora molhou
+    pingos(((.10,.95,1.42,.95),(.08,-.55,1.10,1.0),(-1.93,-.9,.5,.5)));nuvem(-1.95,1.52,.8);nuvem(2.05,1.5,.7);grama()
+    guarda(.10,.62,1.22,['#E0543E','#F6E9C8','#E0543E','#F6E9C8'],'#A93427',1.05);ela_capa(-.55,-.32,.76,((-1.22,-.40),(.04,-.36)));bia(.78,-.32,.76,((.18,-.36),(1.30,-.72)))
+    for x,y in((-1.30,-.22),(-1.42,-.42),(-1.18,-.60),(-1.02,-.24),(-1.34,-.70)):traco(reta((x,y),(x-.02,y-.10),4),'#2F6FB0',.075,.95,2,.004)
+    poca(1.72,-1.40,.55,.12);coracao(.12,.02,.13);lancheira()
+def tudo_2():# arco-iris, a mae e ela pulando na poca
+    for i,c in enumerate(('#D8432F','#F08A2E','#F6CF4A','#5FA84C','#4F8FCB','#8E63C0')):r=2.28-i*.15;traco(torto([(r*math.cos(a),-1.02+r*1.16*math.sin(a))for a in[math.pi*(.985-k*.97/60)for k in range(61)]],.014),c,.155,.80,2)
+    grama();poca(.02,-1.42,1.55,.17);mae(-.42,.12,1.06,((-1.10,.02),(.34,-.40)));ela_capa(.98,-.30,.72,((.42,-.44),(1.52,-.02)))
+    for x,y,d in((-.98,-1.18,-1),(-.72,-1.06,-1),(.08,-1.10,1),(.62,-1.20,-1),(1.42,-1.12,1),(1.62,-1.24,1)):traco(reta((x,y),(x+d*.09,y+.15),4),'#4F8FCB',.07,.88,2)
+    for x,y,r in((-2.12,.90,.20),(2.12,.92,.20),(-1.62,1.55,.18),(1.64,1.54,.18)):estrela(x,y,r,giro=random.uniform(-.2,.2),larg=.05)
+    coracao(.36,.62,.18);forma([(-2.20,-1.08),(-1.62,-1.08),(-1.74,-1.30),(-2.08,-1.30)],'#4B6FA8','#FBF4E3',.06,.2,.5);forma([(-1.98,-1.05),(-1.84,-1.05),(-1.91,-.78)],'#4B6FA8','#FBF4E3',.05,.4,.5)
 def miudezas():# estrela que ainda falta, a lapis, e o icone do botao da geladeira
     n=160;s=cairo.ImageSurface(cairo.FORMAT_ARGB32,n,n);c=cairo.Context(s);c.set_line_cap(1);c.set_line_join(1)
     for v in range(3):
@@ -209,7 +317,7 @@ def miudezas():# estrela que ainda falta, a lapis, e o icone do botao da geladei
     caixa(21,7,54,82,11);c.set_source_rgb(1,.985,.93);c.fill_preserve();c.set_source_rgb(.29,.17,.09);c.set_line_width(5.5);c.stroke();c.move_to(30,26);c.line_to(30,44);c.set_line_width(5.5);c.stroke()
     c.save();c.translate(52,40);c.rotate(-.12);c.rectangle(-14,-11,28,22);c.set_source_rgb(.99,.86,.46);c.fill_preserve();c.set_line_width(3.2);c.set_source_rgb(.29,.17,.09);c.stroke();c.restore()
     c.set_source_rgb(.86,.30,.24);c.move_to(52,46);c.curve_to(40,37,46,29,52,35);c.curve_to(58,29,64,37,52,46);c.fill();c.arc(51,26,4,0,TAU);c.set_source_rgb(.18,.56,.52);c.fill();c.move_to(30,89);c.line_to(30,92);c.move_to(66,89);c.line_to(66,92);c.set_source_rgb(.29,.17,.09);c.set_line_width(5.5);c.stroke();s.write_to_png(A+'/icone_geladeira.png')
-TODOS=[pedido_tres,pedido_quatro,pedido_colunas,volta_tres,volta_quatro,volta_colunas,tudo,miudezas]
+TODOS=[pedido_tres,pedido_quatro,pedido_colunas,volta_tres,volta_quatro,volta_colunas,tudo,pedido_2_tres,pedido_2_quatro,pedido_2_colunas,volta_2_tres,volta_2_quatro,volta_2_colunas,tudo_2,miudezas]
 def faz(n):
     comeca(n);globals()[n]()
     if n=='miudezas':return n
