@@ -36,13 +36,33 @@ func _init(a := 0, b := N, c := true) -> void:
 			x.material_override = k; x.set_meta("sem_corpo", true)
 			casca.add_child(x); _p.append(x)
 		_cabo = MeshInstance3D.new()
-		_cabo.mesh = Papelaria.torno([[0.0, 0.075], [0.055, 0.07], [0.07, 0.03], [0.17, 0.012], [0.19, -0.02], [0.0, -0.03]], 10)
+		_cabo.mesh = _estrelinha()
 		_cabo.material_override = Pecas.fosco(Color(0.20, 0.30, 0.10), 0.8); _cabo.set_meta("sem_corpo", true)
 		casca.add_child(_cabo)
 		for i in PET: puxa(i, 0.0)
 		_sobe = 0.09
 		dispoe(1.0, 1.0)
 	else: dispoe(0.0, 0.0)
+static var _estr: Mesh
+static func _estrelinha() -> Mesh: ## o calice verde, de cinco pontas, com o toco do cabinho
+	if _estr: return _estr
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	const L := 40
+	var perfil: Array = [[0.0, 0.085], [0.32, 0.080], [0.40, 0.030], [0.80, 0.014], [1.0, -0.012], [0.0, -0.03]] # raio relativo, altura
+	for a: Array in perfil:
+		for i in L + 1:
+			var t := TAU * i / L
+			var ponta := 0.10 + 0.075 * pow(absf(cos(t * 2.5)), 1.6)
+			var r: float = a[0] * (ponta if a[0] > 0.6 else 0.13)
+			st.set_uv(Vector2(float(i) / L, a[0])); st.add_vertex(Vector3(cos(t) * r, a[1], sin(t) * r))
+	for k in perfil.size() - 1:
+		for i in L:
+			var q := k * (L + 1) + i
+			for z: int in [q, q + 1, q + L + 1, q + 1, q + L + 2, q + L + 1]: st.add_index(z)
+	st.generate_normals()
+	_estr = st.commit()
+	return _estr
 # ---------------------------------------------------------------- gomos
 ## enrola a tira ate fechar a volta, e a poe de pe ou deitada. O ponto mais baixo encosta na mesa
 func dispoe(v: float, e: float) -> void:

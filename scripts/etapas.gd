@@ -311,6 +311,7 @@ func clica(l: Array, folga := 0.15, depois: Array = []) -> Node3D:
 	m.larga()
 	return n
 var _mira := Vector3.ZERO ## para onde a mao quer levar, mesmo com o objeto preso num ima
+var _pega := Vector3.ZERO ## em que ponto da peca a mao segura
 ## leva o objeto com a mao ate soltar; o objeto tem peso, passa por cima do que encontra e pende com o movimento
 func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 	Som.toca("pega", 0.8)
@@ -334,13 +335,15 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 		var dt: float = await quadro
 		t = minf(1.0, t + dt * 7.0)
 		var chao := maxf(y0, 0.0)
-		var a := m.plano(chao + alto) + dif * (1.0 - 0.5 * t)
+		_pega = dif * (1.0 - 0.5 * t)
+		var a := m.plano(chao + alto) + _pega
 		var quer := lerpf(y0, chao + alto, t)
 		if solido:
 			a.z = maxf(a.z, Jogo.fundo(a.x + lim.position.x, a.x + lim.end.x) - lim.position.z)
-			var borda := maxf(muro, maxf(j.fis.topo(n, n.global_position), j.fis.topo(n, a))) + 0.22
+			var logo := n.global_position.move_toward(Vector3(a.x, n.global_position.y, a.z), 1.1) # quem esta no caminho: sobe antes de esbarrar
+			var borda := maxf(maxf(muro, j.fis.topo(n, logo)), maxf(j.fis.topo(n, n.global_position), j.fis.topo(n, a))) + 0.22
 			quer = maxf(quer, borda)
-			var solta := 1.0 - clampf((borda - 0.30 - y) * 1.2, 0.0, 0.9) # obstaculo mais alto que a mao: primeiro sobe, depois passa por cima
+			var solta := 1.0 - clampf((borda - 0.30 - y) * 1.6, 0.0, 0.97) # obstaculo mais alto que a mao: primeiro sobe, depois passa por cima
 			a.x = lerpf(n.global_position.x, a.x, solta); a.z = lerpf(n.global_position.z, a.z, solta)
 		y = lerpf(y, quer, 1.0 - exp(-dt * 16.0))
 		a.y = y
@@ -918,29 +921,34 @@ func mundo(d: Dictionary) -> Vector3:
 	var c: Dictionary = j.fase.compartimentos[d.c]
 	return j.cx.global_transform * Vector3(c.x - c.colunas * CEL / 2 + (d.pos.x + d.pw / 2.0) * CEL, 0.22 + d.base * 0.4, c.z - c.linhas * CEL / 2 + (d.pos.y + d.ph / 2.0) * CEL)
 func dims(d: Dictionary) -> Vector2i: return Vector2i(d.w, d.h) if d.rot % 2 == 0 else Vector2i(d.h, d.w)
-func onde(d: Dictionary) -> Dictionary: ## encaixe mais proximo da mao
-	var g: Vector3 = (d.no as Node3D).global_position
-	var des := (g - m.plano(g.y)).limit_length(1.0)
-	var mira := func(b: int) -> Vector3: return j.cx.global_transform.affine_inverse() * (m.plano(0.4 + b * 0.4) + des) ## cai onde a mao aponta, contando a altura em que vai pousar
-	var p: Vector3 = mira.call(0)
+func onde(d: Dictionary) -> Dictionary: ## encaixe mais proximo da mao, em qualquer compartimento
+	var inv := j.cx.global_transform.affine_inverse()
+	var p := inv * (m.plano(0.4) + _pega) # onde a mao aponta, mesmo que a peca ainda venha atras
+	var sobe := inv * (m.plano(0.8) + _pega) - p # em cima de outra peca, o mesmo ponto da tela fica mais perto de quem olha
 	var s := dims(d)
+	var melhor := {}
+	var md := 2.3
+	var nao := {}
+	var mn := INF
 	for c in j.fase.compartimentos.size():
 		var k: Dictionary = j.fase.compartimentos[c]
-		var x0: float = k.x - k.colunas * CEL / 2
-		var z0: float = k.z - k.linhas * CEL / 2
-		if p.x < x0 - 0.35 or p.x > x0 + k.colunas * CEL + 0.35 or p.z < z0 - 0.35 or p.z > z0 + k.linhas * CEL + 0.35: continue
-		var cen := Vector2((p.x - x0) / CEL - s.x / 2.0, (p.z - z0) / CEL - s.y / 2.0)
-		var melhor := {}
-		var md := 2.3
+		var t := Vector2(k.colunas, k.linhas) * CEL
+		var r := Rect2(Vector2(k.x, k.z) - t / 2, t).grow(0.35)
+		if not r.intersects(Rect2(p.x, p.z, 0, 0).expand(Vector2(p.x + sobe.x * 6.0, p.z + sobe.z * 6.0)).grow(0.01)): continue
+		var cel := func(q: Vector3) -> Vector2: return (Vector2(q.x - k.x, q.z - k.z) + t / 2) / CEL - Vector2(s) / 2.0
+		var cen: Vector2 = cel.call(p)
 		for y in range(floori(cen.y) - 1, floori(cen.y) + 5):
 			for x in range(floori(cen.x) - 1, floori(cen.x) + 3):
 				var b := grade.testa(d.id, c, Vector2i(x, y), s.x, s.y, d.alt, d.fragil)
-				var sobe: Vector3 = mira.call(maxi(b, 0)) - p # em cima de outra peca, o mesmo ponto da tela fica mais perto de quem olha
-				var dist := Vector2(x, y).distance_to(cen + Vector2(sobe.x, sobe.z) / CEL) + b * 0.25
-				if b >= 0 and dist < md: md = dist; melhor = {"c": c, "pos": Vector2i(x, y), "base": b, "pw": s.x, "ph": s.y, "ok": true}
-		if not melhor.is_empty(): return melhor
-		return {"c": c, "pos": Vector2i(clampi(roundi(cen.x), 0, maxi(0, int(k.colunas) - s.x)), clampi(roundi(cen.y), 0, maxi(0, int(k.linhas) - s.y))), "base": 0, "pw": s.x, "ph": s.y, "ok": false}
-	return {}
+				if b < 0: continue
+				var a := p + sobe * b
+				var dist := Vector2(x, y).distance_to(cel.call(a)) + b * 0.25
+				if dist < md and r.has_point(Vector2(a.x, a.z)): md = dist; melhor = {"c": c, "pos": Vector2i(x, y), "base": b, "pw": s.x, "ph": s.y, "ok": true}
+		var fora := Vector2(p.x - k.x, p.z - k.z).abs() - t / 2
+		if r.has_point(Vector2(p.x, p.z)) and maxf(fora.x, fora.y) < mn:
+			mn = maxf(fora.x, fora.y)
+			nao = {"c": c, "pos": Vector2i(clampi(roundi(cen.x), 0, maxi(0, int(k.colunas) - s.x)), clampi(roundi(cen.y), 0, maxi(0, int(k.linhas) - s.y))), "base": 0, "pw": s.x, "ph": s.y, "ok": false}
+	return melhor if not melhor.is_empty() else nao
 ## marca do encaixe: a silhueta do proprio alimento, nunca um quadrado
 func fantasma(n: Node3D) -> Node3D:
 	var f := Node3D.new()
@@ -971,10 +979,16 @@ func poe_na(d: Dictionary, o: Dictionary, ja := false) -> void:
 	n.reparent(j.cx)
 	j.fis.modo(n, Fisica.FIXO); j.fis.dorme(n)
 	if ja: n.global_position = p; return
-	var w := j.create_tween()
-	w.tween_property(n, "global_position", p + Vector3(0, 0.45, 0), 0.07)
-	w.tween_property(n, "global_position", p, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await espera(0.16)
+	var falta := Vector2(n.global_position.x - p.x, n.global_position.z - p.z).length()
+	if falta > 0.8 or n.global_position.y < p.y + 0.2: # soltou antes de a peca alcancar a mao: ela termina o caminho por cima das paredes
+		var s := clampf(0.18 + falta * 0.035, 0.18, 0.36)
+		arco(n, p, s, null, 0.9)
+		await espera(s)
+	else:
+		var w := j.create_tween()
+		w.tween_property(n, "global_position", p + Vector3(0, 0.45, 0), 0.07)
+		w.tween_property(n, "global_position", p, 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		await espera(0.16)
 	Som.toca_em(d.som, j.lado(p), 1.0); m.treme(0.35, 0.04)
 	j.quica(n, 0.13)
 	if d.fragil: migalhas(p, 4, farelo_de(d.tipo))

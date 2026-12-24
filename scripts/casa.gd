@@ -203,7 +203,7 @@ func hora(h: float) -> void:
 	if h < 0.6 and (ch > 0.0 or lampada.visible): # dia escuro: a luz fica acesa ate a chuva passar
 		lampada.visible = ch > 0.02
 		lampada.shadow_enabled = false # o sol ja faz a sombra: duas pesariam na placa sem se notar
-		lampada.light_energy = 3.4 * ch
+		lampada.light_energy = (7.5 if Jogo.rico() else 3.6) * ch
 		_bulbo.emission_energy_multiplier = 5.0 * ch
 	var r := lerpf(6.6, 17.5, (h - 0.10) / 0.66) if h < 0.76 else lerpf(17.5, 20.2, (h - 0.76) / 0.21)
 	_ph.rotation.z = -TAU * r / 12.0; _pm.rotation.z = -TAU * r

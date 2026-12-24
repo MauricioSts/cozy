@@ -47,7 +47,8 @@ void fragment() {
 	if (chuva > 0.0) { // fios de chuva em tres distancias
 		float fi = 0.0; for (int k = 0; k < 3; k++) { float e = 1.0 + float(k) * 0.8; vec2 q = vec2((UV.x + UV.y * 0.05) * 105.0 * e, UV.y * 2.6 * e - TIME * (5.2 - float(k))); float co = floor(q.x); q.y += h(vec2(co, 4.0)) * 9.0; fi += step(0.80, h(vec2(co, floor(q.y)))) * smoothstep(0.5, 0.1, abs(fract(q.x) - 0.5)) * smoothstep(0.0, 0.7, fract(q.y)) * smoothstep(1.0, 0.92, fract(q.y)) / e; }
 		c += vec3(0.62, 0.70, 0.78) * fi * 0.20 * chuva * (1.0 - go.z);
-		c = mix(c, c * 1.10 + 0.05, go.z * 0.8); c *= 1.0 - 0.30 * go.z * smoothstep(0.0, 0.09, -go.y); }
+		c = mix(c, c * 1.10 + 0.05, go.z * 0.8); c *= 1.0 - 0.30 * go.z * smoothstep(0.0, 0.09, -go.y);
+		if (!OUTPUT_IS_SRGB) c = mix(c, pow(max(c, vec3(0.0)), vec3(1.75)) * vec3(0.78, 0.82, 0.88), chuva); } // o tom do computador clareia o cinza: aqui ele volta a ser chumbo
 	vec2 fv = (u - vec2(0.4871, 0.4961)) * vec2(1.75, 1.0); float fr = length(fv); // o farol da ponta pisca de noite
 	float fa = smoothstep(0.82, 0.96, t) * pow(max(0.0, sin(TIME * 1.15)), 20.0);
 	vec3 farol = vec3(1.0, 0.86, 0.56) * fa * (1.6 * exp(-fr * 300.0) + 0.42 * exp(-fr * 46.0) + 0.30 * exp(-abs(fv.y) * 330.0 - abs(fv.x) * 14.0));

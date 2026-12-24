@@ -29,7 +29,7 @@ func _lugares() -> void: ## --lugares: cada coisa da bancada cabe de volta onde 
 	var ruim := 0
 	for n: Node3D in j.fis.c.keys():
 		if not Etapas.BALCAO.has_point(Vector2(n.global_position.x, n.global_position.z)): continue
-		if n.has_meta("chao") or n == j.etapas.mesa.get("faca") or n in j.etapas.mesa.get("fatias", []): continue # estas nunca passam por aqui
+		if n.has_meta("chao") or n == j.etapas.mesa.get("faca") or n in j.etapas.mesa.get("fatias", []) or n.has_meta("tipo"): continue # estas nunca passam por aqui
 		var q := j.fis.vaga(n, n.global_position, Etapas.BALCAO)
 		var d := Vector2(q.x - n.global_position.x, q.z - n.global_position.z).length()
 		print("  lugar ", n.name, " em ", n.global_position.snappedf(0.01), " tamanho ", j.fis.caixa(n).size.snappedf(0.01), " volta a ", snappedf(d, 0.01))
@@ -242,7 +242,7 @@ func _roda() -> void:
 		else: tentativas = 0
 		ult = {"no": g.get("no"), "e": j.etapa}
 		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas, " dica=", j.hud._chave, " de=", (g.de as Vector3).snappedf(0.1), " tela=", j.na_tela(g.de).round() if g.has("de") else Vector2.ZERO, " de ", get_viewport().get_visible_rect().size, " vista=", j.vista, " anda=", j.camera_anda(), " mao=", j.mao.segura)
-		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1); _pecas(); get_tree().quit(1); return
+		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1, " guia ", g); _pecas(); get_tree().quit(1); return
 		if j.arg.has("desajeitado") and j.hud.desfaz.visible and randf() < 0.12: j.etapas.pediu_desfazer = true; continue # cola a banana de volta
 		if j.arg.has("desajeitado") and randf() < 0.35: # agarra qualquer coisa da tela e larga em qualquer lugar
 			var tela := get_viewport().get_visible_rect().size
@@ -304,6 +304,12 @@ func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, co
 		if fins[0] == d.fim: continue
 		if j.camera_anda(): return {}
 		return {"no": e.faca, "de": e.meio_de(e.faca), "para": d.no.call("marca", fins[0])} if e.faca else {"no": d.no, "de": d.no.call("marca", fins[0])}
+	for d: Dictionary in e.pecas: # pegou a vizinha sem querer e ela foi parar no lugar de outra: primeiro ela sai, e antes dela quem estiver em cima
+		if not d.posta or _plano.any(func(z: Array) -> bool: return z[0] == d.tipo and int(z[1]) == d.c and Vector2i(int(z[2]), int(z[3])) == d.pos and (not d.has("ini") or int(z[5]) == d.ini)): continue
+		var tira: Dictionary = d
+		for y: Dictionary in e.pecas:
+			if y.posta and y.base >= d.base + d.alt and not e.grade.apoiadas(y.id) and e.grade._toca(e.grade.pecas[y.id], d.c, d.pos, d.pw, d.ph): tira = y
+		return {"no": tira.no, "de": e.meio_de(tira.no), "para": Vector3(-9.0, 0, 1.6)}
 	var usadas := {}
 	for x: Array in _plano:
 		var rot := int(x[4])

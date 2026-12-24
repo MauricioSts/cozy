@@ -17,8 +17,8 @@ func abre(k: float) -> void: ## 0 = empilhadas, 1 = cobrindo o pao inteiro
 	aberta = k
 	var h: float = ESP[tipo]
 	_m[0].position = Vector3(-MEIO * k, 0, 0)
-	_m[1].position = Vector3(MEIO * k + 0.07 * (1.0 - k), (h + 0.01) * (1.0 - smoothstep(0.55, 1.0, k)), 0.05 * (1.0 - k)) # so desce depois de passar da borda da outra
-	_m[1].rotation.y = PI + 0.10 * (1.0 - k)
+	_m[1].position = Vector3(MEIO * k + 0.07 * (1.0 - k), (h + 0.01) * (1.0 - smoothstep(0.55, 1.0, k)), 0.03 * (1.0 - k)) # so desce depois de passar da borda da outra
+	_m[1].rotation.y = PI + 0.045 * (1.0 - k)
 func alto() -> float: return ESP[tipo] * (2.0 - smoothstep(0.55, 1.0, aberta))
 func formas() -> Array: return caixa_de(self)
 ## uma caixa so em volta de tudo: basta para o que e reto e baixo

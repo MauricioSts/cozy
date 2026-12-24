@@ -178,10 +178,10 @@ func hora(h: float) -> void:
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))
 	c = c.lerp(Color(0.80, 0.88, 1.0), ch * 0.8) # nublado: a luz e fria e vem de todo lado
 	sol.light_color = c
-	sol.light_energy = (2.07 - 1.98 * smoothstep(0.82, 1.0, h)) * _k_sol * (1.0 if rico() else 0.44) * (1.0 - 0.72 * ch)
+	sol.light_energy = (2.07 - 1.98 * smoothstep(0.82, 1.0, h)) * _k_sol * (1.0 if rico() else 0.44) * (1.0 - 0.80 * ch)
 	var e := amb.environment
 	# com a luz ambiente vindo do ceu, quem manda e a energia do fundo (ambient_light_energy nao tem efeito)
-	e.background_energy_multiplier = (0.71 - 0.07 * smoothstep(0.62, 0.8, h) - 0.53 * smoothstep(0.82, 1.0, h)) * _k_amb * (1.0 if rico() else 1.24 + 0.5 * smoothstep(0.84, 1.0, h)) * (1.0 - 0.10 * ch)
+	e.background_energy_multiplier = (0.71 - 0.07 * smoothstep(0.62, 0.8, h) - 0.53 * smoothstep(0.82, 1.0, h)) * _k_amb * (1.0 if rico() else 1.24 + 0.5 * smoothstep(0.84, 1.0, h)) * (1.0 - (0.34 if rico() else 0.16) * ch)
 	# o Compatibility (web) nao comprime os claros: menos sol e menos exposicao para chegar na mesma imagem
 	var tarde := smoothstep(0.5, 0.78, h) # a luz da tarde ja e quente: menos saturacao, para a madeira nao virar laranja
 	e.adjustment_saturation = 1.25 - 0.17 * tarde if rico() else 0.92 - 0.06 * tarde

@@ -4,7 +4,7 @@ const TRAV := Vector3(-8.85, 0, -4.25) ## meio da travessa
 const POSTOS := {"moringa": [Vector3(-16.5, 0, -3.0), 0.0, "madeira"], "pao_forma": [Vector3(-13.1, 0, -5.68), 0.06, "mole"], "pires": [Vector3(-5.2, 0, -3.95), 0.0, "plastico"],
 	"garrafa_tampa": [Vector3(-14.8, 0, -0.55), 0.0, "plastico"], "meias": [Vector3(-15.2, 0.14, 4.6), 0.5, "mole"]}
 const DIZ := {"moringa": "L_MORINGA", "pao_forma": "L_PAO", "meias": "L_MEIAS"}
-const MESA_PAO := {"pao_a": Vector3(-8.3, 0.3, -0.95), "pao_b": Vector3(-8.3, 0.3, 1.5), "queijo": Vector3(-5.35, 0.3, -0.95), "tomate": Vector3(-5.2, 0.12, -3.95), "alface": Vector3(-5.3, 0.3, 1.5)}
+const MESA_PAO := {"pao_a": Vector3(-8.3, 0.3, -0.95), "pao_b": Vector3(-8.3, 0.3, 1.5), "queijo": Vector3(-5.46, 0.3, -1.02), "tomate": Vector3(-5.2, 0.12, -3.95), "alface": Vector3(-5.48, 0.3, 1.46)}
 const METADES := [Vector3(-8.45, 0.3, -0.85), Vector3(-5.95, 0.3, -0.85)] ## o sanduiche cortado espera no fundo da tabua
 const MEXERICA := Vector3(-13.45, 0, 1.45) ## onde ela e descascada
 const FORA := Vector3(-12.45, 0, 4.0) ## para onde a bola pula quando sai da casca
@@ -50,9 +50,12 @@ func poe_mesa(n: int) -> void:
 	mesa["mexerica"] = Mexerica.new()
 	j.add_child(mesa.mexerica)
 	mesa.mexerica.position = MEXERICA; mesa.mexerica.set_meta("lembra", "L_MEXERICA")
-	garrafa = faz_garrafa(Vector3(-16.3, 0, -0.3))
+	garrafa = _garrafa_dagua(faz_garrafa(Vector3(-16.3, 0, -0.3)))
 	for n3: Node3D in [garrafa, mesa.mexerica]: j.fis.poe(n3, "mole" if n3 != garrafa else "plastico", 1.0)
 	macas()
+func _garrafa_dagua(g: Node3D) -> Node3D: ## agua, nao agua de coco: transparente, com um tico de azul
+	((g.get_node("agua") as Agua).material_override as ShaderMaterial).set_shader_parameter("cor", Color(0.80, 0.93, 1.0, 0.15))
+	return g
 func macas() -> void:
 	for i in 6:
 		var p := Vector3(-10.3 + i * 1.24, 0, 3.8)
@@ -180,7 +183,7 @@ func _serra(base: Recheio) -> void:
 	Plataforma.conquista("PRIMEIRO_CORTE")
 	await espera(0.24)
 	var meio: Vector3 = (METADES[0] + METADES[1]) * 0.5
-	j.olha(meio + Vector3(0.0, 7.2, 13.0), meio + Vector3(0, 0.3, 0), 21.0, 0.8) # de perto e mais baixo: da para ver as camadas que a mao escolheu
+	j.olha(meio + Vector3(0.0, 5.6, 13.0), meio + Vector3(0, 0.55, 0), 16.5, 0.8) # de perto e mais baixo: da para ver as camadas que a mao escolheu
 	for i in 2: arco(l[i], METADES[i], 0.6, Vector3(0, -PI / 2, 0), 0.5 + 0.5 * i)
 	await espera(0.62)
 	Som.toca("pao", 0.9)
@@ -200,6 +203,7 @@ func palitinho() -> void:
 	while true:
 		var faltam: Array = palitos.filter(func(p: Palitinho) -> bool: return p.nos.size() < Palitinho.CABE)
 		if faltam.is_empty(): break
+		await _junta_graos()
 		j.hud.mostra("ESPETA" if _fila.size() < 2 else "ESPETA2")
 		j.hud.desfaz.visible = not _fila.is_empty()
 		var vez: Palitinho = faltam[0] if (faltam[0] as Palitinho).nos.size() > 0 or faltam.size() < 2 or (faltam[1] as Palitinho).nos.is_empty() else faltam[1]
@@ -209,6 +213,7 @@ func palitinho() -> void:
 		_pego = null
 		while n == null:
 			await quadro
+			_resgata(faltam)
 			if (m.desfaz or pediu_desfazer) and not _fila.is_empty(): break
 			if not m.apertou or j.hud.ocupado(): continue
 			n = j.escolhe(faltam, 0.16)
@@ -223,6 +228,16 @@ func palitinho() -> void:
 	for p in palitos: nova("palitinho", p, 6, 2, 2, p.get_meta("casa"))
 	for i: int in [0, 2]: Som.nota(i, 0.6); j.quica(palitos[i / 2], 0.10); await espera(0.16)
 	await espera(0.3)
+const TRAVESSA := Rect2(-10.75, -5.75, 3.8, 3.2)
+func _junta_graos() -> void: ## um esbarrao jogou uva ou queijo para fora da travessa? Eles pulam de volta: a ponta so alcanca ali
+	var algum := false
+	for g in graos:
+		if g.has_meta("no_palito") or g.global_position.y < 0.7 and TRAVESSA.grow(0.25).has_point(Vector2(g.position.x, g.position.z)): continue
+		algum = true
+		Som.toca_em("pega", j.lado(g.position), 0.5, 1.2)
+		pousa(g, g.get_meta("casa"), 1.0, 0.36, TRAVESSA)
+		await espera(0.10)
+	if algum: await espera(0.45)
 func _na_travessa(p: Vector3) -> Vector3: return Vector3(clampf(p.x, TRAV.x - 2.5, TRAV.x + 2.4), p.y, clampf(p.z, TRAV.z - 1.9, TRAV.z + 2.0))
 func _espeta(n: Palitinho) -> void:
 	if n.has_meta("tw") and (n.get_meta("tw") as Tween).is_valid(): (n.get_meta("tw") as Tween).kill()
@@ -348,7 +363,7 @@ func mexerica() -> void:
 func agua() -> void:
 	j.hud.mostra("MORINGA")
 	j.vai("moringa", 0.9)
-	await enche(mesa.moringa, {"bico": Vector3(1.05, 2.55, 0), "inc": 1.55, "boca": 2.45, "folga": 0.75, "dx": -0.10, "fundo": 0.10, "cheio": 1.62, "raio": 0.085, "grosso": 0.0, "cor": Color(0.90, 0.96, 1.0, 0.30), "som": "coco", "tom": 1.0, "dura": 4.2, "vista": "moringa", "cam": [Vector3(-0.8, 2.3, 0), Vector3(1.2, 4.0, 13.5), 32.0]})
+	await enche(mesa.moringa, {"bico": Vector3(0.80, 2.86, 0), "inc": 1.55, "boca": 2.45, "folga": 0.75, "dx": -0.10, "fundo": 0.10, "cheio": 1.62, "raio": 0.085, "grosso": 0.0, "cor": Color(0.90, 0.96, 1.0, 0.30), "som": "coco", "tom": 1.0, "dura": 4.2, "vista": "moringa", "cam": [Vector3(-0.8, 2.3, 0), Vector3(1.2, 4.0, 13.5), 32.0]})
 ## por fim, com a tabua livre: a bola se deita e se abre numa tira
 func preparou() -> void:
 	var b: Mexerica = mesa.mexerica
@@ -532,7 +547,7 @@ func refaz() -> void:
 		var p := _novo_palito(i, pl[i])
 		palitos.append(p)
 		nova("palitinho", p, 6, 2, 2, p.position)
-	garrafa = faz_garrafa(GARRAFA, true)
+	garrafa = _garrafa_dagua(faz_garrafa(GARRAFA, true))
 	var b := Mexerica.new(0, Mexerica.N, false)
 	j.add_child(b); b.position = casa_tira
 	var d := nova("mexerica", b, Mexerica.N, 2, 2, b.position); d.ini = 0; d.fim = Mexerica.N
