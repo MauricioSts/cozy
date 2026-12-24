@@ -5,3 +5,4 @@ saida/linux/
 __pycache__/
 *.zip
 *.tmp
+saida/*.jpg

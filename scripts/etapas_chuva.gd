@@ -8,6 +8,8 @@ const MESA_PAO := {"pao_a": Vector3(-8.3, 0.3, -0.95), "pao_b": Vector3(-8.3, 0.
 const METADES := [Vector3(-8.45, 0.3, -0.85), Vector3(-5.95, 0.3, -0.85)] ## o sanduiche cortado espera no fundo da tabua
 const MEXERICA := Vector3(-13.45, 0, 1.45) ## onde ela e descascada
 const FORA := Vector3(-12.45, 0, 4.0) ## para onde a bola pula quando sai da casca
+const ESPERA := Vector3(-2.0, 0, -6.0) ## o barco de papel espera a noite no balcao, embaixo da janela
+const PEITORIL := Vector3(-2.5, 4.0, -7.08)
 var palitos: Array[Palitinho] = []
 var graos: Array[Node3D] = []
 var camadas: Array = []
@@ -482,7 +484,8 @@ func _dica_encaixe(fal: Array, falhou: bool) -> void:
 	guia(esta.no, meio_de(esta.no), Vector3(-9.0, 0, 1.6))
 # ---------------------------------------------------------------- 4 a 7
 func miolo() -> Dictionary: return {"no": "meias", "dica": "MEIAS", "y": 0.10, "som": "pano", "tom": 1.15, "saem": ["travessa", "pires"]}
-func cartela_de() -> Array: return ["ad_sol", "ad_flor", "ad_estrela", "ad_coracao", "ad_banana", "ad_caju", "ad_peixe", "ad_concha", "ad_arcoiris", "ad_coqueiro", "bottom_a", "bottom_b", "bottom_c"]
+func cartela_de() -> Array: return ["ad_guarda_chuva", "ad_nuvem", "ad_gota", "ad_sapo", "ad_barco", "ad_arcoiris", "ad_sol", "ad_coracao", "ad_estrela", "ad_flor", "bottom_a", "bottom_b", "bottom_c"]
+func carimbos() -> Array: return ["ad_coracao", "ad_guarda_chuva", "ad_sapo", "ad_barco"]
 # ---------------------------------------------------------------- 9. o dia passa
 func ambiente(q: int) -> void:
 	if q == 0: Som.laco("amb_passaros", 0.0)
@@ -497,6 +500,126 @@ func ela_volta() -> void:
 func volta_bilhete() -> void: # nao veio grudado na mochila: esta la dentro, dobrado
 	bilhete.queue_free(); bilhete = null
 # ---------------------------------------------------------------- 10. a volta
+func lancheira_volta() -> void:
+	await _pinga()
+	await super()
+## um olhar para os ganchos antes de abrir a mochila: a capa e a galocha voltaram encharcadas
+func _pinga() -> void:
+	var c := j.casa.capa
+	var s := c.get_active_material(0)
+	if s is StandardMaterial3D: s = s.duplicate(); (s as StandardMaterial3D).roughness = 0.35; c.material_override = s # molhada, ela brilha
+	for q: Array in [[Vector3(19.35, 4.9, -7.15), Vector3(0.62, 0.05, 0.36)], [Vector3(16.75, 4.9, -7.0), Vector3(0.40, 0.04, 0.27)]]: # poca na prateleira
+		var o := MeshInstance3D.new()
+		var e := SphereMesh.new()
+		e.radius = 1.0; e.height = 1.0; e.is_hemisphere = true
+		o.mesh = e; o.material_override = Liquido.mat("gota"); o.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		j.casa.add_child(o); o.position = q[0]; o.scale = q[1]
+	var g := Gotas.new(c, _relevo_de(j.base))
+	g.piso = 4.95
+	j.add_child(g)
+	j.olha(Vector3(18.6, 10.3, 2.2), Vector3(18.1, 8.35, -8), 46.0, 1.5)
+	_passeia()
+	var t := 0.0
+	var falta := 0.2
+	while t < 4.4:
+		var dt: float = await quadro
+		t += dt; falta -= dt
+		if falta > 0.0: continue
+		falta = randf_range(0.14, 0.50)
+		g.solta_pingo(Vector3(c.position.x + randf_range(-1.05, 1.05), c.position.y - 4.50, c.position.z + randf_range(0.18, 0.42)), randf_range(0.07, 0.125))
+	_passeando = false
+	j.create_tween().tween_callback(g.queue_free).set_delay(1.2)
+## o bilhete da manha voltou dobrado em barco, num canto livre da lancheira
+func _poe_barco(s: Array) -> void:
+	if is_instance_valid(barco): barco.queue_free()
+	barco = Barco.new(Salvo.le_imagem(nome_bilhete()))
+	barco.set_meta("som", "papel"); barco.set_meta("lembra", "L_BARCO")
+	j.cx.add_child(barco)
+	var l: Array[AABB] = []
+	for n: Node3D in s: l.append(n.transform * Pecas.limites(n))
+	var folga := -99.0
+	for c: Dictionary in j.fase.compartimentos:
+		for ao_longo: bool in [true, false]:
+			var e := Vector2(0.95, 0.40) * Barco.TAM # metade do que ele ocupa
+			if not ao_longo: e = Vector2(e.y, e.x)
+			var f := Vector2(c.colunas, c.linhas) * CEL / 2.0 - e - Vector2(0.10, 0.10)
+			if f.x < 0.0 or f.y < 0.0: continue
+			for i in 25:
+				var p := Vector2(c.x, c.z) + f * Vector2((i % 5) / 2.0 - 1.0, (i / 5) / 2.0 - 1.0)
+				var d := 1.0 # mais longe que isso tanto faz
+				for a in l: d = minf(d, maxf(maxf(a.position.x - p.x - e.x, p.x - e.x - a.end.x), maxf(a.position.z - p.y - e.y, p.y - e.y - a.end.z)))
+				if d <= folga: continue
+				folga = d
+				barco.position = Vector3(p.x, 0.22, p.y); barco.rotation.y = 0.0 if ao_longo else PI / 2
+func achou() -> void:
+	if not is_instance_valid(barco): return
+	j.vai("abrir", 1.1)
+	j.hud.mostra("OLHA_BARCO")
+	await espera(1.1)
+	guia(barco, meio_de(barco))
+	await clica([barco], 0.25)
+	j.hud.mostra("")
+	Som.toca("papel", 1.0)
+	barco.reparent(j)
+	# chega perto da camera e balanca, como se ainda houvesse agua embaixo
+	var a := barco.global_transform
+	var b := j.cam.global_transform * Transform3D(Basis(Vector3.RIGHT, 0.30) * Basis(Vector3.UP, 0.42) * Basis.from_scale(barco.scale), Vector3(0.0, -0.45, -1.95 / tan(deg_to_rad(j.cam.fov) / 2.0)))
+	j.hud.lembra("BARCO")
+	var t := 0.0
+	while t < 7.0 and not (t > 1.0 and m.apertou and not j.hud.ocupado()):
+		t += await quadro
+		var o := b
+		o.basis = b.basis * Basis(Vector3.BACK, 0.13 * sin(t * 1.9)) * Basis(Vector3.UP, 0.30 * sin(t * 0.8))
+		o.origin += j.cam.global_basis.y * 0.10 * sin(t * 1.9 + 0.9)
+		barco.global_transform = a.interpolate_with(o, smoothstep(0.0, 0.8, t))
+	m.larga()
+	Som.toca("papel", 0.7)
+	arco(barco, ESPERA, 0.9, Vector3(0, 0.22, 0), 1.0)
+	await espera(0.9)
+	Som.toca_em("papel", j.lado(ESPERA), 0.5, 1.2)
+	_barco_espera()
+func _barco_espera() -> void: ## no balcao, embaixo da janela, ate a noite
+	barco.position = ESPERA; barco.rotation = Vector3(0, 0.22, 0)
+	j.fis.poe(barco, "mole", 0.1)
+	j.brinq.append(barco)
+## a ultima coisa do dia: o barco ganha um lugar no peitoril, onde a mao quiser
+func antes_da_luz() -> void:
+	if not is_instance_valid(barco): return
+	j.fis.tira(barco)
+	j.hud.mostra("BARCO_JANELA")
+	var meia := 0.40 * Barco.TAM
+	while true:
+		guia(barco, meio_de(barco), PEITORIL + Vector3(0, 0.9, 0))
+		await pega([barco], 0.4)
+		Som.toca("papel", 0.7)
+		m.treme(0.12, 0.03)
+		while m.segura:
+			var dt: float = await quadro
+			var q := m.plano_z(-6.4)
+			var entra_ := smoothstep(PEITORIL.y - 0.1, PEITORIL.y + 0.35, barco.position.y) # sobe pela frente do peitoril e so entao passa por cima
+			var al := Vector3(clampf(q.x, -5.8, 4.2), clampf(q.y - 0.4, 0.0, 9.0), lerpf(-5.70, PEITORIL.z, entra_))
+			var p := barco.position.lerp(al, 1.0 - exp(-dt * 13.0))
+			if p.z - meia < -6.35: p.y = maxf(p.y, PEITORIL.y)
+			barco.rotation.z = lerpf(barco.rotation.z, clampf((al.x - barco.position.x) * -0.22, -0.35, 0.35), 1.0 - exp(-dt * 8.0))
+			barco.position = p
+		if barco.position.y > PEITORIL.y - 0.4 and m.plano_z(-6.4).y > PEITORIL.y: break
+		arco(barco, ESPERA, 0.5, Vector3(0, 0.22, 0), 0.3)
+		await espera(0.5)
+		Som.toca_em("papel", j.lado(ESPERA), 0.5)
+	j.guia = {}
+	var fim_ := Vector3(barco.position.x, PEITORIL.y, PEITORIL.z)
+	if barco.position.y < PEITORIL.y + 0.4: anda(barco, Vector3(fim_.x, PEITORIL.y + 0.45, -5.70), 0.16); await espera(0.16)
+	arco(barco, fim_, 0.34, Vector3(0, 0.12, 0), 0.25)
+	await espera(0.34)
+	Som.toca_em("papel", j.lado(fim_), 0.7, 1.1); Som.toca_em("toque_madeira", j.lado(fim_), 0.25, 1.4)
+	j.hud.mostra("")
+	Salvo.dados.barco = true; Salvo.dados.barco_x = fim_.x; Salvo.grava()
+	await espera(0.9)
+func suja_lancheira(calma: bool) -> void: # hoje a sujeira e suco de mexerica
+	for n: MeshInstance3D in [j.base, j.tampa_m]:
+		var s := n.material_override as ShaderMaterial
+		for k: Array in [["mancha_a", Vector3(0.99, 0.75, 0.33)], ["mancha_b", Vector3(0.95, 0.56, 0.17)], ["crosta_a", Vector3(0.95, 0.68, 0.30)], ["crosta_b", Vector3(0.87, 0.50, 0.16)], ["crosta_c", Vector3(0.62, 0.31, 0.10)]]: s.set_shader_parameter(k[0], k[1])
+	await super(calma)
 func restos(_calma: bool) -> Array:
 	var ps := lugar("sanduiche")
 	var pm := lugar("mexerica")
@@ -520,6 +643,7 @@ func restos(_calma: bool) -> Array:
 		var f := Pecas.migalha(t, farelo_de("sanduiche") if i % 3 else farelo_de("maca"))
 		var o := Vector2.from_angle(randf() * TAU) * randf_range(0.0, 0.8)
 		j.cx.add_child(f); f.position = ps + Vector3(o.x, t * 0.30, o.y); f.rotation = Vector3(randf_range(-0.3, 0.3), randf() * TAU, 0.0)
+	_poe_barco(s)
 	return s
 func dedo(mt: Mascara, calma: bool) -> void: ## um guarda-chuva, com o dedo sujo de suco
 	for i in 80:
@@ -530,7 +654,7 @@ func dedo(mt: Mascara, calma: bool) -> void: ## um guarda-chuva, com o dedo sujo
 		elif x < 0.70: var y := (x - 0.45) / 0.25; p = Vector2(1.0 - 2.0 * y, -0.16 * absf(sin(y * PI * 3.0))) # barra em ondas
 		elif x < 0.90: p = Vector2(0.0, (x - 0.70) / 0.20 * 0.95) # cabo
 		else: var a := (x - 0.90) / 0.10 * PI; p = Vector2(-0.17 + 0.17 * cos(a), 0.95 + 0.17 * sin(a)) # gancho
-		mt.pincel(Vector3(p.x - 0.1, 0, 2.95 + p.y), 0.13 + 0.02 * sin(x * 40.0), Vector4(1.0, -1, -1, -1), 1.0)
+		mt.pincel(Vector3(p.x - 0.1, 0, 2.95 - p.y), 0.13 + 0.02 * sin(x * 40.0), Vector4(1.0, -1, -1, -1), 1.0)
 # ---------------------------------------------------------------- 12. guardar
 # ---------------------------------------------------------------- retomar de uma etapa salva
 func refaz() -> void:
@@ -551,5 +675,8 @@ func refaz() -> void:
 	var b := Mexerica.new(0, Mexerica.N, false)
 	j.add_child(b); b.position = casa_tira
 	var d := nova("mexerica", b, Mexerica.N, 2, 2, b.position); d.ini = 0; d.fim = Mexerica.N
+func arruma(n: int) -> void:
+	await super(n)
+	if n >= 10: barco.reparent(j); _barco_espera()
 func sem_corpo() -> Array: return []
 func aquece() -> Array[Callable]: return [func() -> Node3D: return Mexerica.new(), Carga._com.bind("encaixe", "maca0"), func() -> Node3D: return Papelaria.cartao(j.cartoes.resposta()), func() -> Node3D: return Barco.new(null)]

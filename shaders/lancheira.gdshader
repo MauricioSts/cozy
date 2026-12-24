@@ -15,6 +15,11 @@ uniform float so_dentro = 0.0; // tampa: so a face de dentro suja
 uniform vec4 aro = vec4(0.0); // meia largura x e z, raio do canto e centro z do contorno interno: fora dele a comida nao chega
 uniform float mostra = 0.0; // pulsa o que falta limpar
 uniform float escorre = 1.0; // quanta agua ainda desce pelas paredes
+uniform vec3 mancha_a = vec3(0.95, 0.90, 0.78); // iogurte; outro dia, suco
+uniform vec3 mancha_b = vec3(0.90, 0.76, 0.52);
+uniform vec3 crosta_a = vec3(0.90, 0.78, 0.57);
+uniform vec3 crosta_b = vec3(0.82, 0.64, 0.40);
+uniform vec3 crosta_c = vec3(0.62, 0.40, 0.20); // a beira, de quem secou devagar
 varying vec3 lp;
 varying float ny; varying vec3 nl; varying float wy;
 varying vec3 lx; varying vec3 lz; // eixos x e z da peca, na camera
@@ -36,13 +41,13 @@ void fragment() {
 	float cima = smoothstep(0.25, 0.7, abs(ny)); float ap = 0.0;
 	if (m.r + m.g + m.b + m.a > 0.02) {
 		float gr = fbm(p * vec2(2.6, 4.2)); float s = smoothstep(0.30, 0.66, m.r * (0.55 + 0.75 * gr));
-		vec3 cm = mix(vec3(0.95, 0.90, 0.78), vec3(0.90, 0.76, 0.52), n(p * 1.3)); c = mix(c, OUTPUT_IS_SRGB ? cm : pow(cm, vec3(1.9)), s * 0.82); ru = mix(ru, 0.38, s);
+		vec3 cm = mix(mancha_a, mancha_b, n(p * 1.3)); c = mix(c, OUTPUT_IS_SRGB ? cm : pow(cm, vec3(1.9)), s * 0.82); ru = mix(ru, 0.38, s);
 		float k = 0.0;
 		if (m.a > 0.03) { // crosta: contorno que o noise come, beira escura de quem secou devagar e miolo claro rachado
 			float q1 = fbm(p * 5.2 + 3.0); float q2 = fbm(p * 19.0);
 			float cr = m.a + (q1 - 0.5) * 0.85 + (q2 - 0.5) * 0.34; k = smoothstep(0.42, 0.54, cr) * smoothstep(0.03, 0.12, m.a);
 			float be = smoothstep(0.86, 0.50, cr); float ra = smoothstep(0.045, 0.0, abs(celula(p * 4.3 + 2.0).x - 0.42)) * (1.0 - be);
-			vec3 cc = mix(mix(vec3(0.90, 0.78, 0.57), vec3(0.82, 0.64, 0.40), q2), vec3(0.62, 0.40, 0.20), be * 0.85); cc *= 1.0 - 0.22 * ra;
+			vec3 cc = mix(mix(crosta_a, crosta_b, q2), crosta_c, be * 0.85); cc *= 1.0 - 0.22 * ra;
 			c = mix(c, pow(cc, vec3(OUTPUT_IS_SRGB ? 1.0 : 1.85)), k * (0.74 + 0.22 * be)); ru = mix(ru, 0.86, k);
 		}
 		float w = smoothstep(0.25, 0.7, m.b); vec2 gt = celula(p * 10.0 + 9.0); float gota = w * smoothstep(0.21, 0.15, gt.x) * step(0.55, gt.y) * cima;

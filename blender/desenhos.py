@@ -1,6 +1,20 @@
-# Desenhos 2D do jogo (adesivos e bottoms). uso: python3 blender/desenhos.py
-import os,sys,math,random;D=os.path.dirname(os.path.abspath(__file__));sys.path.insert(0,D);import lapis;from lapis import*
-A=D+'/../arte/';random.seed(4)
+# Desenhos 2D do jogo (adesivos e bottoms). uso: python3 blender/desenhos.py [nome ...]  (numpy + pycairo; sem nome, todos)
+import os,sys,math,random,zlib,struct,numpy as np,cairo as ca
+A=(os.environ.get('SAIDA')or os.path.dirname(os.path.abspath(__file__))+'/../arte')+'/';random.seed(4)
+def hx(h):return tuple(int(h[i:i+2],16)/255 for i in(1,3,5))
+def png(nome,a):# a = altura x largura x RGBA, sem premultiplicar
+    h,w=a.shape[:2];b=b''.join(b'\0'+a[y].tobytes()for y in range(h));t=lambda k,d:struct.pack('>I',len(d))+k+d+struct.pack('>I',zlib.crc32(k+d))
+    open(A+nome+'.png','wb').write(b'\x89PNG\r\n\x1a\n'+t(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+t(b'IDAT',zlib.compress(b,9))+t(b'IEND',b''))
+def engorda(a,r):# maximo dentro de um disco de raio r
+    o=a.copy();n=a.shape[0]
+    for dy in range(-r,r+1):
+        for dx in range(-r,r+1):
+            if dx*dx+dy*dy<=r*r+r*.5:o[max(0,dy):n+min(0,dy),max(0,dx):n+min(0,dx)]=np.maximum(o[max(0,dy):n+min(0,dy),max(0,dx):n+min(0,dx)],a[max(0,-dy):n+min(0,-dy),max(0,-dx):n+min(0,-dx)])
+    return o
+def borra(a,s):
+    k=np.exp(-.5*(np.arange(-5,6)/s)**2);k/=k.sum()
+    for e in(0,1):a=np.apply_along_axis(lambda v:np.convolve(np.pad(v,5,mode='edge'),k,'valid'),e,a)
+    return a
 def el(x,y,a,b,n=60,r=0,a0=0,a1=6.2832):return[(x+a*math.cos(t)*math.cos(r)-b*math.sin(t)*math.sin(r),y+a*math.cos(t)*math.sin(r)+b*math.sin(t)*math.cos(r))for t in[a0+(a1-a0)*i/n for i in range(n+1)]]
 def cor(x,y,s):return[(x+s*16*math.sin(t)**3/16,y+s*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))/16)for t in[i/60*6.2832 for i in range(60)]]
 def est(x,y,R,r,n=5):return[(x+(R if i%2==0 else r)*math.sin(i*math.pi/n),y+(R if i%2==0 else r)*math.cos(i*math.pi/n))for i in range(2*n)]
@@ -17,12 +31,10 @@ class Q:
         s.f([(x+.12*k*math.cos(t),y-.07*k-.1*k*abs(math.sin(t)))for t in[math.pi+i/12*math.pi for i in range(13)]],None,'#4a2c18',.035*k,False)
     def arr(s):return np.frombuffer(s.su.get_data(),np.uint8).reshape(s.n,s.n,4).copy()
     def salva(s,nome,borda=True):
-        a=s.arr();al=a[...,3]
-        if borda:
-            k=int(s.n*.045)*2+1;d=cv2.GaussianBlur(cv2.dilate(al,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(k,k))),(0,0),1.1);f=al[...,None]/255.;rgb=np.where(True,a[...,:3]+(1-f)*np.array([238,247,252]),0);a=np.dstack([rgb,d]).astype(np.uint8)
-        else:
-            f=np.maximum(al[...,None]/255.,1e-3);a=np.dstack([np.clip(a[...,:3]/f,0,255),al]).astype(np.uint8)
-        cv2.imwrite(A+nome+'.png',a)
+        a=s.arr().astype('f8');al=a[...,3];rgb=a[...,2::-1]
+        if borda:o=np.dstack([rgb+(1-al[...,None]/255)*np.array([252,247,238]),borra(engorda(al,int(s.n*.045)),1.1)]) # beirada branca de adesivo cortado
+        else:o=np.dstack([rgb/np.maximum(al[...,None]/255,1e-3),al])
+        png(nome,np.clip(o,0,255).astype(np.uint8))
 AD={}
 def ad(n):
     def d(f):AD[n]=f
@@ -59,8 +71,41 @@ def _(q):
     q.f([(-.12,-.75),(.1,-.75),(.12,-.1),(.02,.3),(-.06,.3),(0,-.1)],'#a9713f')
     for a in(-.5,.2,.9,2.2,2.9,3.6):q.f([(0,.3)]+[(.8*t*math.cos(a)+.0,.3+.8*t*math.sin(a)-.5*t*t+.12*math.sin(math.pi*t))for t in[i/12 for i in range(13)]]+[(.8*t*math.cos(a),.3+.8*t*math.sin(a)-.5*t*t-.1*math.sin(math.pi*t))for t in[1-i/12 for i in range(13)]],'#4c9a4a')
     [q.f(el(x,.26,.08,.08),'#7a5030')for x in(-.08,.08)]
-for n,f in AD.items():q=Q();f(q);q.salva('ad_'+n)
+# ---------------------------------------------------------------- os do dia de chuva
+def pingo(x,y,r,cor):# a ponta para cima, tangente ao bojo
+    t=math.acos(.54);return[(x,y+r*1.85)]+[(x+r*math.sin(a),y+r*math.cos(a))for a in[t+i/40*(2*math.pi-2*t)for i in range(41)]],cor
+@ad('guarda_chuva')
+def _(q):
+    q.c.scale(.93,.93);q.f([(0,.7),(0,.9)],None,'#8a5a34',.07,False);q.f([(0,.3),(0,-.58)]+[(.14-.14*math.cos(t),-.58-.14*math.sin(t))for t in[i/14*math.pi for i in range(15)]],None,'#8a5a34',.075,False)
+    v=lambda x:[(x*math.sin(t),.02+.76*math.cos(t))for t in[i/16*math.pi/2 for i in range(17)]]
+    X=[-.84,-.44,0,.44,.84]
+    for i,(a,b)in enumerate(zip(X,X[1:])):q.f(v(a)+[(a+(b-a)*t,.02+.11*math.sin(math.pi*t))for t in[k/12 for k in range(1,12)]]+v(b)[::-1],['#e2513f','#fbe3c8','#e2513f','#fbe3c8'][i],['#e2513f','#fbe3c8','#e2513f','#fbe3c8'][i],.012)
+    for x in X[1:-1]:q.f(v(x),None,'#c23f30',.022,False)
+@ad('nuvem')
+def _(q):
+    for x,y in((-.42,-.52),(0,-.66),(.42,-.52)):q.f(*pingo(x,y,.105,'#4f9fd0'))
+    for c,d in(('#a9cfe3',-.05),('#d5e9f3',0)):[q.f(el(x,y+d,a,b),c)for x,y,a,b in((-.46,.12,.32,.27),(-.08,.32,.42,.37),(.42,.14,.34,.29),(0,.02,.62,.24))]
+    q.rosto(-.02,.14,1.05)
+@ad('gota')
+def _(q):q.f(*pingo(0,-.24,.56,'#5aa9d6'));q.f(el(-.29,-.02,.07,.15,r=-.45),'#cfeaf7');q.rosto(.02,-.24,1.05)
+@ad('sapo')
+def _(q):
+    for d in(-1,1):q.f(el(d*.42,.40,.27,.27),'#6fb85a')
+    q.f(el(0,-.12,.80,.58),'#6fb85a');q.f(el(0,-.36,.52,.28),'#a5d68a')
+    for d in(-1,1):q.f(el(d*.42,.43,.17,.17),'#ffffff');q.f(el(d*.39,.42,.085,.095),'#33261c');q.f(el(d*.42,.46,.03,.03),'#ffffff');q.f(el(d*.56,-.10,.11,.07),'#f29a86');q.f(el(d*.07,.10,.02,.026),'#4c8a3c')
+    q.f([(.40*math.cos(t),-.10-.20*abs(math.sin(t)))for t in[math.pi+i/20*math.pi for i in range(21)]],None,'#33261c',.045,False)
+@ad('barco')
+def _(q):
+    q.c.scale(.86,.86);q.f([(0,.60),(0,.90)],None,'#8a5a34',.04,False);q.f([(0,.90),(.27,.80),(0,.69)],'#e2513f')
+    q.f([(-.42,-.10),(0,.64),(0,-.2)],'#fbe39a');q.f([(0,.64),(.42,-.10),(0,-.2)],'#f0c65c')
+    q.f([(-.88,.04),(0,-.12),(.88,.04),(.48,-.52),(-.48,-.52)],'#f8d774');q.f([(-.88,.04),(0,-.12),(-.48,-.52)],'#fbe39a')
+    o=lambda y,f:[(x,y+.055*math.sin(x*11+f))for x in[-.92+i/40*1.84 for i in range(41)]]
+    q.f(o(-.44,.4)+[(.80,-.74),(-.80,-.74)],'#4f9fd0');q.f(o(-.60,2.2),None,'#a9d5ec',.04,False)
+SO=sys.argv[1:]
+for n,f in AD.items():
+    if not SO or n in SO:q=Q();f(q);q.salva('ad_'+n)
 for n,(c,b)in{'bottom_a':('#e2513f','estrela'),'bottom_b':('#4fb3a6','sol'),'bottom_c':('#f2b63c','coracao')}.items():
+    if SO and n not in SO:continue
     q=Q();q.f(el(0,0,.92,.92),'#d9d4c8');q.f(el(0,0,.86,.86),c);q.c.save();q.c.scale(.62,.62);AD[b](q);q.c.restore();q.f(el(-.42,.55,.26,.09,r=.6),'#ffffff');q.salva(n,False)
 # os cartoes dela saem de cartoes.py
 # o azulejo agora sai de superficies.py e a vista da janela de paisagem.py (os dois rodam dentro do Blender)

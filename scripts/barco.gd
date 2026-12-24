@@ -1,12 +1,17 @@
 class_name Barco extends Node3D
 ## O bilhete da manha, dobrado em barco. O que a mao desenhou aparece no casco.
+const TAM := 0.85
 func _init(im: Image) -> void:
 	var s := Liquido.mat("barco")
-	if im: s.set_shader_parameter("t", ImageTexture.create_from_image(im))
-	s.set_shader_parameter("papel", im.get_pixel(3, 3) if im else Etapas.PAPEIS[0])
+	if im == null: # sem bilhete guardado, papel liso
+		im = Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
+		im.fill(Etapas.PAPEIS[0])
+	s.set_shader_parameter("t", ImageTexture.create_from_image(im))
+	s.set_shader_parameter("papel", im.get_pixel(3, 3))
 	var o := MeshInstance3D.new()
 	o.mesh = _malha(); o.material_override = s
 	add_child(o)
+	scale = Vector3.ONE * TAM
 	set_meta("barra", true)
 static var _m: Mesh
 ## casco de duas abas que se abrem no meio, e a vela no centro. Sentado na quilha
@@ -21,9 +26,14 @@ static func _malha() -> Mesh:
 		var qa := Vector3(-0.46, 0.0, 0.13 * l)
 		var qb := Vector3(0.46, 0.0, 0.13 * l)
 		_folha(st, [qa, qb, popa, proa], Vector3(0, -0.06, 0.40 * l), [Vector2(0.24, 0.80), Vector2(0.76, 0.80), Vector2(1.0, 0.38), Vector2(0.0, 0.38)], l, g) # casco por fora
-		_folha(st, [Vector3(-0.60, 0.40, 0.030 * l), Vector3(0.60, 0.40, 0.030 * l), Vector3(0.02, 1.12, 0.012 * l), Vector3(-0.02, 1.12, 0.012 * l)], Vector3(0, 0, 0.02 * l), [Vector2(0.18, 0.40), Vector2(0.82, 0.40), Vector2(0.51, 0.0), Vector2(0.49, 0.0)], l, g + 1) # vela
+		_folha(st, [Vector3(-0.60, 0.40, 0.030 * l), Vector3(0.60, 0.40, 0.030 * l), Vector3(0.05, 1.12, 0.026 * l), Vector3(-0.05, 1.12, 0.026 * l)], Vector3(0, 0, 0.03 * l), [Vector2(0.18, 0.40), Vector2(0.82, 0.40), Vector2(0.51, 0.0), Vector2(0.49, 0.0)], l, g + 1) # vela
 		g += 2
 	_folha(st, [Vector3(-0.46, 0.0, 0.13), Vector3(0.46, 0.0, 0.13), Vector3(0.46, 0.0, -0.13), Vector3(-0.46, 0.0, -0.13)], Vector3.ZERO, [Vector2(0.24, 0.9), Vector2(0.76, 0.9), Vector2(0.76, 1.0), Vector2(0.24, 1.0)], 1.0, g) # quilha
+	for l: float in [1.0, -1.0]: # as pontas, da quilha ate a proa e a popa
+		var q := Vector3(0.46 * l, 0.0, 0.13)
+		var bico := Vector3(0.95 * l, 0.56, 0)
+		_folha(st, [q, q * Vector3(1, 1, -1), bico, bico], Vector3.ZERO, [Vector2(0.76, 0.9), Vector2(0.76, 1.0), Vector2(0.98, 0.95), Vector2(0.98, 0.95)], l, g + 1)
+		g += 1
 	st.generate_normals()
 	_m = st.commit()
 	return _m
