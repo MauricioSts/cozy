@@ -16,6 +16,7 @@ void vertex() {
 void fragment() {
 	float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0); vec3 fundo = textureLod(tela, SCREEN_UV + NORMAL.xy * vec2(-0.035, 0.02), 0.6).rgb;
 	float a = atan(lp.z, lp.x); vec2 b = celula(vec2(a * 5.0, lp.y * 6.0 - TIME * 1.6)); float bol = (1.0 - topo) * step(0.62, b.y) * smoothstep(0.10, 0.02, b.x) * agita;
-	ALBEDO = vec3(0.02); EMISSION = mix(fundo, cor.rgb, cor.a * (1.0 - 0.35 * topo)) * (1.0 - 0.2 * f) + bol * 0.35 + topo * 0.09;
-	ROUGHNESS = 0.05; SPECULAR = 0.7; ALPHA = 1.0;
+	float turvo = smoothstep(0.85, 0.95, cor.a); // suco nao deixa ver atraves: quem o ilumina e a luz da cozinha, nao o fundo
+	ALBEDO = mix(vec3(0.02), cor.rgb * (1.0 + 0.10 * topo + 0.5 * bol), turvo); EMISSION = (1.0 - turvo) * mix(fundo, cor.rgb, cor.a * (1.0 - 0.35 * topo)) * (1.0 - 0.2 * f) + (1.0 - turvo) * (bol * 0.35 + topo * 0.09) + turvo * cor.rgb * 0.10;
+	ROUGHNESS = mix(0.05, 0.22, turvo); SPECULAR = 0.7; ALPHA = 1.0;
 }

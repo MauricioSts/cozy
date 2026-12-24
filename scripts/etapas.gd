@@ -1298,7 +1298,7 @@ func completar() -> void:
 	# a colher sai de cima, e o guardanapo se abre no ar
 	var co: Node3D = mesa[mi.no]
 	j.brinq.erase(co)
-	arco(co, mi.get("fora", Vector3(-12.7, 0, 3.7)), 0.5, Vector3(0, 0.9, 0), 0.7)
+	arco(co, mi.get("fora", Vector3(-12.7, 0, 3.7)), 0.5, Vector3(0, 0.9, 0), mi.get("arco", 0.7))
 	await espera(0.4)
 	Som.toca(mi.som, 0.35, mi.tom)
 	var g: PanoDobra = mesa.guardanapo

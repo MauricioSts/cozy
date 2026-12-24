@@ -5,7 +5,7 @@ const PAPEL := 0.92 ## lado da plaquinha
 const HASTE := 1.50 ## do algodao ate o papel
 const MEIA := Vector2(1.20, 0.52) ## metade do que ele ocupa deitado na lancheira; a plaquinha corre para +x
 const TRACOS := { ## letra -> riscos, em coordenadas de 0 a 1; o J dela sai virado para o outro lado
-	"J": [[[0.12, 0.02], [0.88, 0.0]], [[0.50, 0.0], [0.47, 0.40], [0.50, 0.78], [0.62, 0.96], [0.82, 0.98], [0.98, 0.78]]],
+	"J": [[[0.04, 0.03], [0.62, 0.0]], [[0.32, 0.0], [0.28, 0.42], [0.30, 0.78], [0.46, 0.97], [0.74, 0.97], [0.96, 0.70]]],
 	"O": [[[0.52, 0.03], [0.22, 0.10], [0.04, 0.42], [0.10, 0.80], [0.42, 1.0], [0.78, 0.92], [0.98, 0.56], [0.88, 0.18], [0.60, 0.02], [0.44, 0.05]]],
 	"A": [[[0.02, 1.0], [0.26, 0.50], [0.50, 0.0], [0.74, 0.48], [1.0, 0.98]], [[0.18, 0.66], [0.86, 0.60]]],
 	"Ã": [[[0.02, 1.0], [0.26, 0.50], [0.50, 0.0], [0.74, 0.48], [1.0, 0.98]], [[0.18, 0.66], [0.86, 0.60]], [[0.12, -0.20], [0.32, -0.32], [0.56, -0.20], [0.86, -0.32]]],
@@ -36,7 +36,7 @@ func _init(estagio := 1, im: Image = null) -> void:
 	placa.add_child(f)
 	_escreve()
 	deita(0.0)
-	set_meta("barra", true); set_meta("som", "papel"); set_meta("lembra", "L_FEIJAO")
+	set_meta("barra", "bola"); set_meta("som", "papel"); set_meta("lembra", "L_FEIJAO")
 func _notification(o_que: int) -> void: # trocou a lingua no meio do dia: o nome e outro
 	if o_que == NOTIFICATION_TRANSLATION_CHANGED and _t: _escreve()
 func _escreve() -> void:
@@ -57,7 +57,7 @@ func _escreve() -> void:
 ## 0 = em pe, atras do broto; 1 = deitada ao lado do algodao, como coube na lancheira fechada
 func deita(k: float) -> void:
 	placa.position = Vector3(0.10, 0.30, -0.16).lerp(Vector3(0.05, 0.17, 0.0), k)
-	placa.basis = Basis((Quaternion(Vector3.UP, 0.0) * Quaternion(Vector3.RIGHT, -0.20)).slerp(Quaternion(Basis(Vector3(0, 0, -1), Vector3(1, 0, 0), Vector3(0, 1, 0)).orthonormalized()), k))
+	placa.basis = Basis((Quaternion(Vector3.UP, 0.0) * Quaternion(Vector3.RIGHT, -0.20)).slerp(Quaternion(Basis(Vector3(0, 0, 1), Vector3(1, 0, 0), Vector3(0, 1, 0))), k))
 func formas() -> Array:
 	var c := CylinderShape3D.new()
 	c.radius = 0.5; c.height = 0.7

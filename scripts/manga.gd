@@ -31,7 +31,7 @@ func _init(so: Array = [], pronta := false) -> void:
 		for k in 2: riscos[k].fill(Vector2(-1, 2))
 	_pinta()
 	vira(1.0 if pronta else 0.0)
-	set_meta("barra", true)
+	set_meta("barra", "bola")
 # ---- a forma
 static func _q(x: float, z: float) -> float: return pow(pow(absf(x / AX), N) + pow(absf(z / AZ), N), 1.0 / N)
 static func _bx(z: float) -> float: return AX * pow(maxf(0.0, 1.0 - pow(absf(z / AZ), N)), 1.0 / N) ## ate onde a polpa vai, na altura z

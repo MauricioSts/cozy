@@ -57,7 +57,7 @@ func poe_mesa(n: int) -> void:
 	_cor_do_suco(garrafa)
 	j.fis.poe(garrafa, "plastico", 1.0)
 	do_gelo()
-const SUCO := Color(1.0, 0.63, 0.10, 0.96)
+const SUCO := Color(1.0, 0.47, 0.03, 0.96)
 func _cor_do_suco(g: Node3D) -> Node3D:
 	((g.get_node("agua") as Agua).material_override as ShaderMaterial).set_shader_parameter("cor", SUCO)
 	return g
@@ -112,9 +112,9 @@ func rolinho() -> void:
 				p.manda()
 				vidro.nivel = 1.0 - 0.86 * p.coberta()
 				j.guia["para"] = p.position + p.falta(l) + Vector3(0, 0.15, 0)
-			Som.laco("geleia", clampf(v * 0.07, 0.0, 0.9) if em else 0.0, -1.0, clampf(0.85 + v * 0.02, 0.85, 1.2))
+			Som.laco("espalha", clampf(v * 0.07, 0.0, 0.9) if em else 0.0, -1.0, clampf(0.85 + v * 0.02, 0.85, 1.2))
 			ant = q
-		Som.laco("geleia", 0.0)
+		Som.laco("espalha", 0.0)
 		_volta_colher(c)
 		await espera(0.2)
 	j.guia = {}
@@ -284,6 +284,7 @@ func _abre_ovo(o: Ovo) -> void:
 	j.create_tween().tween_property(f, "global_position:y", o.position.y + 0.06, 0.26).set_trans(Tween.TRANS_SINE)
 	await espera(0.27)
 	Som.toca("tabua", 0.6, 1.2); m.treme(0.4, 0.05); Som.silencio(0.15)
+	o.parte()
 	anda(f, f.global_position + Vector3(0, 1.5, 0.3), 0.18)
 	await espera(0.14)
 	anda(f, casa[0], 0.4, casa[1]).chain().tween_callback(func() -> void: j.fis.poe(f, "metal", 1.0))
@@ -476,14 +477,16 @@ func suco() -> void:
 		await espera(0.45)
 		await no_lixo(va)
 	Som.nota(2, 0.5)
+	j.hud.mostra("DESPEJA_SUCO")
 	await enche(es, {"bico": BICO, "inc": 1.05, "boca": 2.45, "folga": 0.45, "dx": -0.05, "fundo": 0.10, "cheio": 1.62, "raio": 0.11, "grosso": 0.35, "cor": SUCO, "som": "coco", "tom": 0.9, "dura": 4.0, "vista": "suco", "cam": [Vector3(-0.8, 2.3, 0), Vector3(1.2, 4.6, 13.5), 32.0],
 		"vaza": func(v: float) -> void: _no_espremedor(su, 1.0 - v, 0.0, es.rotation.z)})
 const ESPETADA := 1.32 ## altura em que a metade assenta no cone
 func _no_espremedor(s: MeshInstance3D, v: float, agita: float, inc := 0.0) -> void: ## o suco sobe no prato em volta do cone, e corre para o bico quando ele inclina
 	s.visible = v > 0.015
-	s.position = Vector3(-sin(inc) * 0.25, lerpf(0.20, 0.62, v), 0)
-	s.rotation.z = -inc
-	s.scale = Vector3.ONE * lerpf(0.88, 1.10, v)
+	var cai := absf(sin(inc)) # inclinado, o suco se junta do lado do bico: a poca encolhe e anda para la, sem furar a parede
+	s.position = Vector3(0.42 * cai, lerpf(0.20, 0.62, v) + 0.10 * cai, 0)
+	s.rotation.z = -inc * 0.42
+	s.scale = Vector3(lerpf(0.88, 1.10, v) * (1.0 - 0.42 * cai), 1.0, lerpf(0.88, 1.10, v) * (1.0 - 0.16 * cai))
 	(s.material_override as ShaderMaterial).set_shader_parameter("cai", agita)
 # ---------------------------------------------------------------- 3. encaixar
 func forma(tipo: String, ini := 0, fim := 0) -> Vector3i: return Grade.forma_rolo(fim - ini) if tipo == "rolinho" else super(tipo, ini, fim)
@@ -563,7 +566,7 @@ func _dica_encaixe(fal: Array, falhou: bool) -> void:
 	j.hud.mostra("TROCA")
 	guia(esta.no, meio_de(esta.no), Vector3(-9.0, 0, 1.6))
 # ---------------------------------------------------------------- 4 a 7
-func miolo() -> Dictionary: return {"no": "elasticos", "dica": "ELASTICOS", "y": 0.10, "som": "pano", "tom": 1.3, "fora": Vector3(-10.4, 0, 3.7), "saem": ["travessa", "espremedor"] + (["colher"] if mesa.has("colher") else [])}
+func miolo() -> Dictionary: return {"no": "elasticos", "dica": "ELASTICOS", "y": 0.10, "som": "pano", "tom": 1.3, "fora": Vector3(-10.4, 0, 3.7), "arco": 2.3, "saem": ["travessa", "espremedor"] + (["colher"] if mesa.has("colher") else [])}
 func cartela_de() -> Array: return ["ad_picole", "ad_oculos", "ad_pinguim", "ad_caracol", "ad_sol", "ad_caju", "ad_peixe", "ad_coracao", "ad_estrela", "ad_flor", "bottom_a", "bottom_b", "bottom_c"]
 func carimbos() -> Array: return ["ad_coracao", "ad_sol", "ad_picole", "ad_caracol"]
 # ---------------------------------------------------------------- 9. o dia passa
@@ -723,8 +726,8 @@ func restos(_calma: bool) -> Array: ## ovo que ficou perto do gelo ela comeu; o 
 	j.cx.add_child(g); g.position = de.manga[0].p; g.rotation.y = -de.manga[0].rot * PI / 2; s.append(g); g.set_meta("lembra", "L_SOBRA_MANGA")
 	pinguim = poe("pinguim", de.pinguim[0].p, -de.pinguim[0].rot * PI / 2, j.cx)
 	pinguim.set_meta("lembra", "L_SOBRA_PINGUIM")
-	var ca := poe("elastico", Vector3(0, 0.36, -0.42), 0.0, pinguim) # o cachecol e um dos elasticos do cabelo dela
-	ca.rotation.x = PI / 2; ca.scale = Vector3(1.0, 1.0, 0.62)
+	var ca := poe("elastico", Vector3(0, 0.36, -0.30), 0.0, pinguim) # o cachecol e um dos elasticos do cabelo dela
+	ca.rotation.x = PI / 2; ca.scale = Vector3(1.25, 1.25, 1.06)
 	for o: Dictionary in de.ovo:
 		if not o.quente: continue
 		var e := Ovo.meia()

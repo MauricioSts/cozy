@@ -11,6 +11,7 @@ var _corpo := Node3D.new() ## tudo o que rola junto
 var _casca := MeshInstance3D.new()
 var _m: ShaderMaterial
 var metades: Array[MeshInstance3D] = []
+var inteiro: MeshInstance3D ## o ovo descascado, liso; some quando a faca passa e aparecem as metades
 func _init() -> void:
 	racha.resize(SETORES)
 	add_child(_corpo)
@@ -19,7 +20,7 @@ func _init() -> void:
 	_m = Liquido.mat("casca_ovo", {"meio": Vector2(RAIO, MEIO), "racha": racha})
 	_casca.material_override = _m
 	_corpo.add_child(_casca)
-	set_meta("barra", true)
+	set_meta("barra", "bola")
 static func _r(a: float) -> float: return RAIO * sin(a) * (1.0 + 0.13 * cos(a)) / 1.008 ## a = 0 na ponta grossa, PI na fina
 static var _e: Mesh
 static func _ovo() -> Mesh:
@@ -86,7 +87,16 @@ func em_placas() -> void: ## troca a casca pelas tres placas e acende o que ha p
 	for i in 2:
 		var x := meia()
 		x.transform = _junta(i)
-		_corpo.add_child(x); metades.append(x)
+		_corpo.add_child(x); metades.append(x); x.visible = false
+	inteiro = MeshInstance3D.new()
+	inteiro.mesh = _ovo(); inteiro.scale = Vector3.ONE * (FACE + 0.002) / RAIO
+	var b := Pecas.fosco(Color(0.945, 0.905, 0.845), 0.30)
+	b.metallic_specular = 0.45; b.backlight_enabled = true; b.backlight = Color(0.24, 0.21, 0.16); b.rim_enabled = true; b.rim = 0.10; b.rim_tint = 0.6
+	inteiro.material_override = b
+	_corpo.add_child(inteiro)
+func parte() -> void: ## a faca chegou embaixo
+	inteiro.visible = false
+	for x in metades: x.visible = true
 static func rumo(i: int) -> Vector3: ## para que lado, no ovo, a placa i olha
 	var f := TAU * ((i + 0.5) / 3.0 - 0.5)
 	return Vector3(sin(f), cos(f), 0)

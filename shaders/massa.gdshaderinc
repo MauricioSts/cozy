@@ -16,6 +16,7 @@ void massa(vec2 p, float claro, out vec3 c, out float alt, out float ru) {
 void goiaba(vec2 p, float g, out vec3 c, out float alt, out float ru) {
 	vec2 b = celula(p * 5.2 + 2.0); float k = fbm(p * 2.4 + 20.0), po = smoothstep(0.10, -0.05, b.x) * step(0.62, b.y);
 	c = mix(vec3(0.83, 0.24, 0.20), vec3(0.56, 0.07, 0.09), smoothstep(0.20, 0.95, g + 0.55 * (k - 0.5)));
-	c = mix(c, vec3(0.90, 0.46, 0.34), po * 0.40); alt = 0.012 * k + 0.006 * po; ru = 0.13 + 0.10 * k;
+	c = mix(c, vec3(0.90, 0.46, 0.34), po * 0.40); if (OUTPUT_IS_SRGB) c = mix(c, vec3(0.93, 0.36, 0.29), 0.45); // o navegador escurece os vermelhos
+	alt = 0.012 * k + 0.006 * po; ru = 0.13 + 0.10 * k;
 	c = pow(c, vec3(OUTPUT_IS_SRGB ? 1.15 : 1.75));
 }

@@ -174,6 +174,7 @@ func hora(h: float) -> void:
 	var ch := chuva(h)
 	ceu.set_shader_parameter("hora", h)
 	ceu.set_shader_parameter("chuva", ch); ceu.set_shader_parameter("arco", arco_iris(h))
+	ceu.set_shader_parameter("calor", 1.0 if fase.janela == "dia_de_calor" else 0.0); ceu.set_shader_parameter("treme", 0.0 if Salvo.op("reduzir") else 1.0)
 	casa.hora(h); Som.chove = ch
 	sol.rotation = Vector3(lerpf(-0.95, -0.62, clampf(h, 0, 1)), lerpf(-0.62, 0.85, h), 0)
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))
@@ -309,6 +310,7 @@ func brinca() -> void:
 		if b.get_meta("som") != "": Som.toca(b.get_meta("som"), 1.0)
 		if not b.has_meta("parado"): quica(b, 0.06)
 		lembra(b)
+		if b is Ventilador: b.alterna()
 		if b.name.begins_with("radio"): Som.radio = not Som.radio; if not Som.radio: Som._mus.stop()
 	else: Som.toca("madeira", 0.35, 1.2)
 ## cada coisa da casa guarda uma frase curta sobre ela. As que terminam em # mudam com a hora do dia

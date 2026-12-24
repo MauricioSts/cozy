@@ -258,6 +258,53 @@ def _(i):# rodelinhas secas: mais finas e mais agudas que o biscoito, tres ou qu
 @ef('murcha',-25,6,.09,0.74)
 def _(i):# perdeu o estalo: um suspiro que desce e uma gota
     n=U(.20,.26);t=T(n);f=U(330,390)*(1-.38*t/n);y=np.sin(2*np.pi*np.cumsum(f)/SR)*np.sin(np.pi*(t/n)**.6)**1.5;return filt(soma((0,y*.16),(0,ruido(n,220,1300,n*.3,.07,1.3)*.5),(U(.02,.04),farelo(.08,6,(2,4),350,1000,(1.5,1.5))*.5),(n*.8,bolha(U(480,620),.2)*.16)),('lp',2600))
+# ---------------------------------------------------------------- dia de calor: geleia, ovo, manga, laranja, gelo
+@ef('geleia',-25,6,.08,0.76)
+def _(i):# colherada: a massa larga da colher, cai mole e se acomoda
+    return filt(soma((0,bate(U(12,16),carne(U(120,150),.065),.8,.08)),(U(.004,.012),bolha(U(300,420),U(.3,.5),1.6)*.42),(0,chuva(.09,60,300,1000,.20,1.2,lambda u:(1-u)**1.5,am=2.6)),(.002,ruido(.08,170,1300,.012,.022,1.3)*.18)),('lp',2800))
+@ef('rolinho',-25.5,6,.08,0.74)
+def _(i):# massa macia dobrando sobre ela mesma: duas bordas que encostam, sem ataque
+    a=U(.045,.07);return filt(soma((0,ruido(a+.06,150,1200,a,.03,1.3)*.42),(a*.6,bate(U(13,17),carne(U(102,126),.07),1.,.06)),(a+U(.02,.03),bate(U(12,15),carne(U(120,145),.05),U(.25,.4),.08))),('lp',2600))
+@ef('bate_ovo',-22,6,.13,1.12)
+def _(i):# casca na madeira: um toque oco e seco, o balcao responde embaixo e a casca cede num estalinho
+    M=chapa(U(700,860),.034,7,.9,.5);return filt(soma((0,bate(U(1.3,1.9),M,.9)),(0,bate(U(3.4,4.4),balcao(U(190,235),.075),.75)),(U(.006,.011),farelo(.025,int(U(4,8)),(.4,.9),1300,3600,(1.2,2.4))*.75)),*MACIO)
+@ef('trinca',-27.5,10,.08,1.5)
+def _(i):# pedacinhos de casca se soltando da pele
+    n=U(.03,.06);x=[(0,farelo(n,int(U(5,10)),(.35,1.),1200,3900,(1.3,1.8),1.3)*1.2)]
+    for k in range(rg.integers(1,3)):x.append((U(0,n),bate(U(1.1,1.5),chapa(U(980,1350),.016,5,.9,.6),U(.25,.5))))
+    return filt(soma(*x),('pk',3500,-4,.8),('lp',7600))
+@ef('corta_ovo',-24,6,.10,0.95)
+def _(i):# a lamina passa sem esforco e encosta na tabua
+    n=U(.10,.14);return filt(soma((0,ruido(n,230,1700,n*.6,.02,1.2)*.40),(0,chuva(n,40,380,1100,.14,1.1,am=2.2)),(n*.85,bate(U(2.2,2.8),balcao(U(300,360),.07),.7)),(n*.85,bate(8,carne(U(150,175),.05),.45,.1))),('lp',4600))
+@ef('ovo',-25,6,.08,0.8)
+def _(i):# metade cozida pousando: lisa, umida, com um pouco de peso
+    return filt(soma((0,bate(U(8,10),carne(U(142,172),.055),1.,.08)),(.003,ruido(.05,260,1700,.006,.014,1.2)*.13),(U(.010,.020),bolha(U(430,600),.25,1.3)*.10)),('lp',3000))
+@ef('risca_manga',-27,8,.07,0.95)
+def _(i):# a ponta da faca abre a polpa: fio umido, sem chiado
+    n=U(.11,.16);k=N(n);u=np.arange(k)/k;y=filt(rosa(k+500,1.1),('hp',300),('lp',2200))[500:]*np.sin(np.pi*u**.7)**1.1*np.clip(1+.5*suave(k,60),.2,2)/2
+    return filt(soma((0,y*.75),(0,chuva(n,90,420,1500,.20,1.1,lambda q:np.sin(np.pi*q)**.6,am=2.)),(n*.9,bate(5,carne(U(190,230),.035),.25,.12))),('lp',4200))
+@ef('manga',-27,8,.07,0.86)
+def _(i):# um corte da polpa se abre: estalinho umido
+    return filt(soma((0,farelo(.03,int(U(4,8)),(1.,2.4),500,1700,(1.4,1.8))*.8),(U(.002,.006),bolha(degrau(i,8,430,680),U(.3,.5),1.2)*.45),(0,bate(U(6,8),carne(U(170,205),.04),.45,.1))),('lp',3600))
+@ef('vira_manga',-20.5,6,.10,0.8)
+def _(i):# a casca passa do ponto e vira do avesso de uma vez: ploc largo e os cubinhos balancando
+    f=U(205,255);t=T(.16);y=np.sin(2*np.pi*np.cumsum(f*(1+.9*(1-np.exp(-t/.03))))/SR)*(1-np.exp(-t/.003))*np.exp(-t/.034);x=[(0,y),(0,bate(U(9,12),carne(U(112,135),.08),.8)),(.002,chuva(.10,80,380,1200,.24,1.2,lambda u:(1-u)**1.4,am=2.))]
+    for k in(1,2,3):x.append((k*U(.055,.07),bate(U(8,11),carne(U(150,190),.04),.34/k,.1)))
+    return filt(soma(*x),('lp',3400))
+@ef('gelinho',-26.5,5,.20,1.55)
+def _(i):# geada se formando: estalinhos finos e um brilho de vidro bem curto
+    x=[(0,farelo(.20,int(U(12,18)),(.3,.8),1900,4600,(1.2,2.2),1.6)*.8)]
+    for k in range(3):f=U(1250,1900)*(1+.22*k);t=T(.26);x.append((.012+k*U(.03,.05),np.sin(2*np.pi*f*t)*(1-np.exp(-t/.004))*np.exp(-t/.045)*(.11-.02*k)))
+    return filt(soma(*x),('pk',3600,-4,.8),('lp',6800))
+@ef('gelatina',-24,6,.08,0.7)
+def _(i):# bolsa de gel derretido na mao: um baque mole e o liquido indo e voltando
+    n=.34;t=T(n);f=U(150,185)*(1+.22*np.sin(2*np.pi*U(8.5,11)*t))*(1+.3*t/n);y=np.sin(2*np.pi*np.cumsum(f)/SR)*(1-np.exp(-t/.012))*np.exp(-t/.09)*(.65+.35*np.cos(2*np.pi*9.5*t))
+    return filt(soma((0,y*.6),(0,bate(U(14,18),carne(U(88,108),.09),1.,.07)),(U(.03,.05),chuva(.16,34,260,720,.26,1.2,lambda u:np.sin(np.pi*u),am=2.4)),(.002,ruido(.10,160,1100,.02,.03,1.3)*.16)),('lp',2300))
+@ef('geladeira',-22.5,4,.20,0.76)
+def _(i):# a porta do congelador: a borracha encosta, o ar cede e os vidros la dentro respondem baixinho
+    x=[(0,ruido(.10,140,1100,.05,.03,1.3)*.30),(.07,bate(U(17,21),carne(U(74,88),.15),1.,.06)),(.074,bate(7,balcao(U(125,145),.13),.50)),(U(.12,.14),bate(13,carne(U(100,118),.07),.30,.1))]
+    for k in range(3):x.append((.085+k*U(.018,.034),bate(2.,louca(U(1050,1500),.09),U(.03,.06))))
+    return filt(soma(*x),('lp',3300))
 # ---------------------------------------------------------------- papel, tecido, adesivo, ziper
 @ef('papel',-27,7,.07,1.75)
 def _(i):n=U(.16,.26);return filt(soma((0,farelo(n,int(U(34,52)),(.5,2.),800,4600,(1.5,2.),1.,1.4)*1.4),(0,ruido(n+.05,300,3300,n*.4,.05,1.2)*.3)),('pk',4200,-3,.7),('lp',12800))
@@ -447,6 +494,17 @@ def _():# fibra umida soltando: rasguinhos curtos, nunca chiado
     for _ in range(int(46*n/SR)):poe(x,rg.integers(n),bate(U(.9,2.2),M[rg.integers(12)],min((1-rg.random())**(-1/1.7),5)/3,.6,.05))
     c=fonte('cardboard_cut.wav');b=ganho(filt(estende(lento(c,2.3),n,.45),('hp',240),('hs',1500,-4),('lp',6000),circ=True));u=np.zeros(n);bolhas(u,14,420,1000,.5,.8)
     m=ganho(filt(rosa(n,1.2),('hp',220),('lp',1100),circ=True));ogg('casca',filt((ganho(x)*1.+b*.5+m*.3)*np.clip(1+.22*suave(n,7),.4,1.7)+ganho(u)*.18,('hp',180),('lp',7000),circ=True),-33,pico=.34,nit=1.25,gira=True)
+@la('espalha')
+def _():# as costas da colher espalhando geleia: atrito grosso e umido, bolhinhas que se fecham
+    n=N(6);t=ganho(filt(rosa(n,1.35),('hp',150),('lp',1150),circ=True))*np.clip(1+.34*suave(n,15),.2,2.);x=np.zeros(n);bolhas(x,72,290,1250,.5,1.,None,(.08,.3),3.,am=2.8)
+    y=ressoa(t*.8+ganho(x)*.75,carne(150,.05),.25)*np.clip(1+.14*suave(n,4),.6,1.4);ogg('espalha',filt(y,('hp',110),('lp',3400),circ=True),-31.5,pico=.4,nit=.86,gira=True)
+@la('espreme')
+def _():# meia laranja rodando nos gomos do espremedor: a polpa cede aos trancos, o suco escorre no vidro
+    n=N(7);vira=np.clip(.62+.55*np.sin(2*np.pi*4.6*np.arange(n)/SR+1.3*suave(n,.8)),.12,1.3);t=ganho(filt(rosa(n,1.1),('hp',240),('lp',2100),circ=True))*np.clip(1+.38*suave(n,26),.2,2.1);x=np.zeros(n);bolhas(x,150,420,2100,.5,.9,vira,(.08,.3),3.,am=1.8);s=np.zeros(n)
+    for _ in range(int(30*n/SR)):i=rg.integers(n);poe(s,i,bate(U(3.,6.),carne(U(210,330),.035),U(.3,1)*vira[i],.2))
+    p=np.zeros(n)
+    for j in range(15):poe(p,(j+rg.random())/15*n,bolha(U(560,980),.4,.8)*U(.4,1))
+    y=t*vira*.62+ganho(x)*.75+ganho(s)*.40+ganho(p)*.28;y=ressoa(y,louca(640,.07),.16);ogg('espreme',filt(y,('hp',170),('pk',3200,-3,.8),('lp',5600),circ=True),-30.5,pico=.42,nit=1.12,gira=True)
 def assobio(P,d,v=1.,h=.10):# passarinho: contorno de frequencia por pontos (kHz)
     n=N(d);u=np.linspace(0,1,n);f=np.interp(u,np.linspace(0,1,len(P)),P)*1000;f=np.convolve(np.pad(f,200,'edge'),sino_(401)/sino_(401).sum(),'valid')[:n];p=2*np.pi*np.cumsum(f)/SR;return (np.sin(p)+h*np.sin(2*p))*np.sin(np.pi*u**.6)**.9*v
 def espalha(x,ir,q):return np.array([c*.8+conv(c,ir[i],True)*q for i,c in enumerate(x)])
@@ -490,6 +548,18 @@ def _():# chuva mansa de dentro de casa: chiado macio ao longe, telhado, pingos 
     while t<17.4:
         poe(g,N(t),bolha(U(640,900),.35,.8)*U(.5,1));t+=U(.55,1.5)
     A=np.array([filt(c+ganho(b)*.20+ganho(g)*(.07+.05*k),('lp',5600),circ=True) for k,c in enumerate(A)]);ogg('chuva',A,-36,3,nit=1.2,gira=True)
+@la('ventilador')
+def _():# ventilador de mesa: ar macio que pulsa com as pas, motor quase calado e a grade zumbindo de leve
+    n=N(12);t=np.arange(n)/SR;pas=1+.16*np.sin(2*np.pi*9*t+.5*suave(n,.5))+.07*np.sin(2*np.pi*2.25*t);A=[]
+    for c in(0,1):A.append(ganho(filt(rosa(n,1.4),('hp',95),('lp',620),circ=True))*pas+ganho(filt(rosa(n,1.),('hp',500),('lp',1900),circ=True))*.16*pas*np.clip(1+.2*suave(n,.7),.5,1.5))
+    m=sum(g*np.sin(2*np.pi*f*t+U(0,6)) for f,g in((120,.8),(180,.28),(240,.30),(360,.10)));A=np.array([c+ganho(m)*.26 for c in A]);ogg('ventilador',np.array([filt(c,('hp',70),('lp',2400),circ=True) for c in A]),-39.5,2.5,gira=True)
+@la('cigarra')
+def _():# cigarras longe, em ondas que sobem e descem: vibrato rapido em faixa estreita, com a rua no meio do caminho
+    n=N(26);t=np.arange(n)/SR;A=np.zeros((2,n))
+    for f,am,pan,ini,dur,v in((2850,118,-.7,.5,9.,1.),(3080,131,.6,6.5,10.5,.8),(2700,104,.1,13.,8.,.7),(3220,140,-.2,17.5,8.5,.75),(2950,122,.8,20.5,9.,.6)):
+        k=N(dur);u=np.arange(k)/k;e=np.sin(np.pi*u**.75)**1.6;g=np.random.default_rng(int(f));fm=np.cumsum(f*(1+.010*suave(k,3,g)+.012*np.sin(np.pi*u)))/SR;pul=np.maximum(0,np.sin(2*np.pi*am*np.arange(k)/SR))**1.5;r=filt(rosa(k,0,g),('bp',f,5.));y=(np.sin(2*np.pi*fm)*.42+r/r.std()*.42)*(.30+.70*pul)*e*(1+.18*np.sin(2*np.pi*U(5,7)*np.arange(k)/SR))*v
+        for c in(0,1):poe(A[c],N(ini),y*np.sqrt(.5+(-.5 if c==0 else .5)*pan))
+    ar=np.array([ganho(filt(rosa(n,1.5),('hp',130),('lp',560),circ=True))*np.clip(1+.3*suave(n,.25),.4,1.8) for _ in(0,1)]);A=np.array([filt(c,('lp',2300),('lp',3000),circ=True) for c in A]);A=espalha(A,AR,1.3);ogg('cigarra',A/A.std()+ar*.55,-41.5,2.5,gira=True)
 @la('noite')
 def _():# grilos longe, mar quase nada
     n=N(28);A=np.zeros((2,n))

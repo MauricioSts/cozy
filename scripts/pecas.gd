@@ -2,20 +2,7 @@ class_name Pecas extends RefCounted
 ## Carrega as pecas do Blender (GLB + texturas do bake) e guarda em cache.
 static var _malhas := {}
 static var _mats := {}
-const PROVISORIO := {"ovo_meia": ["meia", Vector3(1.12, 0.56, 1.62), Color(0.97, 0.95, 0.90)], "morango": ["cone", Vector3(1.0, 0.8, 1.0), Color(0.85, 0.12, 0.10)], "pinguim": ["caixa", Vector3(1.7, 0.75, 2.3), Color(0.55, 0.78, 0.95)],
-	"laranja_meia": ["meia", Vector3(1.7, 0.85, 1.7), Color(0.95, 0.55, 0.10)], "laranja_vazia": ["meia", Vector3(1.75, 0.70, 1.75), Color(0.95, 0.62, 0.20)], "espremedor": ["cil", Vector3(2.6, 0.95, 2.6), Color(0.93, 0.95, 0.93)],
-	"vidro_geleia": ["cil", Vector3(1.9, 1.9, 1.9), Color(0.75, 0.85, 0.85)], "elasticos": ["caixa", Vector3(1.4, 0.25, 0.9), Color(0.85, 0.35, 0.45)], "elastico": ["cil", Vector3(0.8, 0.15, 0.8), Color(0.85, 0.35, 0.45)],
-	"algodao": ["meia", Vector3(1.0, 0.4, 0.8), Color(0.98, 0.98, 0.96)], "gema": ["meia", Vector3(0.7, 0.3, 0.7), Color(0.97, 0.70, 0.15)], "cabinho": ["cone", Vector3(0.6, 0.2, 0.6), Color(0.35, 0.60, 0.20)]}
-static func _falso(nome: String) -> Array: return PROVISORIO.get(nome, PROVISORIO.get(nome.rstrip("0123456789"), ["caixa", Vector3.ONE, Color.MAGENTA]))
 static func malha(nome: String) -> Mesh:
-	if not _malhas.has(nome) and not ResourceLoader.exists("res://arte/%s.glb" % nome): # PROVISORIO
-		var f := _falso(nome)
-		var b: PrimitiveMesh
-		if f[0] == "caixa": b = BoxMesh.new(); b.size = f[1]
-		else: b = CylinderMesh.new(); b.top_radius = f[1].x / 2 * {"cil": 1.0, "cone": 0.3, "meia": 1.0}[f[0]]; b.bottom_radius = f[1].x / 2 * {"cil": 1.0, "cone": 1.0, "meia": 0.5}[f[0]]; b.height = f[1].y
-		var st := SurfaceTool.new()
-		st.append_from(b, 0, Transform3D(Basis.from_scale(Vector3(1, 1, f[1].z / f[1].x) if f[0] != "caixa" else Vector3.ONE), Vector3(0, f[1].y / 2, 0)))
-		_malhas[nome] = st.commit()
 	if not _malhas.has(nome):
 		var c: Node = (load("res://arte/%s.glb" % nome) as PackedScene).instantiate()
 		var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0] if not c is MeshInstance3D else c
@@ -29,9 +16,10 @@ static func esquece(nome: String) -> void: ## quem so aparece noutro dia
 	_mats.erase(nome)
 const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.20, 0.05), "estrela": Color(0.42, 0.20, 0.05), "estrela_mordida": Color(0.42, 0.20, 0.05),
 	"folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03), "alface_meia": Color(0.20, 0.34, 0.06), "tomate_meia": Color(0.34, 0.06, 0.02),
-	"queijo_meia": Color(0.36, 0.24, 0.05), "queijo_cubo": Color(0.30, 0.24, 0.10), "uva_meia": Color(0.20, 0.03, 0.09), "gomo": Color(0.44, 0.19, 0.02)}
+	"queijo_meia": Color(0.36, 0.24, 0.05), "queijo_cubo": Color(0.30, 0.24, 0.10), "uva_meia": Color(0.20, 0.03, 0.09), "gomo": Color(0.44, 0.19, 0.02),
+	"morango0": Color(0.30, 0.03, 0.02), "morango1": Color(0.30, 0.03, 0.02), "morango2": Color(0.30, 0.03, 0.02), "cabinho": Color(0.24, 0.16, 0.05), "laranja_meia": Color(0.40, 0.18, 0.02), "laranja_vazia": Color(0.34, 0.18, 0.05),
+	"broto1": Color(0.22, 0.34, 0.06), "broto2": Color(0.22, 0.34, 0.06), "broto3": Color(0.18, 0.30, 0.05), "algodao": Color(0.20, 0.20, 0.19), "elastico": Color(0.20, 0.06, 0.04), "elasticos": Color(0.22, 0.10, 0.04)}
 static func material(nome: String) -> StandardMaterial3D:
-	if not _mats.has(nome) and not ResourceLoader.exists("res://arte/%s_cor.webp" % nome): _mats[nome] = fosco(_falso(nome)[2], 0.5) # PROVISORIO
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
 		s.albedo_texture = load("res://arte/%s_cor.webp" % nome)
@@ -62,12 +50,14 @@ static func criar(nome: String) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = nome
 	m.mesh = malha(nome)
-	if nome == "garrafa":
-		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/garrafa_normal.webp")})
+	if nome in ["garrafa", "vidro_geleia"]:
+		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/%s_normal.webp" % nome), "altura": 2.35 if nome == "garrafa" else 1.62, "limpo": 0.0 if nome == "garrafa" else 1.0})
 		m.material_override.render_priority = 2
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif nome.begins_with("maca"): # cada montinho murcha por sua conta
 		m.material_override = Liquido.mat("maca", {"t_cor": load("res://arte/%s_cor.webp" % nome), "t_normal": load("res://arte/%s_normal.webp" % nome), "t_orm": load("res://arte/%s_orm.webp" % nome), "murcha": 0.0})
+	elif nome == "ovo_meia": # cada metade se gela ou sua por sua conta
+		m.material_override = Liquido.mat("ovo", {"t_cor": load("res://arte/%s_cor.webp" % nome), "t_normal": load("res://arte/%s_normal.webp" % nome), "t_orm": load("res://arte/%s_orm.webp" % nome), "frio": 0.0, "suor": 0.0})
 	else: m.material_override = material(nome)
 	if nome == "alface_meia": m.set_meta("aabb", AABB(Vector3(-0.90, 0, -1.14), Vector3(1.76, 0.12, 2.28))) # o babado e mole: passa por cima dos vizinhos
 	return m

@@ -3,6 +3,8 @@ render_mode unshaded;
 uniform float hora = 0.12; // 0 manha, 1 noite
 uniform float chuva = 0.0; // 0 seco, 1 chovendo: escurece la fora e o vidro se enche de gotas
 uniform float arco = 0.0; // arco-iris
+uniform float calor = 0.0; // dia de calor: ceu limpo que desbota no horizonte, sol grande, ar tremendo e, de noite, vaga-lumes
+uniform float treme = 1.0; // 0 = quem pediu menos movimento: o ar fica parado e os vaga-lumes so acendem e apagam
 uniform sampler2D paisagem : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D luzes : source_color, filter_linear_mipmap, repeat_disable; // janelas e postes acesos, para somar de noite
 float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -26,13 +28,17 @@ void fragment() {
 	vec2 u = UV; float t = hora;
 	vec3 go = chuva > 0.0 ? gotas(UV * vec2(1.75, 1.0), TIME) * smoothstep(0.0, 0.6, chuva) : vec3(0.0);
 	u = clamp(u - go.xy * vec2(0.17, 0.30), 0.0, 1.0); // cada gota e uma lente: mostra a paisagem virada
+	u.x += calor * treme * 0.0011 * (sin(u.y * 330.0 - TIME * 5.3) + 0.6 * sin(u.y * 191.0 - TIME * 3.7 + u.x * 30.0)) * smoothstep(0.50, 0.56, u.y) * smoothstep(0.80, 0.66, u.y) * smoothstep(0.90, 0.70, t); // o ar quente treme em cima da areia e do mar
 	vec3 alto = r4(t, vec3(0.42, 0.72, 0.90), vec3(0.33, 0.66, 0.90), vec3(0.42, 0.45, 0.68), vec3(0.09, 0.12, 0.28));
 	vec3 baixo = r4(t, vec3(0.99, 0.90, 0.74), vec3(0.80, 0.92, 0.95), vec3(1.0, 0.62, 0.38), vec3(0.28, 0.26, 0.45));
+	if (calor > 0.0) {
+		alto = mix(alto, r4(t, vec3(0.30, 0.66, 0.93), vec3(0.20, 0.57, 0.92), vec3(0.45, 0.38, 0.62), vec3(0.06, 0.10, 0.27)), calor);
+		baixo = mix(baixo, r4(t, vec3(1.0, 0.92, 0.70), vec3(0.93, 0.95, 0.88), vec3(1.0, 0.50, 0.24), vec3(0.32, 0.25, 0.44)), calor); }
 	vec3 c = mix(alto, baixo, smoothstep(0.0, 0.55, u.y));
 	vec2 s = vec2(0.12 + 0.76 * t, 0.42 - 0.34 * sin(clamp(t, 0.0, 1.0) * 3.0)); float d = length((u - s) * vec2(1.75, 1.0));
-	c += vec3(1.0, 0.86, 0.6) * (0.35 * exp(-d * 7.0)) * (1.0 - smoothstep(0.85, 1.0, t)); c = mix(c, vec3(1.0, 0.96, 0.84), smoothstep(0.052, 0.045, d));
-	float nu = n(vec2(u.x * 5.0 + t * 3.0, u.y * 13.0)) * 0.6 + n(vec2(u.x * 11.0 + t * 5.0, u.y * 26.0)) * 0.4; c = mix(c, mix(vec3(1.0), baixo, 0.45), smoothstep(0.56, 0.78, nu) * smoothstep(0.55, 0.2, u.y) * 0.75);
-	c += step(0.9975, h(floor(u * vec2(320.0, 180.0)))) * smoothstep(0.88, 1.0, t) * smoothstep(0.5, 0.2, u.y) * 0.8;
+	c += vec3(1.0, 0.86, 0.6) * (mix(0.35, 0.50, calor) * exp(-d * mix(7.0, 4.6, calor))) * (1.0 - smoothstep(0.85, 1.0, t)); float so = mix(0.052, 0.064, calor), disco = smoothstep(so, so - 0.007, d); c = mix(c, vec3(1.0, 0.96, 0.84), disco);
+	float nu = n(vec2(u.x * 5.0 + t * 3.0, u.y * 13.0)) * 0.6 + n(vec2(u.x * 11.0 + t * 5.0, u.y * 26.0)) * 0.4; c = mix(c, mix(vec3(1.0), baixo, 0.45), smoothstep(0.56, 0.78, nu) * smoothstep(0.55, 0.2, u.y) * 0.75 * (1.0 - 0.80 * calor));
+	c += step(mix(0.9975, 0.9950, calor), h(floor(u * vec2(320.0, 180.0)))) * smoothstep(0.88, 1.0, t) * smoothstep(0.5, 0.2, u.y) * 0.8;
 	if (chuva > 0.0) { // ceu fechado, nuvens que correm
 		float nv = n(vec2(u.x * 3.0 + TIME * 0.030, u.y * 5.0)) * 0.6 + n(vec2(u.x * 7.0 + TIME * 0.05, u.y * 11.0)) * 0.4;
 		c = mix(c, mix(vec3(0.43, 0.50, 0.57), vec3(0.66, 0.71, 0.75), nv * 0.7 + 0.3 * u.y), chuva); }
@@ -40,9 +46,11 @@ void fragment() {
 		float ra = length((u - vec2(0.60, 0.86)) * vec2(1.75, 1.0)); float k = (ra - 0.66) / 0.085; vec3 co = clamp(vec3(1.4 - abs(k - 0.98) * 3.2, 1.35 - abs(k - 0.56) * 3.0, 1.35 - abs(k - 0.16) * 3.0) + vec3(0.0, 0.0, 0.0), 0.0, 1.0);
 		float fx = smoothstep(-0.06, 0.12, k) * smoothstep(1.10, 0.90, k); c = mix(c, c * 0.72 + co * 0.62, fx * arco * 0.62 * smoothstep(0.80, 0.45, u.y)); }
 	vec4 p = texture(paisagem, u); vec3 lz = r4(t, vec3(1.0, 0.97, 0.90), vec3(1.0), vec3(0.95, 0.66, 0.55), vec3(0.24, 0.27, 0.45)); vec3 pc = p.rgb * lz;
-	if (!OUTPUT_IS_SRGB) { vec3 lu = vec3(0.30, 0.59, 0.11); c = max(vec3(0.0), mix(vec3(dot(c, lu)), c, 1.50)); pc = max(vec3(0.0), mix(vec3(dot(pc, lu)), pc, 1.14)); } // o tom do computador lava o ceu
+	if (!OUTPUT_IS_SRGB) { vec3 lu = vec3(0.30, 0.59, 0.11); c = max(vec3(0.0), mix(vec3(dot(c, lu)), c, mix(1.50, 2.05, calor)) * mix(1.0, 0.88, calor)); pc = max(vec3(0.0), mix(vec3(dot(pc, lu)), pc, 1.14)); } // o tom do computador lava o ceu
+	c = mix(c, vec3(1.45, 1.30, 0.98), disco * calor * (1.0 - smoothstep(0.80, 0.90, t))); // sol a pino: mais claro que tudo
 	if (chuva > 0.0) { // a paisagem perde cor e o longe some na chuva
 		float cz = dot(pc, vec3(0.30, 0.59, 0.11)); pc = mix(pc, mix(vec3(cz), vec3(0.52, 0.59, 0.64), 0.35 + 0.35 * smoothstep(0.75, 0.40, u.y)) * vec3(0.90, 0.97, 1.04) * 0.86 + pc * 0.16, chuva * 0.80); }
+	pc = mix(pc, baixo, calor * (OUTPUT_IS_SRGB ? 0.28 : 0.13) * smoothstep(0.09, 0.0, abs(u.y - 0.545)) * (1.0 - smoothstep(0.82, 0.96, t))); // o longe some na claridade
 	c = mix(c, pc, p.a);
 	if (chuva > 0.0) { // fios de chuva em tres distancias
 		float fi = 0.0; for (int k = 0; k < 3; k++) { float e = 1.0 + float(k) * 0.8; vec2 q = vec2((UV.x + UV.y * 0.05) * 105.0 * e, UV.y * 2.6 * e - TIME * (5.2 - float(k))); float co = floor(q.x); q.y += h(vec2(co, 4.0)) * 9.0; fi += step(0.80, h(vec2(co, floor(q.y)))) * smoothstep(0.5, 0.1, abs(fract(q.x) - 0.5)) * smoothstep(0.0, 0.7, fract(q.y)) * smoothstep(1.0, 0.92, fract(q.y)) / e; }
@@ -52,5 +60,11 @@ void fragment() {
 	vec2 fv = (u - vec2(0.4871, 0.4961)) * vec2(1.75, 1.0); float fr = length(fv); // o farol da ponta pisca de noite
 	float fa = smoothstep(0.82, 0.96, t) * pow(max(0.0, sin(TIME * 1.15)), 20.0);
 	vec3 farol = vec3(1.0, 0.86, 0.56) * fa * (1.6 * exp(-fr * 300.0) + 0.42 * exp(-fr * 46.0) + 0.30 * exp(-abs(fv.y) * 330.0 - abs(fv.x) * 14.0));
+	if (calor > 0.0 && t > 0.86) { // vaga-lumes no jardim: cada um acende no seu tempo e passeia um pouco enquanto isso
+		float no = smoothstep(0.88, 1.0, t) * calor;
+		for (int k = 0; k < 20; k++) { float i = float(k); vec2 a = vec2(h(vec2(i, 1.7)), h(vec2(i, 5.3))); float ri = 0.55 + 0.75 * h(vec2(i, 9.1));
+			vec2 o = vec2(a.x, 0.66 + 0.29 * a.y) + treme * vec2(0.020 * sin(TIME * 0.31 * ri + i * 2.1), 0.014 * sin(TIME * 0.43 * ri + i * 4.7));
+			float ac = pow(max(0.0, sin(TIME * ri + i * 1.9)), 3.0); float dv = length((UV - o) * vec2(1.75, 1.0)) / mix(0.7, 1.25, a.y);
+			farol += vec3(0.84, 1.0, 0.34) * ac * no * (1.8 * smoothstep(0.0062, 0.0024, dv) + 0.62 * exp(-dv * 62.0)); } }
 	ALBEDO = farol + c * mix(1.42, 0.62, smoothstep(0.84, 1.0, t)) + texture(luzes, u).rgb * smoothstep(0.80, 1.0, t) * 1.1; // compensa a exposicao da cena
 }

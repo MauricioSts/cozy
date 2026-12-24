@@ -1,4 +1,4 @@
-# Os cartoes da geladeira: giz de cera de uma crianca de 4 anos. uso: python3 blender/cartoes.py [nome ...]  (numpy + pycairo + ffmpeg)
+# Os cartoes da geladeira: giz de cera de uma crianca de 4 anos, que cresce um ano a cada dia. uso: python3 blender/cartoes.py [nome ...]  (numpy + pycairo + ffmpeg)
 # O giz deposita cera nos altos do papel: quanto mais forte a mao, mais fundo ela chega. E isso que da a textura.
 # pedido_* = a pista de cada lancheira (as janelas da casa e do predio repetem as divisorias); volta_* = o que ela traz; mae = o ultimo.
 import os,sys,math,random,subprocess,zlib,numpy as np,cairo
@@ -306,6 +306,98 @@ def tudo_2():# arco-iris, a mae e ela pulando na poca
     for x,y,d in((-.98,-1.18,-1),(-.72,-1.06,-1),(.08,-1.10,1),(.62,-1.20,-1),(1.42,-1.12,1),(1.62,-1.24,1)):traco(reta((x,y),(x+d*.09,y+.15),4),'#4F8FCB',.07,.88,2)
     for x,y,r in((-2.12,.90,.20),(2.12,.92,.20),(-1.62,1.55,.18),(1.64,1.54,.18)):estrela(x,y,r,giro=random.uniform(-.2,.2),larg=.05)
     coracao(.36,.62,.18);forma([(-2.20,-1.08),(-1.62,-1.08),(-1.74,-1.30),(-2.08,-1.30)],'#4B6FA8','#FBF4E3',.06,.2,.5);forma([(-1.98,-1.05),(-1.84,-1.05),(-1.91,-.78)],'#4B6FA8','#FBF4E3',.05,.4,.5)
+# ---------------------------------------------------------------- dia de calor, seis anos: o traco ja obedece mais, e as coisas ganham detalhe
+MASSA,GOIABA=('#A8692C','#EFC27C'),'#C8352B'
+def solzao(x=1.86,y=1.36,r=.52):# ocupa o canto todo, de oculos escuros
+    pinta(el(x,y,r*.94,r*.92),'#F8C52F',.5,.075,.12,.78);traco(torto(el(x,y,r,r*.97)),'#F0A21F',.11,.84,2)
+    for i in range(15):a=i*TAU/15+.1;k=1.62 if i%2 else 1.92;traco(reta((x+r*1.22*math.cos(a),y+r*1.20*math.sin(a)),(x+r*k*math.cos(a+.03),y+r*k*math.sin(a+.03))),'#F0A21F'if i%2 else'#E2651F',.09,.8,2)
+    for d in(-1,1):pinta(el(x+d*r*.38,y+r*.16,r*.29,r*.22,20),'#2A1B14',.2,.045,.09,.95)
+    traco(reta((x-r*.7,y+r*.27),(x+r*.7,y+r*.27),8),'#2A1B14',.055,.95,2,.004);traco([(x+r*.36*math.cos(k),y-r*.22+r*.26*math.sin(k))for k in[math.pi*1.08+i/12*math.pi*.84 for i in range(13)]],'#D8432F',.06,.92,2,.004)
+def espiral(x,y,r,voltas=2.3,gira=0.,sent=1,larg=.055):# o recheio enrolado, de dentro para fora
+    n=46;traco([(x+r*(.08+.80*i/n)*math.cos(gira+sent*i/n*voltas*TAU),y+r*(.08+.80*i/n)*math.sin(gira+sent*i/n*voltas*TAU))for i in range(n+1)],GOIABA,larg,.92,2,.005)
+def fatia(x,y,r,gira=0.,sent=1):pinta(el(x,y,r*.94,r*.94,26),MASSA[1],.7,.06,.11,.8);traco(torto(el(x,y,r,r*.98,34),.006),MASSA[0],.075,.88,2);espiral(x,y,r,2.3,gira,sent,.05+.02*min(1,r/.4))
+def caracol(x,y,r,sorri=True):# anda para a direita, com a fatia nas costas
+    P=[(x-r*1.55,y-r*.98),(x-r*.9,y-r*.80),(x+r*.75,y-r*.78),(x+r*1.05,y-r*.35),(x+r*1.10,y+r*.10),(x+r*1.42,y+r*.34),(x+r*1.80,y+r*.10),(x+r*1.82,y-r*.45),(x+r*1.55,y-r*1.02),(x,y-r*1.10)]
+    c=curva(P+P[:1],7);pinta(c,'#C9D98A',.2,.055,.10,.8);traco(torto(c,.006),'#7E9A3A',.065,.88,2);fatia(x,y,r)
+    for d,h in((-.10,.52),(.26,.50)):u,v=x+r*(1.42+d),y+r*.36;traco(reta((u,v),(u+r*d*.9,v+r*h),5),'#7E9A3A',.045,.9,2,.004);traco(el(u+r*d*.9,v+r*h,.016,.016,8),'#2A1B14',.07,.96,2,.002)
+    if sorri:carinha(x+r*1.44,y-r*.10,r*3.0)
+def neve(x,y,r):
+    for i in range(3):a=i*math.pi/3+.26;traco(reta((x-r*math.cos(a),y-r*math.sin(a)),(x+r*math.cos(a),y+r*math.sin(a)),5),'#8DBBE6',.045,.9,2,.003)
+def ovinho(x,y,s,cara=True):# metade cozida, de pe
+    P=[(x+.27*s*math.cos(t)*(1-.13*math.sin(t)),y+.36*s*math.sin(t))for t in[i/34*TAU for i in range(35)]];pinta(P,'#FFFDF4',.6,.05,.12,.95);traco(torto(P,.005),'#9FB4C4',.06,.88,2)
+    pinta(el(x,y-.05*s,.150*s,.150*s,20),'#F8B62B',.5,.045,.09,.9);traco(torto(el(x,y-.05*s,.158*s,.158*s,22),.004),'#E9921C',.045,.88,2)
+    if cara:carinha(x,y-.045*s,1.5*s)
+def pinguim(x,y,s,asas=(None,None),cachecol=False):# y = meio da cabeca, como nas pessoas
+    A_z=('#2C5C9E','#5C93D0');P=[(x+.40*s*math.cos(t)*(1.12 if math.sin(t)<0 else .92),y-.52*s+(.74 if math.sin(t)<0 else .92)*s*math.sin(t))for t in[i/40*TAU for i in range(41)]]
+    for d in(-1,1):forma(el(x+d*.19*s,y-1.27*s,.17*s,.075*s,16),'#E27A18','#F8A63E',.055,.1,.85,.05)
+    for d,p in zip((-1,1),asas):
+        o=(x+d*.37*s,y-.42*s);p=p or(x+d*.66*s,y-.86*s);n=(-(p[1]-o[1]),p[0]-o[0]);k=.10*s/max(.01,math.hypot(*n));forma([(o[0]-n[0]*k,o[1]-n[1]*k),((o[0]+p[0])/2-n[0]*k*1.1,(o[1]+p[1])/2-n[1]*k*1.1),p,((o[0]+p[0])/2+n[0]*k*1.1,(o[1]+p[1])/2+n[1]*k*1.1),(o[0]+n[0]*k,o[1]+n[1]*k)],*A_z,.06,.4,.78,.055)
+    forma(P,*A_z,.09,1.1,.78,.07);pinta(el(x,y-.68*s,.30*s,.47*s,26),'#FFFDF4',.3,.05,.12,.95);pinta(el(x,y-.02*s,.25*s,.22*s,22),'#FFFDF4',.3,.05,.11,.95)
+    for d in(-1,1):traco(el(x+d*.105*s,y+.05*s,.018*s,.024*s,10),'#1E1A22',.065*max(s,.8),.96,2,.003);pinta(el(x+d*.19*s,y-.06*s,.045*s,.035*s,10),'#F0826E',.3,.045,.05,.6)
+    forma([(x-.075*s,y-.03*s),(x+.075*s,y-.03*s),(x,y-.13*s)],'#E27A18','#F8A63E',.045,.3,.9,.04)
+    if cachecol:
+        traco(torto(reta((x-.30*s,y-.27*s),(x+.30*s,y-.27*s),12),.012),'#D9482F',.16*s,.94,2)
+        for k in(-.2,-.05,.1,.24):traco(el(x+k*s,y-.27*s,.012,.012,6),'#FFF1DC',.05*s,.97,1,.002)
+def ventila(x,y,r,h=.0,ar=0):# a fatia e a helice; h = altura do pe; ar = de que lado sopra
+    if h:traco(reta((x,y-r),(x,y-r-h),6),'#4F98A4',.085,.92,2);traco(torto(el(x,y-r-h,r*.72,.045,20),.004),'#4F98A4',.09,.92,2)
+    fatia(x,y,r*.80);traco(torto(el(x,y,r,r*.98,34),.006),'#4F98A4',.065,.9,2)
+    for i in range(8):a=i*TAU/8+.2;traco([(x+r*.84*math.cos(a),y+r*.84*math.sin(a)),(x+r*.98*math.cos(a),y+r*.98*math.sin(a))],'#4F98A4',.04,.85,1,.003)
+    for k in(-1,0,1):
+        if ar:traco(torto([(x+ar*(r*1.25+.05*i),y+k*r*.52+.035*math.sin(i*1.1+k))for i in range(8)],.004),'#7DB4DC',.05,.82,1)
+def morango(x,y,r,cara=False):
+    P=[(x,y-r*1.15),(x-r*.55,y-r*.62),(x-r*.90,y+r*.05),(x-r*.80,y+r*.55),(x-r*.35,y+r*.72),(x,y+r*.62),(x+r*.35,y+r*.72),(x+r*.80,y+r*.55),(x+r*.90,y+r*.05),(x+r*.55,y-r*.62)];c=curva(P+P[:1],5);pinta(c,'#E8402F',.8,.055,.11,.86);traco(torto(c,.005),'#B8241C',.06,.9,2)
+    for a,b in((-.45,.25),(.02,.30),(.46,.22),(-.24,-.12),(.26,-.14),(0,-.55)):traco([(x+a*r,y+b*r),(x+a*r+.004,y+b*r-.03)],'#FBE38A',.035,.96,1,.001)
+    for k in(-.62,-.22,.22,.62):traco(reta((x,y+r*.62),(x+k*r,y+r*(1.02-.35*abs(k))),4),'#4F9440',.07,.92,2,.003)
+def picole(x,y,r=.27,palito=.95):# quatro morangos num bloco e o palito de panqueca
+    traco(torto(reta((x,y-r*1.7),(x,y-r*1.7-palito),12),.004),MASSA[0],.22,.92,2);traco(torto(reta((x,y-r*1.7),(x,y-r*1.7-palito+.03),12),.003),MASSA[1],.13,.95,2);traco(reta((x+.01,y-r*2.1),(x+.01,y-r*1.7-palito+.12),8),GOIABA,.032,.9,1,.004)
+    for a,b in((-.92,1.0),(.92,1.0),(-.92,-1.0),(.92,-1.0)):morango(x+a*r,y+b*r,r)
+def chapeu(x,y,s):# de palha, com fita
+    forma(el(x,y+.24*s,.56*s,.11*s,30),'#B98228','#F3D27A',.06,.1,.82,.05);forma([(x+.27*s*math.cos(t),y+.27*s+.27*s*math.sin(t))for t in[i/14*math.pi for i in range(15)]],'#B98228','#F3D27A',.06,.9,.82,.05);traco(torto(reta((x-.26*s,y+.31*s),(x+.26*s,y+.31*s),8),.004),'#D8432F',.075,.94,2)
+def ela_sol(x,y,s,maos=(None,None)):ela(x,y,s,maos);chapeu(x,y,s)
+def suor(x,y,n=3):
+    for i in range(n):a=.9+i*.55;traco(reta((x+.10*math.cos(a),y+.10*math.sin(a)),(x+.19*math.cos(a),y+.19*math.sin(a)),3),'#4F8FCB',.055,.92,2,.003)
+def pedido_3_tres():# tres caracois em fila; o pinguim abraca o ovo
+    solzao();grama()
+    for x,r in((-1.94,.25),(-1.04,.26),(-.13,.27)):caracol(x,-.98+r*.6,r)
+    pinguim(1.28,-.10,.96,(None,(1.80,-.78)));ovinho(2.00,-.98,.98);neve(.72,.12,.12);neve(1.86,.02,.10);neve(2.22,-.40,.08);nuvem(-1.62,1.18,.8);flor(-2.26,-1.34,'#E0527A')
+def pedido_3_quatro():# a casa vista de frente: um ventilador em cada quarto, menos no do pinguim
+    solzao(2.02,1.42,.40);grama(-1.42);V='#C2613C';forma(ret(-.25,-.42,1.50,1.10),V,'#F3C9A2',.11,.5,.62);forma([(-1.98,.70),(-.25,1.66),(1.48,.70)],'#A93427','#E0543E',.11,.15,.72)
+    for y in(.12,-.92):janela(-1.00,y,.52,.44,'#FFF6DC');janela(.44,y,.72,.44,'#DCEEF8'if y>0 else'#FFF6DC')
+    ventila(-1.00,.20,.26,.06);ventila(-1.00,-.84,.26,.06);ventila(.44,-.84,.26,.06)
+    pinguim(.16,.36,.44,(None,(.46,.08)));ovinho(.66,.00,.74);neve(1.00,.38,.07);neve(-.14,.42,.06);carinha(-.25,1.06,2.0,'#FFF6DC')
+    for x,y in((-1.86,1.20),(-2.12,.72)):nuvem(x,y,.55)
+    flor(1.80,-1.38,'#E0527A');flor(2.16,-1.40,'#8E63C0');coracao(1.98,-.35,.15)
+def pedido_3_colunas():# o picole maior do que ela
+    solzao();grama();picole(-.62,.62,.34,1.12)
+    ela_sol(-1.62,-.36,.66,((-2.06,-.72),(-1.14,-.56)));pinguim(1.16,-.10,.92,(None,(1.68,-.76)));ovinho(1.88,-.98,.96);neve(.62,.12,.11);neve(1.74,.0,.10);neve(2.14,-.44,.08)
+    coracao(.42,1.06,.15);flor(.42,-1.34,'#E0527A');nuvem(-1.86,1.30,.7)
+def volta_3_tres():# a sombra do bebedouro, cheia de caracol
+    solzao();grama();x=-.20
+    forma([(x-.62,-.12),(x+.62,-.12),(x+.50,.12),(x-.50,.12)],'#6B7C8C','#C3D0DA',.08,.1,.8);forma(ret(x,-.72,.27,.58),'#6B7C8C','#DCE5EB',.08,1.2,.8);traco(reta((x-.38,.12),(x-.38,.34),4),'#6B7C8C',.08,.92,2)
+    traco(curva([(x-.36,.36),(x-.20,.60),(x+.08,.52),(x+.22,.14)],7),'#5AA9E0',.075,.92,2)
+    pinta(ret(x+.02,-1.30,1.02,.10),'#6B7C99',.05,.05,.10,.45)
+    caracol(x-.92,-1.08,.20);caracol(x-.02,-1.08,.20);caracol(x+.84,-1.08,.20)
+    ela_sol(1.60,-.30,.74,((1.02,-.56),(2.14,-.16)));bia(-1.52,.02,.70,((-1.96,.22),(-.98,-.22)))
+    coracao(.72,.86,.15);lancheira()
+def volta_3_quatro():# a sala: o vento vai para la e vem para ca
+    traco(torto(reta((-2.42,-1.36),(2.42,-1.36),40),.012),'#A8692C',.12,.86,2);forma(ret(-1.78,1.22,.52,.38),'#7B4A2A','#3F7F6A',.08,.3,.8);traco(reta((-2.06,1.10),(-1.50,1.10),6),'#FBF4E3',.05,.9,1);estrela(-1.78,1.30,.12,'#FBE38A','#F6CF4A',.04)
+    for i in range(4):a=i*TAU/4+.5;c,z=math.cos(a),math.sin(a);forma([(.06+p*c-q*z,1.0+p*z+q*c)for p,q in el(.22,.03,.17,.10,18)],'#4F98A4','#8CC8CE',.055,a,.8,.05)
+    traco(torto(el(.06,1.0,.46,.45,36),.006),'#6B7C8C',.065,.9,2);traco(el(.06,1.0,.05,.05,10),'#D8432F',.11,.95,2,.003);traco(reta((.06,1.47),(.06,1.86),4),'#6B7C8C',.09,.92,2)
+    for d in(-1,1):
+        P=curva([(.06+d*.60,1.16),(.06+d*.88,1.04),(.06+d*1.04,.70)],7);traco(P,'#5AA9E0',.07,.9,2);q=P[-1];traco([(q[0]-d*.02+.10,q[1]+.12),q,(q[0]-d*.02-.12,q[1]+.10)],'#5AA9E0',.07,.9,2,.003)
+    menino(-1.02,-.22,.76,((-1.52,.02),None));bia(1.02,-.22,.76,(None,(1.56,.02)));ela(.02,-.26,.74,((-.30,-.92),(.34,-.92)));suor(.30,.10)
+    lancheira();tranca(2.02,-.30,.66)
+def volta_3_colunas():# um derreteu, o outro nao
+    solzao();grama();ela_sol(-.72,-.02,.92,((-1.26,-.40),(-.06,-.28)));picole(.00,.36,.155,.42);bia(1.36,-.06,.92,((.70,-.24),(1.90,-.52)))
+    x,y=.70,.04;traco(reta((x,y-.40),(x,y-.02),5),'#A8742E',.075,.92,2);P=curva([(x-.17,y+.44),(x+.02,y+.52),(x+.17,y+.40),(x+.20,y+.10),(x+.10,y-.10),(x+.03,y+.02),(x-.06,y-.16),(x-.12,y+.02),(x-.20,y+.06),(x-.17,y+.44)],6);pinta(P,'#F07FA0',.8,.055,.11,.86);traco(torto(P,.006),'#D23E6B',.06,.9,2)
+    for a,b in((-.06,-.30),(.10,-.24),(-.03,-.52),(.08,-.78)):traco(el(x+a,y+b,.012,.02,8),'#D23E6B',.07,.94,2,.003)
+    pinta(el(x+.02,-1.36,.34,.07,24),'#F07FA0',.05,.04,.09,.85);traco(torto(el(x+.02,-1.36,.35,.08,26),.006),'#D23E6B',.05,.88,2);coracao(-1.60,.82,.16);lancheira()
+def tudo_3():# a mae, ela e o pinguim de cachecol
+    solzao(0,1.42,.50);grama()
+    for x,y in((-1.70,1.30),(1.72,1.32)):nuvem(x,y,.75)
+    mae(-1.18,.16,1.06,((-1.86,-.06),(-.42,-.52)));ela_sol(1.24,-.26,.80,((.52,-.52),(1.84,-.04)));pinguim(.05,-.22,.86,((-.42,-.50),(.52,-.50)),True)
+    for x,y,r in((-2.20,.52,.17),(2.20,.44,.17)):estrela(x,y,r,giro=random.uniform(-.2,.2),larg=.05)
+    coracao(.05,.56,.17);flor(2.16,-1.34,'#E0527A');flor(-2.12,-1.33,'#8E63C0')
 def miudezas():# estrela que ainda falta, a lapis, e o icone do botao da geladeira
     n=160;s=cairo.ImageSurface(cairo.FORMAT_ARGB32,n,n);c=cairo.Context(s);c.set_line_cap(1);c.set_line_join(1)
     for v in range(3):
@@ -317,7 +409,7 @@ def miudezas():# estrela que ainda falta, a lapis, e o icone do botao da geladei
     caixa(21,7,54,82,11);c.set_source_rgb(1,.985,.93);c.fill_preserve();c.set_source_rgb(.29,.17,.09);c.set_line_width(5.5);c.stroke();c.move_to(30,26);c.line_to(30,44);c.set_line_width(5.5);c.stroke()
     c.save();c.translate(52,40);c.rotate(-.12);c.rectangle(-14,-11,28,22);c.set_source_rgb(.99,.86,.46);c.fill_preserve();c.set_line_width(3.2);c.set_source_rgb(.29,.17,.09);c.stroke();c.restore()
     c.set_source_rgb(.86,.30,.24);c.move_to(52,46);c.curve_to(40,37,46,29,52,35);c.curve_to(58,29,64,37,52,46);c.fill();c.arc(51,26,4,0,TAU);c.set_source_rgb(.18,.56,.52);c.fill();c.move_to(30,89);c.line_to(30,92);c.move_to(66,89);c.line_to(66,92);c.set_source_rgb(.29,.17,.09);c.set_line_width(5.5);c.stroke();s.write_to_png(A+'/icone_geladeira.png')
-TODOS=[pedido_tres,pedido_quatro,pedido_colunas,volta_tres,volta_quatro,volta_colunas,tudo,pedido_2_tres,pedido_2_quatro,pedido_2_colunas,volta_2_tres,volta_2_quatro,volta_2_colunas,tudo_2,miudezas]
+TODOS=[pedido_tres,pedido_quatro,pedido_colunas,volta_tres,volta_quatro,volta_colunas,tudo,pedido_2_tres,pedido_2_quatro,pedido_2_colunas,volta_2_tres,volta_2_quatro,volta_2_colunas,tudo_2,pedido_3_tres,pedido_3_quatro,pedido_3_colunas,volta_3_tres,volta_3_quatro,volta_3_colunas,tudo_3,miudezas]
 def faz(n):
     comeca(n);globals()[n]()
     if n=='miudezas':return n

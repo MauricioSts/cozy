@@ -5,9 +5,10 @@ const FUNDO := Color("#c98f5c")
 const VAOS := [[Rect2(16, 16, 92, 138), Color("#f6d46a")], [Rect2(120, 16, 104, 64), Color("#efc88a")], [Rect2(120, 90, 104, 64), Color("#ee8b36")]]
 const SEM_USO: Array[String] = ["porta_giz", "torneira"] ## pecas prontas que esta fase nao mostra
 const SO := { ## o que so aparece num dia: os outros nem carregam
-	1: ["batata", "coco", "colher", "cortador", "estrela", "estrela_mordida", "fatia", "fatia_furo", "jarra", "polvilho0", "polvilho1", "polvilho2", "pote", "pote_tampa", "prato", "saco_polvilho"],
-	2: ["alface_meia", "casquinha", "gomo", "maca0", "maca1", "maca2", "meias", "moringa", "palito", "pao_forma", "pao_meia", "pires", "queijo_cubo", "queijo_meia", "sementes", "tomate_meia", "travessa", "uva_meia"],
-	3: ["colher", "travessa"]}
+	1: ["capa", "chaleira", "galocha", "batata", "coco", "colher", "cortador", "estrela", "estrela_mordida", "fatia", "fatia_furo", "jarra", "polvilho0", "polvilho1", "polvilho2", "pote", "pote_tampa", "prato", "saco_polvilho"],
+	2: ["capa", "chaleira", "galocha", "alface_meia", "casquinha", "gomo", "maca0", "maca1", "maca2", "meias", "moringa", "palito", "pao_forma", "pao_meia", "pires", "queijo_cubo", "queijo_meia", "sementes", "tomate_meia", "travessa", "uva_meia"],
+	3: ["cabinho", "chapeu", "chinelo", "colher", "elastico", "elasticos", "espremedor", "helice", "laranja_meia", "laranja_vazia", "morango0", "morango1", "morango2", "ovo_meia", "pinguim", "travessa", "ventilador"]}
+const DO_FEIJAO: Array[String] = ["algodao", "broto1", "broto2", "broto3", "vidro_geleia"] ## depois do dia de calor, o feijao mora na janela
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena
 static var _pecas: Array[String] = []
 var alvo := 0.0 ## quanto da lancheira ja encheu, 0 a 1
@@ -67,6 +68,7 @@ func traz(peca: String, fase: int) -> void:
 	var fora: Array[String] = SEM_USO.duplicate()
 	for f: int in SO: # um dia pode pedir emprestada uma peca de outro
 		if f != fase: fora.append_array((SO[f] as Array).filter(func(n: String) -> bool: return not n in SO[fase]))
+	if fase != 3 and int(Salvo.dados.feijao) <= 0: fora.append_array(DO_FEIJAO)
 	for f: String in _guarda.keys(): # mudou o dia: o que era so do outro sai da memoria
 		if _nome(f) in fora: _guarda.erase(f)
 	for n in fora: Pecas.esquece(n)

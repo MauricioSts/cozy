@@ -258,3 +258,83 @@ G_CROCOU,A maçã fez crec-crec no recreio!,The apples went crunch-crunch at rec
 G_LAGARTAS,Tinha duas lagartas na minha lancheira!,There were two caterpillars in my lunchbox!
 G_METADE,A metade da Bia era igualzinha à minha!,Bia's half was just like mine!
 G_GUARDA_CHUVA,Tinha um guarda-chuva na minha lancheira!,There was an umbrella in my lunchbox!
+DIA_3,Dia de calor,Hot day
+N_ROLINHO,panqueca com geleia,pancake with jam
+N_OVO,ovo,egg
+N_MANGA,manga,mango
+N_SUCO,suco de laranja,orange juice
+GELEIA,Espalhe a geleia com a colher,Spread the jam with the spoon
+ENROLA,"Enrole a panqueca, de uma ponta à outra",Roll up the pancake from one end to the other
+BATE_OVO,Bata o ovo no balcão,Tap the egg on the counter
+ROLA_OVO,Role o ovo até rachar tudo,Roll the egg until it cracks all over
+DESCASCA_OVO,Puxe a casca,Pull the shell away
+CORTA_OVO,Corte o ovo ao meio,Cut the egg in half
+RISCA_MANGA,Risque a manga para um lado e para o outro,"Score the mango one way, then the other"
+VIRA_MANGA,Empurre por baixo até virar do avesso,Push from underneath until it flips inside out
+ESPREME,Leve meia laranja ao espremedor,Bring half an orange to the juicer
+GIRA_LARANJA,"Aperte e gire, para lá e para cá","Press and twist, back and forth"
+DESPEJA_SUCO,Segure o espremedor sobre a garrafinha,Hold the juicer over the bottle
+ELASTICOS,Os elásticos de cabelo vão no meio,The hair ties go in the middle
+OLHA_FEIJAO,Veio mais alguém nesta lancheira,Someone else came home in this lunchbox
+FEIJAO_VIDRO,Ponha o feijão no vidro,Put the bean in the jar
+FEIJAO_JANELA,Ponha o vidro na janela,Set the jar on the windowsill
+PINGUIM_VOLTA,O pinguim volta para o congelador,The penguin goes back to the freezer
+FEIJAO,O seu bilhete virou a placa do João. É a primeira palavra que ela escreve sozinha.,Your note became Jack's name tag. It's the first word she has written all by herself.
+NOME_FEIJAO,JOÃO,JACK
+SUOU,"Longe do gelo, o ovo suou.","Away from the ice, the egg got sweaty."
+L_CALENDARIO_3,"Outubro, já. O ano que ela esperou tanto está quase no fim.",October already. The year she waited so long for is nearly over.
+L_REGUA_3,Seis anos. Ela jura que não ficou na ponta do pé.,Six years old. She swears she wasn't on tiptoe.
+L_CAPA_3,O chapéu de palha. Ela diz que é uma sombra de carregar.,The straw hat. She says it's shade you can carry around.
+L_GALOCHA_3,Os chinelos. Dá para ouvir de longe que ela está chegando.,The flip-flops. You can hear her coming from far away.
+L_JANELA1_3,"Nem sete horas, e a rua já treme de calor.","Not even seven, and the street is already shimmering."
+L_JANELA2_3,"As cigarras não param. No recreio, todo mundo quer a mesma sombra.",The cicadas won't stop. At recess everyone wants the same patch of shade.
+L_JANELA3_3,Nenhuma folha se mexe. O mar parece um espelho.,Not a leaf is moving. The sea looks like a mirror.
+L_JANELA4_3,Vaga-lumes. Ela pediu para a janela dormir aberta.,Fireflies. She asked if the window could sleep open.
+L_PLANTA_3,Hoje ela deu bom-dia e metade do copo de água dela.,Today she said good morning and gave it half her glass of water.
+L_VENTILADOR,Ela fala na frente dele para ficar com voz de robô.,She talks into it to get her robot voice.
+L_FRUTEIRA_3,"A preferida agora é manga, com fiapo no dente e tudo.","Mango is the favourite now, strings in her teeth and all."
+L_MOCHILA_3,Ela já arruma a mochila sozinha. Só esquece o que vai dentro.,She packs her own backpack now. She only forgets what goes inside.
+L_PILHA_3,Os desenhos dos quatro e dos cinco anos. Nenhum vai embora daqui.,Her drawings from when she was four and five. None of them are going anywhere.
+L_ESPREMEDOR,Duas metades enchem uma garrafinha. Ela já fez a conta.,Two halves fill one bottle. She has done the maths.
+L_ELASTICOS,"No calor, ela prende o cabelo sozinha. Do jeito dela.","When it's hot, she ties up her own hair. Her own way."
+L_VIDRO,Geleia de goiaba. Ela já avisou que o vidro é dela.,Guava jam. She has already said the jar is hers.
+L_VIDRO_LIMPO,Vazio e lavado. Ela pediu para guardar e não disse para quê.,Empty and washed. She asked you to keep it and wouldn't say why.
+L_PANQUECA,"Sobrou uma do café da manhã. Enrolada, ela chama de caracol.","One left from breakfast. Rolled up, she calls it a snail."
+L_OVO,Ela come a clara só para chegar na gema.,She only eats the white to get to the yolk.
+L_MANGA,Da mangueira do vizinho. Caiu do lado de cá do muro.,From the neighbour's tree. It fell on this side of the wall.
+L_LARANJA,Laranja da feira. O moço da barraca sempre dá uma a mais para ela.,Oranges from the market. The man at the stall always gives her an extra one.
+L_PINGUIM,Ele mora no congelador. Ela dá boa-noite para ele com a porta fechada.,He lives in the freezer. She says goodnight to him through the closed door.
+L_FEIJAO,O João. Foi a primeira palavra que ela escreveu sozinha.,Jack. The first word she ever wrote all by herself.
+L_FEIJAO_3,"O João viajou do lado do pinguim, para não passar calor.",Jack travelled next to the penguin so he wouldn't get too hot.
+L_SOBRA_MANGA,Da manga voltou a casca. O resto está na blusa.,Only the mango skin came back. The rest is on her shirt.
+L_SOBRA_PINGUIM,Voltou mole e de cachecol. Ela não queria que ele passasse frio.,"He came back soft, wearing a scarf. She didn't want him to get cold."
+L_SOBRA_OVO,Este ficou longe do gelo. Ovo suado ela não come.,This one was too far from the ice. She won't eat a sweaty egg.
+L_SOBRA_ROLINHO,Uma mordida só. Depois ela ficou com pena do caracol.,Just one bite. Then she felt sorry for the snail.
+L_SOBRA_MORANGO,Só os cabinhos. Ela diz que são os chapéus deles.,Only the green tops. She says those are their hats.
+PEDIDO_3_TRES,"Três caracóis, um atrás do outro. O ovo fica do lado do pinguim.","Three snails, one behind the other. The egg stays next to the penguin."
+PEDIDO_3_QUATRO,"Cada quarto tem um ventilador, só o do pinguim não precisa. O ovo fica do lado do pinguim.","Every room has a fan, only the penguin's doesn't need one. The egg stays next to the penguin."
+PEDIDO_3_COLUNAS,Um picolé de morango que não derrete. O ovo fica do lado do pinguim.,A strawberry popsicle that doesn't melt. The egg stays next to the penguin.
+VOLTA_3_TRES,A gente achou três caracóis embaixo do bebedouro. Eles também fugiram do sol.,We found three snails under the water fountain. They were running away from the sun too.
+VOLTA_3_QUATRO,"O ventilador da sala olha para lá, olha para cá e nunca olha para mim.","The classroom fan looks that way, looks this way and never looks at me."
+VOLTA_3_COLUNAS,O picolé da Bia derreteu na mão dela. O meu era de morango e não derreteu.,Bia's popsicle melted all over her hand. Mine was strawberry and it didn't melt.
+TUDO_3,Estava muito calor. A minha mãe pôs um pinguim na minha lancheira.,It was so hot. My mum put a penguin in my lunchbox.
+G_FRESQUINHO,"O ovo chegou fresquinho, do lado do pinguim!","The egg stayed nice and cool, right next to the penguin!"
+G_CARACOIS,Tinha três caracóis em fila na minha lancheira!,There were three snails in a row in my lunchbox!
+G_VENTILADORES,Cada quarto tinha um ventilador!,Every room had its own fan!
+G_PICOLE,Tinha um picolé que não derrete!,There was a popsicle that doesn't melt!
+SOM_GELEIA,uma colherada de geleia,a spoonful of jam
+SOM_ESPALHA,a colher espalha a geleia,the spoon spreads the jam
+SOM_ROLINHO,massa macia se dobra,soft pancake folds over
+SOM_BATE_OVO,o ovo bate na madeira,the egg knocks on wood
+SOM_TRINCA,a casca do ovo estala,eggshell crackles
+SOM_CORTA_OVO,a faca passa pelo ovo,the knife slips through the egg
+SOM_OVO,o ovo pousa,the egg settles
+SOM_RISCA_MANGA,a faca risca a manga,the knife scores the mango
+SOM_MANGA,a polpa se abre,the flesh opens up
+SOM_VIRA_MANGA,a manga vira do avesso,the mango flips inside out
+SOM_GELINHO,gelo estalando de leve,ice crackles softly
+SOM_GELATINA,"o pinguim balança, mole",the penguin wobbles
+SOM_GELADEIRA,a porta do congelador,the freezer door
+SOM_ESPREME,a laranja é espremida,an orange is squeezed
+SOM_CIGARRA,cigarras,cicadas
+SOM_VENTILADOR,o ventilador,the fan whirs

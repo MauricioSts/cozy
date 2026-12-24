@@ -8,6 +8,7 @@ var janela_luz := DirectionalLight3D.new() ## luz do ceu entrando pela janela: r
 var cordao := Node3D.new()
 var capa: MeshInstance3D
 var galocha: MeshInstance3D
+var ventilador: Ventilador ## so no dia de calor
 var _ph: MeshInstance3D
 var _pm: MeshInstance3D
 var _bulbo: StandardMaterial3D
@@ -134,10 +135,11 @@ func _entrada() -> void: ## porta de casa: altura riscada, capa e galocha dela
 		riscos.add_child(r)
 	_brinca(riscos, "lapis", "L_REGUA", true)
 	_poe("ganchos", Vector3(19.0, 11.8, -8.05))
-	capa = _poe("capa", Vector3(18.1, 11.78, -7.45))
+	var sol := int(j.fase.id) == 3
+	capa = _poe("chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
 	_brinca(capa, "pano", "L_CAPA")
 	_poe("prateleira", Vector3(19.0, 4.9, -8.05))
-	galocha = _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
+	galocha = _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
 	_brinca(galocha, "toque_plastico", "L_GALOCHA")
 func _bancada() -> void:
 	var pl := _poe("planta", Vector3(6.2, 4.0, -7.1), 0.4, 0.92)
@@ -156,14 +158,24 @@ func _bancada() -> void:
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
 	var rd := _poe("radio", Vector3(-17.45, 0, -6.35), 0.06) # entre o escorredor e a banana, fora do caminho da lancheira molhada
 	_brinca(rd, "interruptor"); _solido(rd, AABB(Vector3(-1.6, 0, 0), Vector3(3.2, 2.0, 1.2)), "plastico", false)
-	var ch := _poe("chaleira", Vector3(11.3, 0, -6.2), 0.5)
-	_brinca(ch, "toque_metal", "L_CHALEIRA"); _solido(ch, AABB(Vector3(-1.5, 0, -1.5), Vector3(3.0, 2.4, 3.0)))
+	Som.vento = 1.0 if int(j.fase.id) == 3 else 0.0
+	if int(j.fase.id) == 3: # com este calor ninguem ferve agua
+		ventilador = Ventilador.new()
+		add_child(ventilador)
+		ventilador.position = Vector3(11.0, 0, -5.9); ventilador.rotation.y = -0.42
+		_brinca(ventilador, "interruptor", "L_VENTILADOR"); _solido(ventilador, AABB(Vector3(-1.55, 0, -1.2), Vector3(3.1, 4.3, 2.4)))
+	else:
+		var ch := _poe("chaleira", Vector3(11.3, 0, -6.2), 0.5)
+		_brinca(ch, "toque_metal", "L_CHALEIRA"); _solido(ch, AABB(Vector3(-1.5, 0, -1.5), Vector3(3.0, 2.4, 3.0)))
 	var fr := _poe("fruteira", Vector3(2.3, 0, -5.85), 0.4)
 	_brinca(fr, "toque_madeira", "L_FRUTEIRA"); _solido(fr, AABB(Vector3(-1.9, 0, -1.9), Vector3(3.8, 1.5, 3.8)), "madeira")
 	var ut := _poe("utensilios", Vector3(-31.4, 0, -6.3), 0.4)
 	_brinca(ut, "toque_madeira")
 	_brinca(_poe("pratos", Vector3(-45.6, 0, -5.4)), "toque_metal")
 	_solido_parado()
+func _process(_dt: float) -> void:
+	if ventilador:
+		for c in _cort: c.set_shader_parameter("brisa", 1.0 + 1.5 * ventilador.vento())
 func _solido_parado() -> void:
 	j.fis.bloco(Vector3(-13.6, 7.5, -8.0), Vector3(9.0, 15.0, 2.4)); j.fis.bloco(Vector3(PORTA, 10, -7.6), Vector3(1.3, 20, 0.9))
 func _lampada() -> void:

@@ -3,7 +3,7 @@ class_name Vidro extends Node3D
 ## e dali em diante o broto cresce um pouco a cada dia.
 const FUNDO := 0.10
 const CHEIO := 1.10 ## altura da geleia com o vidro cheio
-const RAIO := 0.70
+const RAIO := 0.85
 var nivel := 0.0: set = _nivel
 var feijao: Feijao
 var _geleia: MeshInstance3D
@@ -16,7 +16,7 @@ func _init(cheio := 0.0, f: Feijao = null) -> void:
 	add_child(_geleia)
 	nivel = cheio
 	if f: planta(f)
-	set_meta("barra", true); set_meta("som", "toque_plastico")
+	set_meta("barra", "bola"); set_meta("som", "toque_plastico")
 static var _me: Mesh
 static func _massa() -> Mesh: ## a beirada de cima arredondada e o meio cavado pela colher
 	if _me == null: _me = Papelaria.torno([[0.0, 0.0], [0.80, 0.0], [0.97, 0.06], [1.0, 0.16], [1.0, 0.92], [0.97, 0.985], [0.86, 0.99], [0.55, 0.90], [0.25, 0.84], [0.0, 0.83]].map(func(p: Array) -> Array: return [p[0] * RAIO, p[1]]), 40)

@@ -30,7 +30,8 @@ void fragment() {
 	} else {
 		float o = n(vec2(va * 9.0, vt * 7.0 - TIME * vel * 0.55)); vec3 nn = normalize(NORMAL + (o - 0.5) * 0.7 * vec3(1.0, 0.3, 0.0)); NORMAL = nn;
 		vec3 fundo = textureLod(tela, SCREEN_UV - nn.xy * 0.028, 0.0).rgb;
-		ALBEDO = vec3(0.02); EMISSION = fundo * mix(vec3(1.0), cor.rgb, cor.a) * (0.92 - 0.25 * f) + cor.rgb * smoothstep(0.62, 0.95, o) * 0.10;
+		float turvo = smoothstep(0.85, 0.95, cor.a); // suco: opaco e aceso pela luz
+		ALBEDO = mix(vec3(0.02), cor.rgb * (0.94 + 0.16 * o), turvo); EMISSION = turvo * cor.rgb * 0.08 + (1.0 - turvo) * fundo * mix(vec3(1.0), cor.rgb, cor.a) * (0.92 - 0.25 * f) + (1.0 - turvo) * cor.rgb * smoothstep(0.62, 0.95, o) * 0.10;
 		ROUGHNESS = 0.03; SPECULAR = 0.75; ALPHA = 1.0;
 	}
 }

@@ -3,6 +3,7 @@ class_name Contato extends MultiMeshInstance3D
 ## (que nao tem oclusao ambiente) e segue a silhueta da peca, nunca um quadrado.
 const N := 72
 const BARRA := 1 ## camada do que e comprido e feito de varias pecas: uma sombra so para o conjunto
+const BOLA := 2 ## e do que e redondo por baixo: escuro onde encosta, macio na beirada. No no, o meta "barra" vale "bola"
 static var imagens := {} ## malha -> desenho feito na importacao
 static var _camada := {} ## malha -> posicao em _tex
 static var _tex: Texture2DArray
@@ -25,7 +26,7 @@ func _init(jogo: Jogo) -> void:
 	set_meta("sem_corpo", true)
 	process_priority = 20
 static func _junta() -> void:
-	var l: Array[Image] = [_redonda(), _barra()]
+	var l: Array[Image] = [_redonda(), _barra(), _bola()]
 	_camada.clear()
 	for m: Mesh in imagens: _camada[m] = l.size(); l.append(imagens[m])
 	_tex = Texture2DArray.new()
@@ -34,8 +35,12 @@ static func _redonda() -> Image: ## para o que nao veio do Blender
 	var c := CylinderMesh.new()
 	c.top_radius = 1.0; c.bottom_radius = 1.0; c.height = 1.0; c.radial_segments = 24; c.rings = 1
 	return Pegada.da_malha(c)
+static func _bola() -> Image:
+	var c := SphereMesh.new()
+	c.radial_segments = 24; c.rings = 12; c.radius = 1.0; c.height = 2.0
+	return Pegada.da_malha(c)
 static func _barra() -> Image: ## retangulo de cantos bem redondos
-	var v := PackedVector3Array([Vector3(0, 1, 0)])
+	var v := PackedVector3Array([Vector3(0, 1, 0), Vector3.ZERO])
 	var ix := PackedInt32Array()
 	const L := 48
 	for i in L: # a beirada, em cima e na mesa
@@ -43,12 +48,12 @@ static func _barra() -> Image: ## retangulo de cantos bem redondos
 		var p := Vector3(signf(cos(a)) * pow(absf(cos(a)), 0.45), 1.0, signf(sin(a)) * pow(absf(sin(a)), 0.45))
 		v.append(p); v.append(p * Vector3(1, 0, 1))
 	for i in L:
-		var a := 1 + i * 2
-		var b := 1 + (i + 1) % L * 2
-		ix.append_array([0, a, b, a, a + 1, b, b, a + 1, b + 1])
+		var a := 2 + i * 2
+		var b := 2 + (i + 1) % L * 2
+		ix.append_array([0, a, b, 1, a + 1, b + 1]) # tampa e fundo: vista de cima, a parede reta nao tem area e nao seria desenhada
 	return Pegada.assa(v, ix, AABB(Vector3(-1, 0, -1), Vector3(2, 1, 2)))
 func _ve(n: Node3D) -> Dictionary:
-	if n.has_meta("barra"): return {"no": n, "camada": BARRA, "caixa": Pecas.limites(n), "ant": Transform3D(), "sup": 0.0, "barra": true}
+	if n.has_meta("barra"): return {"no": n, "camada": BOLA if n.get_meta("barra") is String else BARRA, "caixa": Pecas.limites(n), "ant": Transform3D(), "sup": 0.0, "barra": true}
 	var l: Array = n.find_children("*", "MeshInstance3D", true, false)
 	if n is MeshInstance3D: l.push_front(n)
 	for m: MeshInstance3D in l:

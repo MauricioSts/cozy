@@ -81,7 +81,7 @@ func dispoe(v: float, e: float) -> void:
 		for q: Vector3 in [Vector3(0, 0, 0.30), Vector3(0, 0, -0.30), Vector3(0, -ALT, 0.30), Vector3(0, -ALT, -0.30), Vector3(0, -ALT * 0.5, 0.56), Vector3(0, -ALT * 0.5, -0.56)]: chao = minf(chao, (t * q).y)
 		l.append(t)
 	for i in _g.size(): _g[i].transform = l[i].translated(Vector3(0, _sobe - chao, 0))
-	if v < 0.01: set_meta("barra", true)
+	if v < 0.01: set_meta("barra", "bola")
 	elif has_meta("barra"): remove_meta("barra")
 var _vao := -1
 var _abre := 0.0
