@@ -3,7 +3,7 @@ class_name Envelope extends Node3D
 ## Dentro vem o dente que caiu. A aba abre e fecha; o que esta dentro espia pela boca.
 const TAM := Vector2(2.30, 1.62)
 const ALT := 0.10
-var aba := 0.0: set = _aba ## 0 fechada, 1 aberta para tras
+var aba := 0.0: set = _aba ## 0 fechada, 1 aberta
 var dentro: Node3D ## o dente, ou a moeda
 var _im: Image
 var _t: ImageTexture
@@ -78,18 +78,30 @@ static func _triangulo() -> Mesh:
 			st.set_uv(Vector2(x / TAM.x + 0.5, 0.92 - v * 0.5)); st.add_vertex(Vector3(x, 0.018 * sin(v * PI), v * TAM.y * 0.60))
 	_malhas["aba"] = Pecas.tece(st, A, B)
 	return _malhas.aba
-func _aba(x: float) -> void: ## fechada, ela fica por baixo, do lado de tras; aberta, aponta para fora da boca
+func _aba(x: float) -> void: ## fechada, ela fica enfiada para dentro; ao abrir, desdobra da boca para fora, sem passar por cima do nome
 	aba = x
-	_pa.rotation.x = lerpf(-0.03, -PI + 0.25, x) if x > 0.0 else 0.0
-	_pa.position.y = lerpf(-0.012, 0.034, x)
-	dentro.position = Vector3(0.0, 0.035, lerpf(0.05, -TAM.y * 0.5 - 0.02, x)); dentro.rotation = Vector3(-PI / 2, 0, 0)
+	_pa.visible = x > 0.0
+	_pa.basis = Basis(Vector3.RIGHT, -lerpf(1.25, PI - 0.25, x)) * Basis.from_scale(Vector3(1, 1, maxf(0.01, smoothstep(0.0, 0.5, x))))
+	if not is_instance_valid(dentro) or dentro.get_parent() != self: return
 	dentro.visible = x > 0.03 # fechado, o papel esconde o que guarda
-func troca(n: Node3D) -> void: ## quem passou a noite deixou outra coisa no lugar
+	var c := lerpf(VAO / 0.30, 1.0, smoothstep(0.90, 1.0, x))
+	dentro.transform = Transform3D(Basis(Vector3.RIGHT, RUMO, NORMAL * c), _na_aba(lerpf(-0.86, 0.02, x)) + NORMAL * 0.15 * c)
+## Tudo entra e sai escorregando por cima da aba aberta. Enquanto passa entre as duas folhas, fica fino como o vao: papel nenhum e furado
+const RUMO := Vector3(0, 0.2474, -0.9689) ## para onde a aba aberta aponta
+const NORMAL := Vector3(0, 0.9689, 0.2474) ## o lado dela que se ve
+const VAO := 0.022
+func _na_aba(s: float) -> Vector3: return Vector3(0, 0.036, -TAM.y * 0.5) + RUMO * s ## a uma distancia da boca; negativa = atras do papel
+func engole(n: Node3D, raio: float, alto: float) -> Tween: ## uma coisa chata pousa na aba, escorrega e some atras do papel
 	if is_instance_valid(dentro): dentro.queue_free()
-	dentro = n
-	if n.get_parent(): n.reparent(self)
-	else: add_child(n)
-	aba = aba
+	dentro = null
+	n.reparent(self)
+	var de := n.transform
+	var ba := Basis(Vector3.RIGHT, NORMAL * (VAO / alto), -RUMO)
+	var t := create_tween()
+	t.tween_method(func(x: float) -> void: n.transform = de.interpolate_with(Transform3D(ba, _na_aba(raio + 0.06)), x), 0.0, 1.0, 0.22).set_trans(Tween.TRANS_SINE)
+	t.tween_method(func(x: float) -> void: n.transform = Transform3D(ba, _na_aba(lerpf(raio + 0.06, -raio - 0.18, x))), 0.0, 1.0, 0.40).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.tween_callback(n.hide)
+	return t
 const TRACOS := { ## as letras que o feijao nao tem
 	"F": [[[0.10, 0.0], [0.06, 1.0]], [[0.04, 0.03], [0.96, 0.0]], [[0.08, 0.48], [0.74, 0.44]]],
 	"D": [[[0.10, 0.0], [0.08, 1.0]], [[0.02, 0.02], [0.52, 0.06], [0.92, 0.36], [0.90, 0.68], [0.52, 0.96], [0.02, 1.0]]],

@@ -26,7 +26,7 @@ Os pães assam enquanto a mão faz o resto. O relógio de cozinha fica na bancad
 
 Na fase 2 a mão aprendeu a afastar. Na 3, a encostar de lado. Aqui ela aprende a pôr em cima. O pote sai do fogão e a tampa solta um vaporzinho. Pão de queijo em cima dela continua macio: vem uma nuvenzinha e ele se afofa. Com tudo já dentro, o pão que ficou longe do vapor esfria e endurece. Dá para mandar assim mesmo: com o dente mole ela não consegue morder, ele volta inteiro, e a estrela não vem.
 
-Em cima do milho, do kiwi e da colher nada pousa. Em cima do pote e do queijo, sim. No pote cabem seis pães, e eles são cinco: sobra um buraco.
+Em cima do milho, do kiwi e da colher nada pousa. Em cima do pote e do queijo, sim. No pote cabem seis pães, e eles são cinco: sobra um buraco. Eles passam um pouco da altura da lancheira, e a tampa, ao descer, aperta os de cima: são macios e cedem.
 
 Prova feita com um solucionador antes de construir:
 
@@ -50,7 +50,7 @@ A primeira é a de três espaços, com o sorriso: é o assunto do dia. Depois a 
 
 Junho. Amanheceu com neblina e o vidro da janela está embaçado: dá para desenhar nele com o dedo. No gancho há gorro e cachecol, e os dois saem com ela. Na trouxa vai um par de luvas.
 
-De tarde, na janela, ao lado do que a mão desenhou de manhã, há um desenho dela: um sorriso com um dente a menos.
+O sol da manhã limpa o vidro. De noite ele embaça de novo e mostra o que ela desenhou ali quando voltou da escola: um sorriso com um dente a menos.
 
 Dentro da lancheira vem o bilhete da manhã, dobrado: virou envelope, com o desenho do jogador do lado de fora. Dentro está o dente. Ela escreveu para quem é: FADA (em inglês, FAIRY). À noite o envelope vai para a porta da geladeira, preso por um ímã, e quem passa de noite é a mão que joga: tira o dente e põe uma moeda no lugar. Nos dias seguintes a moeda continua na geladeira, colada com fita. Ela não quis gastar. Reparou que a moeda da fada tem cheiro de pão de queijo.
 

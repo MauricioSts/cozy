@@ -212,6 +212,116 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Assentar | o vidro balança, uma nota toca, e ele vai esperar embaixo da janela. À noite, a mão escolhe um lugar para ele no peitoril |
 | Silêncio | nenhum |
 
+## Massa e bolinhas (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão puxa um pedaço da tigela e ele vem junto, mole |
+| Contato | sobre a assadeira, um torrão cai em cada lugar por onde a mão passa |
+| Resistir | a palma alisa em círculos: o torrão gira e arredonda aos poucos, com um som úmido que segue a mão |
+| Soltar | a bola fica como está; dá para voltar nela depois |
+| Assentar | quando as cinco estão lisas, uma nota |
+| Silêncio | nenhum; a tigela vazia segue para a pia |
+
+## Porta do forno (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão pega o puxador e a câmera desce para baixo do balcão |
+| Contato | o puxador bate de leve |
+| Resistir | a porta pesa: atrasa em relação à mão |
+| Soltar | solta no meio, ela termina sozinha para o lado mais perto |
+| Assentar | batida surda; aberta, sai um bafo quente e a resistência acende |
+| Silêncio | a galinha do relógio, de costas, começa o tique-tique |
+
+## Pães crescendo (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | tocar no relógio leva a mão até o vidro do forno, a qualquer hora |
+| Contato | tocar fora do forno volta para o que estava sendo feito |
+| Resistir | crescem em 15 segundos, um antes do outro, e se encostam |
+| Soltar | nada queima: quem demora encontra os pães dourados do mesmo jeito |
+| Assentar | a galinha fica de frente e o relógio toca |
+| Silêncio | os pães saem grudados numa tira só |
+
+## Amassar a abóbora (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o amassador levanta da borda do pote |
+| Contato | os cubos cedem onde ele pousa |
+| Resistir | desce quando a mão desce; de lado, sobe e desce no próprio passo. O pedaço some no creme e respinga para dentro do pote |
+| Soltar | duas batidas na borda para soltar o creme |
+| Assentar | a tampa vermelha fecha com um estalo e solta um vaporzinho |
+| Silêncio | o pote continua soltando vapor até entrar na lancheira |
+
+## Debulhar o milho (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca deita ao longo da espiga |
+| Contato | a lâmina encosta e afunda até a raiz dos grãos |
+| Resistir | corre com a mão de ponta a ponta; as fileiras se soltam e caem na tábua, e cada punhado faz a sua chuvinha |
+| Soltar | no fim da fileira a espiga rola um quarto de volta sozinha |
+| Assentar | o sabugo vai para a composteira e a mão junta o monte no copinho |
+| Silêncio | os últimos grãos se assentam no copinho |
+
+## Kiwi que abre em flor (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a ponta da faca procura o meio da fruta |
+| Contato | fura a casca |
+| Resistir | dá a volta em zigue-zague e entra a cada dente. Depois a mão torce, a fruta segura e vai cedendo |
+| Soltar | as duas metades se soltam com um estalo molhado |
+| Assentar | a de cima vira no ar e mostra a flor |
+| Silêncio | nenhum |
+
+## Chá no saquinho (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a chaleira inclina e a água quente enche a garrafinha |
+| Contato | o saquinho entra pelo gargalo, suspenso no fio |
+| Resistir | a cada subida e descida a cor desce em fios e toma a água; o vidro deixa de parecer azul |
+| Soltar | o saquinho sobe pelo gargalo, nunca pelo vidro, e pinga duas gotas |
+| Assentar | ele vai para a composteira, com o fio dobrado em cima, e a tampa fecha |
+| Silêncio | o chá ficou âmbar |
+
+## Separar os pães (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão passa entre dois pães e o vão abre um pouco |
+| Contato | toque |
+| Resistir | o queijo estica um fio entre os dois |
+| Soltar | o fio afina, arrebenta e volta para cada lado |
+| Assentar | os dois pedaços se afastam um dedo e podem viajar separados |
+| Silêncio | nenhum; o botão "Juntar os pães" desfaz |
+
+## Em cima do quente (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o pote de tampa vermelha solta vapor dentro da lancheira |
+| Contato | o pão pousa na tampa |
+| Resistir | uma nuvenzinha sobe e ele se afofa |
+| Soltar | com tudo arrumado, o pão que ficou longe do vapor murcha e fica fosco |
+| Assentar | a tampa da lancheira desce sobre os de cima, e eles, que são macios, cedem |
+| Silêncio | ninguém explica: ela conta na volta |
+
+## Vidro embaçado (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a manhã tem neblina e o vidro está coberto de gotinhas |
+| Contato | o dedo encosta e abre um risco escuro e molhado |
+| Resistir | o risco segue a mão com um guincho baixo; a água junta na beirada e escorre em fios |
+| Soltar | levanta o dedo e o desenho fica |
+| Assentar | o sol da manhã limpa o vidro, em manchas |
+| Silêncio | de noite ele embaça de novo, e aparece o desenho dela |
+
+## Envelope e moeda (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | ele vem à mão e balança devagar, com o nome para a frente |
+| Contato | toque: a aba abre e o dente espia |
+| Resistir | de noite, com a luz apagada, o dente só sai pela boca do envelope, nunca pelo papel |
+| Soltar | solto perto da boca, ele escorrega de volta; a moeda, solta longe, volta para o balcão |
+| Assentar | a moeda desce para dentro e a aba fecha |
+| Silêncio | duas notas baixas, para não acordar ninguém |
+
 ## Mel (falta: fase 5)
 | Tempo | O que acontece |
 |---|---|

@@ -310,7 +310,7 @@ func _dedo() -> void: ## --dedo --fase=4: risca um coracao no vidro embacado, na
 		var t := i / 69.0 * TAU
 		j.mao.forca(j.na_tela(v.position + Vector3(-3.6 + 1.5 * pow(sin(t), 3.0), 0.9 + 0.095 * (13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)), 0)), true)
 		await j.etapas.quadro
-	j.mao.forca(j.na_tela(v.position), false)
+	j.mao.forca(j.mao.pos, false) # solta onde parou: soltar noutro lugar riscaria ate la
 	print("ROBO riscou o vidro: ", snappedf(v.riscado, 0.1))
 func _teto() -> void: ## --teto --etapa=2: com a tampa ja fechada, quanto sobra entre cada coisa e o forro dela
 	while j.etapa < 5: await get_tree().process_frame

@@ -29,3 +29,13 @@ Celular a 10 ou 15 cm do objeto, em modo avião, com um cobertor em volta para t
 | gelinho | cubo de gelo em água morna | o estalo de quando ele trinca | 0,5 s | 8 |
 | ventilador | ventilador de mesa pequeno | ligado, de perto, sem vento no microfone | 10 s | 2 |
 | cigarra | tarde quente, ao ar livre | sem carro nem voz por perto | 30 s | 3 |
+| massa / massinha | polvilho, água e óleo numa tigela | puxar um pedaço; depois alisar uma bolinha com a palma, em círculos | 0,4 s e 4 s | 6 |
+| puxador / forno_abre / forno_fecha / grade | forno de fogão, frio | pegar o puxador, abrir, fechar; arrastar uma assadeira na grade | 0,8 s | 6 |
+| tique / plim | relógio de cozinha de corda | andando, de perto; tocando no fim | 10 s e 1 s | 3 |
+| amassa | abóbora cozida e amassador | amassar no pote, sem parar | 4 s | 4 |
+| debulha / grao / graos | espiga cozida, faca e tábua | cortar uma fileira inteira; deixar cair um grão, depois um punhado | 1 s | 8 |
+| fura_kiwi / torce_kiwi / abre_kiwi | kiwi maduro e faca pequena | furar, torcer as metades, separar | 0,5 s | 6 |
+| separa_pao | pão de queijo quente | puxar um do outro até o fio arrebentar | 0,6 s | 8 |
+| dedo_vidro | janela ou espelho embaçado | arrastar o dedo devagar e depressa | 3 s | 4 |
+| vento | janela mal fechada num dia de vento | parado, sem voz por perto | 30 s | 2 |
+| dente / moeda | moeda e um grão de feijão | cair num balcão de madeira; escorregar para dentro de um papel | 0,4 s | 6 |

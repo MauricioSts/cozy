@@ -374,7 +374,7 @@ func forneada() -> void:
 			return
 		Som.toca("toque_metal", 0.4)
 	await _porta(true)
-	var v := Vapor.new(Vector2(3.0, 0.6), 16, true, 1.8)
+	var v := Vapor.new(Vector2(2.7, 0.5), 18, true, 1.7, 2.7)
 	j.add_child(v)
 	v.position = Vector3(-7.4, -6.0, 10.2); v.emitting = true
 	j.create_tween().tween_callback(v.queue_free).set_delay(2.4)
@@ -904,7 +904,7 @@ func _dica_encaixe(fal: Array, falhou: bool) -> void:
 	var ps: Array = fal.map(medidas)
 	var tiras: Array = fal.filter(func(d: Dictionary) -> bool: return d.tipo == "pao_de_queijo" and d.fim - d.ini > 1)
 	var inteira: bool = not tiras.is_empty() and tiras[0].fim - tiras[0].ini == Paes.N
-	var r := {} if falhou and inteira else _resolve(ps)
+	var r := {} if inteira else _resolve(ps) # os cinco grudados nao cabem em lancheira nenhuma: nem procura, porque a busca inteira custaria um engasgo
 	if not r.is_empty():
 		for d: Dictionary in fal:
 			if r[d.id].base == 0: _guia_peca(d, r[d.id]); return # primeiro o fundo
@@ -1124,9 +1124,9 @@ func achou() -> void: ## o envelope vem a mao, mostra para quem e, e abre so o b
 const NA_PORTA := Transform3D(Basis(Vector3(1, 0, 0), Vector3(0, 0, 1), Vector3(0, -1, 0)), Vector3(-12.9, 4.15, Cartoes.Z)) ## em pe, de boca para cima
 const FADA := [Vector3(-13.6, 5.2, 7.0), Vector3(-13.6, 3.7, -8.0), 34.0]
 func _iman() -> void:
-	var i := Pecas.placa(load("res://arte/bottom_a.png"), Vector2(0.52, 0.52))
+	var i := Pecas.placa(load("res://arte/bottom_a.png"), Vector2(0.42, 0.42))
 	j.add_child(i)
-	i.rotation.x = PI / 2; i.position = NA_PORTA.origin + Vector3(-0.72, 0.52, 0.12)
+	i.rotation.x = PI / 2; i.position = NA_PORTA.origin + Vector3(-0.80, 0.59, 0.12) # no canto, acima do nome e abaixo da aba
 	i.name = "iman_envelope"
 	j.quica(i, 0.2)
 # ---------------------------------------------------------------- 11 e 12
@@ -1194,12 +1194,11 @@ func antes_da_luz() -> void:
 		await espera(0.36)
 		Som.toca("moeda", 0.4, 0.9)
 	j.guia = {}
-	anda(moeda, boca + Vector3(0, 0.25, -0.15), 0.16, Vector3(PI / 2, 0, 0))
-	await espera(0.17)
-	anda(moeda, NA_PORTA.origin + Vector3(0, 0.02, 0.05), 0.34)
-	await espera(0.35)
-	Som.toca("moeda", 0.5, 1.2); Som.toca("papel", 0.5)
-	envelope.troca(moeda)
+	envelope.engole(moeda, 0.42, 0.07)
+	await espera(0.30)
+	Som.toca("papel", 0.5)
+	await espera(0.34)
+	Som.toca("moeda", 0.5, 1.2)
 	j.create_tween().tween_property(envelope, "aba", 0.0, 0.4).set_trans(Tween.TRANS_SINE)
 	Som.nota(4, 0.5); Som.nota(7, 0.35)
 	j.hud.mostra(""); j.hud.faiscas(envelope.global_position, 3)

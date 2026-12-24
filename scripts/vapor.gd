@@ -9,15 +9,15 @@ static func _nuvem() -> GradientTexture2D:
 	_tex = GradientTexture2D.new()
 	_tex.gradient = g; _tex.fill = GradientTexture2D.FILL_RADIAL; _tex.fill_from = Vector2(0.5, 0.5); _tex.fill_to = Vector2(0.98, 0.5); _tex.width = 64; _tex.height = 64
 	return _tex
-## larg = tamanho da boca de onde ele sai; de_uma_vez = um sopro so
-func _init(larg := Vector2(1.0, 0.6), qtd := 9, de_uma_vez := false, forte := 1.0) -> void:
+## larg = tamanho da boca de onde ele sai; de_uma_vez = um sopro so; tam = tamanho de cada nuvem: de longe, as pequenas parecem bolinhas
+func _init(larg := Vector2(1.0, 0.6), qtd := 9, de_uma_vez := false, forte := 1.0, tam := 1.0) -> void:
 	var p := ParticleProcessMaterial.new()
 	p.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX; p.emission_box_extents = Vector3(larg.x, 0.02, larg.y)
 	p.direction = Vector3.UP; p.spread = 16.0
 	p.initial_velocity_min = 0.45 * forte; p.initial_velocity_max = 0.95 * forte
 	p.gravity = Vector3(0.10, 0.12, 0)
 	p.angle_min = -180.0; p.angle_max = 180.0; p.angular_velocity_min = -14.0; p.angular_velocity_max = 14.0
-	p.scale_min = 0.55; p.scale_max = 1.0
+	p.scale_min = 0.55 * tam; p.scale_max = tam
 	var c := CurveTexture.new()
 	c.curve = Curve.new()
 	for q: Vector2 in [Vector2(0, 0.35), Vector2(1, 1.0)]: c.curve.add_point(q)

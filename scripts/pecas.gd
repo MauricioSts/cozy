@@ -41,6 +41,9 @@ static func material(nome: String) -> StandardMaterial3D:
 		if nome.begins_with("polvilho"): # casquinha seca: opaca, dourada e com o craquelado marcado
 			s.albedo_color = Color(0.96, 0.82, 0.62) if Jogo.rico() else Color(1.0, 0.91, 0.78)
 			s.normal_scale = 1.6; s.ao_light_affect = 0.65
+		if nome in ["queijo_branco", "queijo_mordido"]: # marfim, e nao branco: dentro da lancheira clara ele precisa aparecer
+			s.albedo_color = Color(1.0, 0.935, 0.76) if Jogo.rico() else Color(1.0, 0.955, 0.83)
+			s.normal_scale = 1.8
 		if nome in ["trava", "garrafa_tampa"] and Jogo.rico(): s.albedo_color = Color(0.94, 0.60, 0.55) # o tom do computador (AgX) puxa o vermelho para coral
 		if COMIDA.has(nome): # a luz entra um pouco na comida: borda macia e contraluz quente
 			s.diffuse_mode = BaseMaterial3D.DIFFUSE_LAMBERT_WRAP
