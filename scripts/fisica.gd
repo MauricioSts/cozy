@@ -309,6 +309,10 @@ func _dentro(e: PhysicsDirectSpaceState3D, q: PhysicsShapeQueryParameters3D, tol
 		g = g.filter(func(x: Dictionary) -> bool: return x.rid in h)
 	q.transform = t0
 	return g
+func cabe(f: Shape3D, t: Transform3D) -> bool: ## esta forma, neste lugar, nao encosta em ninguem
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = f; q.transform = t
+	return get_world_3d().direct_space_state.intersect_shape(q, 1).is_empty()
 func _vivo(b: Object) -> bool: ## o corpo de quem acabou de ser apagado ainda dura um passo da fisica: e so um eco, ninguem ve
 	if not b.has_meta("no"): return true
 	var n: Variant = b.get_meta("no")

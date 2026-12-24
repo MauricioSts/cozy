@@ -1,6 +1,6 @@
 # Progresso
 
-**Estado (24/12/2026):** três fases jogáveis do começo ao fim, cada uma com 12 etapas, três lancheiras e nove estrelas: o primeiro dia de aula, um dia de chuva e um dia de calor. Versão publicada: 0.3.0, ainda sem o dia de calor. Godot 4.8 estável.
+**Estado (24/12/2026):** três fases jogáveis do começo ao fim, cada uma com 12 etapas, três lancheiras e nove estrelas: o primeiro dia de aula, um dia de chuva e um dia de calor. Versão 0.4.0, Godot 4.8 estável.
 
 ## Como rodar
 - Editor: abrir a pasta no Godot 4.8 e apertar F5. F1 a F12 pulam para cada etapa (só em debug). Os dias e as lancheiras vêm sozinhos, um depois do outro; para rever um deles, "Escolher o dia" no menu.
@@ -111,12 +111,12 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 
 **Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
 
-## Medidas do dia de calor (vídeo integrado AMD, 1280 × 800, nível médio)
+## Medidas da versão 0.4.0, no dia de calor (vídeo integrado AMD, 1280 × 800, nível médio)
 - Média de 16,6 ms por quadro (60 quadros por segundo) nas doze etapas. Nas medidas finais, nenhum quadro passou de 25 ms; o pior foi de 24,5 ms, ao guardar.
 - Três engasgos achados e tirados: a casca do ovo sair em placas (50 ms), o corte do ovo (74 ms) e a volta da escola (75 ms). O que pesava foi para a tela de carga ou dividido em vários quadros.
 - Memória de placa: 1,1 GB, dos quais 0,9 GB são texturas.
-- Peitoril: 65 caminhos com o barco e o vidro do feijão, a 20, 60 e 144 quadros por segundo, nenhum cruzamento. Antes da correção, 39 falhavam.
-- Composteira: as placas da casca do ovo furavam a parede em quatro de cada sete partidas; depois da correção, em nenhuma de 18.
+- Peitoril: 65 caminhos com o barco e o vidro do feijão, a 20, 60 e 144 quadros por segundo, nenhum cruzamento. Antes da correção, o barco entrava no vidro em 25 dos 30 caminhos dele.
+- Composteira: as placas da casca do ovo furavam a parede em quatro de cada sete partidas; depois da correção, em nenhuma de 18. Os restos também não caem mais um dentro do outro: cada um pousa por cima do que já está lá.
 
 ## Medidas da versão 0.3.0 (vídeo integrado AMD, 1280 × 800, nível médio)
 - Dia de chuva, nas quatro etapas mais pesadas (preparar, encaixar, volta e guardar): média de 16,5 ms por quadro. De 8,4 mil quadros, um passou de 25 ms (30,3 ms, na volta).

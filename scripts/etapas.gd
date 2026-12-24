@@ -411,16 +411,12 @@ func aparas_na_tigela() -> int: return j.fis.c.keys().filter(func(n: Variant) ->
 func no_lixo(n: Node3D, corpo := Callable()) -> void: ## cai na composteira e se acomoda la dentro. corpo(escala) = a forma de quem um cilindro nao descreve
 	j.fis.tira(n)
 	var k := 0.52 if n.name.begins_with("casca") else 0.62
-	n.create_tween().tween_property(n, "scale", n.scale * k, 0.25)
-	var c := n.global_position - meio_de(n)
-	pula(n, bowl.global_position + Vector3(randf_range(-0.3, 0.3), 1.35, randf_range(-0.25, 0.25)) + c * k, 0.7, 0.28)
-	await espera(0.29)
-	if not is_instance_valid(n): return
+	var es := n.scale * k
 	var a := Pecas.limites(n)
 	var f: Shape3D
-	var em := Transform3D(Basis.IDENTITY, a.get_center() * n.scale)
-	var t := a.size * n.scale
-	if corpo.is_valid(): f = corpo.call(n.scale.x); em = Transform3D.IDENTITY
+	var em := Transform3D(Basis.IDENTITY, a.get_center() * es)
+	var t := a.size * es
+	if corpo.is_valid(): f = corpo.call(es.x); em = Transform3D.IDENTITY
 	elif maxf(t.x, t.z) > 2.2 * maxf(t.y, minf(t.x, t.z)): # palito: comprido e fino
 		f = CapsuleShape3D.new()
 		f.radius = maxf(0.06, maxf(t.y, minf(t.x, t.z)) * 0.5); f.height = maxf(t.x, t.z)
@@ -428,6 +424,17 @@ func no_lixo(n: Node3D, corpo := Callable()) -> void: ## cai na composteira e se
 	else:
 		f = CylinderShape3D.new()
 		f.radius = clampf(maxf(t.x, t.z) * 0.5, 0.12, 0.72); f.height = clampf(t.y, 0.10, 0.45)
+	var vai := bowl.global_position + Vector3(randf_range(-0.3, 0.3), 1.35, randf_range(-0.25, 0.25)) + (n.global_position - meio_de(n)) * k
+	var sobe := func(p: Vector3) -> Vector3: # por cima do que ja esta la dentro, e nao no meio dele
+		for i in 24:
+			if j.fis.cabe(f, Transform3D(n.global_basis.orthonormalized(), p) * em): break
+			p.y += 0.10
+		return p
+	n.create_tween().tween_property(n, "scale", es, 0.25)
+	pula(n, sobe.call(vai), 0.7, 0.28)
+	await espera(0.29)
+	if not is_instance_valid(n): return
+	n.global_position = sobe.call(n.global_position)
 	j.fis.poe(n, "mole", 0.6, true, [[f, em]])
 	n.set_meta("ignora_topo", true)
 	j.fis.larga(n)
