@@ -28,8 +28,12 @@ func _init(jogo: Jogo) -> void:
 	casa_tira = ASSADEIRA + Vector3(0, 0.10, 0)
 	quadro.connect(_ao_quadro)
 func _ao_quadro(dt: float) -> void:
-	if is_instance_valid(vidro_frio): vidro_frio.forca = 1.0 - smoothstep(0.22, 0.48, j.agora) + 0.9 * smoothstep(0.82, 0.98, j.agora) # o sol limpa o vidro; a noite fria o embaca de novo
+	if is_instance_valid(vidro_frio): vidro_frio.hora(j.agora); vidro_frio.forca = 1.0 - smoothstep(0.22, 0.48, j.agora) + 0.9 * smoothstep(0.82, 0.98, j.agora) # o sol limpa o vidro; a noite fria o embaca de novo
 	if _assando: _assa(dt)
+	if j.etapa == 4: # a tampa encosta no pao que ficou em cima do pote, e ele cede em vez de atravessa-la
+		var k := 1.0 - smoothstep(0.0, 0.11, absf(j.tampa.rotation.x))
+		for d: Dictionary in pecas:
+			if d.no is Paes and d.no.position.y > 0.6: (d.no as Paes).aperto = k
 # ---------------------------------------------------------------- a bancada posta
 func poe_mesa(n: int) -> void:
 	forno = Forno.new()
@@ -726,7 +730,7 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 	j.olha(GARRAFINHA + Vector3(0.6, 7.2, 13.0), GARRAFINHA + Vector3(-0.1, 1.7, 0), 25.0, 0.9)
 	var boca := GARRAFINHA + Vector3(0, 3.35, 0)
 	var tinge := 0.0
-	var mt := ag.material_override as ShaderMaterial
+	_tom_do_cha(garrafa, 0.0)
 	var larga := func() -> void: arco(s, SAQUINHO, 0.4, DEITADO, 0.6)
 	while tinge < 1.0:
 		guia(s, meio_de(s), boca if s.position.y < 1.0 else GARRAFINHA + Vector3(0, 1.0, 0))
@@ -760,7 +764,7 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 				Som.toca("gota" if not dentro else "ploc", 0.6, 1.2); ag.agita = 0.6
 			if dentro:
 				tinge = minf(1.0, tinge + d * 0.105 + dt * 0.045)
-				mt.set_shader_parameter("tinge", tinge)
+				_tom_do_cha(garrafa, tinge)
 				ag.agita = maxf(ag.agita, minf(0.5, d * 6.0))
 			s.rotation.z = lerpf(s.rotation.z, 0.12 * sin(Time.get_ticks_msec() * 0.004), 1.0 - exp(-dt * 5.0))
 			segue_(GARRAFINHA + Vector3(0, (1.05 + 0.75 * sin(Time.get_ticks_msec() * 0.007)) + 0.4, 0))
@@ -783,8 +787,15 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 	await espera(0.56)
 	await no_lixo(s)
 	while m.segura: await quadro
+func _tom_do_cha(g: Node3D, x: float) -> void: ## x = quanto a agua ja tomou de cor. O tom do computador (AgX) lava o ambar: la ele e mais fundo
+	var mt := (g.get_node("agua") as Agua).material_override as ShaderMaterial
+	mt.set_shader_parameter("tinge", x)
+	if Jogo.rico(): mt.set_shader_parameter("cha", Color(0.87, 0.51, 0.02, 0.82))
+	for v: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false) + ([g] if g is MeshInstance3D else []): # com cor la dentro, a parede de vidro nao pode embacar
+		var s := v.material_override as ShaderMaterial
+		if s and s.shader.resource_path.ends_with("/vidro.gdshader"): s.set_shader_parameter("limpo", x); s.set_shader_parameter("cor", Color(0.72, 0.90, 0.92).lerp(Color(0.98, 0.84, 0.60), x))
 func _cor_do_cha(g: Node3D) -> Node3D:
-	((g.get_node("agua") as Agua).material_override as ShaderMaterial).set_shader_parameter("tinge", 1.0)
+	_tom_do_cha(g, 1.0)
 	return g
 # ---------------------------------------------------------------- 3. encaixar
 func forma(tipo: String, ini := 0, fim := 0) -> Vector3i: return Grade.forma_paes(fim - ini) if tipo == "pao_de_queijo" else super(tipo, ini, fim)

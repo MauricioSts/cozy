@@ -12,7 +12,7 @@ const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima
 	"volta_quatro": [Vector2(-13.25, 9.85), 0.035, 0.50, "bottom_b"],
 	"volta_colunas": [Vector2(-10.65, 9.68), -0.020, 0.50, "ad_flor"],
 	"tudo": [Vector2(-12.05, 6.90), 0.030, 0.66, "ad_coracao"]}
-const PILHA := [Vector2(-9.98, 6.95), 0.33] ## os cartoes dos outros dias, um sobre o outro num ima so
+const PILHA := [Vector2(-10.15, 7.35), 0.31] ## os cartoes dos outros dias, um sobre o outro num ima so
 const VAGA := [-0.75, 0.35, 1.45] ## onde ficam as tres estrelas, no pe da folha
 var j: Jogo
 var no := {} ## nome -> folha. O nome leva o dia: pedido_tres no primeiro, pedido_2_tres no segundo
@@ -21,10 +21,11 @@ var _lug := {} ## nome -> lugar na porta
 func _init(jogo: Jogo) -> void: j = jogo
 func _ready() -> void:
 	var d := Salvo.dados
+	var guardados := _guardados()
 	for v: String in LUGAR:
 		var n := nome(v)
 		_lug[n] = LUGAR[v]
-		if v == "tudo" and fase() > 1: _lug[n] = [Vector2(-12.65, 6.90), 0.030, 0.66, LUGAR[v][3]] # abre espaco para a pilha
+		if v == "tudo" and (fase() > 1 or not guardados.is_empty()): _lug[n] = [Vector2(-12.65, 6.90), 0.030, 0.66, LUGAR[v][3]] # abre espaco para a pilha
 		var c := Papelaria.cartao(n)
 		add_child(c)
 		c.name = n; c.transform = _casa(n)
@@ -43,21 +44,21 @@ func _ready() -> void:
 		elif n.begins_with("pedido"): c.visible = n.trim_prefix("pedido_") in d.pedidos or n == pedido()
 		else: c.visible = d.get(n, false)
 		j.brinq.append(i); j.brinq.append(c)
-	_pilha()
+	if not guardados.is_empty(): _pilha(guardados.slice(-3))
 func fase() -> int: return int(j.fase.id)
 func nome(v: String) -> String: ## o cartao daquela vaga da porta, neste dia
 	return Salvo.chave(v, fase()) if fase() == 1 else ("tudo_%d" % fase() if v == "tudo" else v.get_slice("_", 0) + "_" + Salvo.chave(v.get_slice("_", 1), fase()))
 func qual() -> String: return Salvo.chave(j.arg.get("lancheira", Salvo.dados.get("lancheira", "tres")), fase())
 ## os desenhos dos outros dias ficam guardados na porta, um por cima do outro
-func _pilha() -> void:
+func _guardados() -> Array[String]:
 	var l: Array[String] = []
 	for f in range(1, Salvo.FASES + 1):
 		if f == fase(): continue
 		for k: String in Gostos.da_fase(f):
 			if (Salvo.dados.voltas as Dictionary).has(k): l.append("volta_" + k)
 		if Salvo.dados.get("tudo" if f == 1 else "tudo_%d" % f, false): l.append("tudo" if f == 1 else "tudo_%d" % f)
-	if l.is_empty(): return
-	l = l.slice(-3)
+	return l
+func _pilha(l: Array[String]) -> void:
 	var o := Node3D.new()
 	add_child(o)
 	o.name = "pilha"

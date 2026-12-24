@@ -27,6 +27,8 @@ func _forca(x: float) -> void:
 	forca = x
 	_s.set_shader_parameter("forca", x)
 	visible = x > 0.004
+## o veu nao tem luz propria: de dia ele acende com a rua, de noite so guarda um resto da luz da cozinha
+func hora(h: float) -> void: _s.set_shader_parameter("cor", Color(0.86, 0.91, 0.95).lerp(Color(1.0, 0.86, 0.76), 0.6 * smoothstep(0.55, 0.78, h)).lerp(Color(0.30, 0.36, 0.47), smoothstep(0.80, 0.97, h)))
 func dentro(p: Vector3, folga := 0.0) -> bool:
 	var l := p - position
 	return absf(l.x) < TAM.x * 0.5 - 0.45 + folga and absf(l.y) < TAM.y * 0.5 - 0.45 + folga

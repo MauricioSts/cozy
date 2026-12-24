@@ -27,7 +27,10 @@ func _init(im: Image = null, escrito := true) -> void:
 	add_child(_tras); add_child(_frente)
 	_pa.position = Vector3(0, 0.034, -TAM.y * 0.5)
 	add_child(_pa)
-	_bico = _folha(_triangulo(), 0.0)
+	_bico = _folha(_triangulo(), 0.0) # aberta, a aba mostra o avesso: papel sem desenho
+	var liso := Image.create_empty(8, 8, false, Image.FORMAT_RGBA8)
+	liso.fill(_papel(_im).lerp(Color.WHITE, 0.10))
+	(_bico.material_override as ShaderMaterial).set_shader_parameter("t", ImageTexture.create_from_image(liso))
 	_pa.add_child(_bico)
 	dentro = Pecas.criar("dente")
 	add_child(dentro)
@@ -35,6 +38,13 @@ func _init(im: Image = null, escrito := true) -> void:
 	if escrito: escreve()
 	set_meta("som", "papel"); set_meta("lembra", "L_ENVELOPE")
 	set_meta("barra", true)
+static func _papel(im: Image) -> Color: ## a cor da folha por baixo dos riscos: a que mais se repete na beirada
+	var n := {}
+	for i in 60:
+		var c := im.get_pixel(int((im.get_width() - 1) * fposmod(i * 0.618, 1.0)), 3 if i % 2 else im.get_height() - 4)
+		var k := c.to_html(false); n[k] = n.get(k, 0) + 1
+	var l := n.keys(); l.sort_custom(func(a: String, b: String) -> bool: return n[a] > n[b])
+	return Color.html(l[0])
 func _folha(m: Mesh, y: float) -> MeshInstance3D:
 	var f := MeshInstance3D.new()
 	f.mesh = m
@@ -73,6 +83,7 @@ func _aba(x: float) -> void: ## fechada, ela fica por baixo, do lado de tras; ab
 	_pa.rotation.x = lerpf(-0.03, -PI + 0.25, x) if x > 0.0 else 0.0
 	_pa.position.y = lerpf(-0.012, 0.034, x)
 	dentro.position = Vector3(0.0, 0.035, lerpf(0.05, -TAM.y * 0.5 - 0.02, x)); dentro.rotation = Vector3(-PI / 2, 0, 0)
+	dentro.visible = x > 0.03 # fechado, o papel esconde o que guarda
 func troca(n: Node3D) -> void: ## quem passou a noite deixou outra coisa no lugar
 	if is_instance_valid(dentro): dentro.queue_free()
 	dentro = n

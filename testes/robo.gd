@@ -25,6 +25,8 @@ func _ready() -> void:
 	if j.arg.has("atalho"): _atalho()
 	if j.arg.has("ate"): _ate(int(j.arg.ate))
 	if j.arg.has("toca"): _toca()
+	if j.arg.has("dedo"): _dedo()
+	if j.arg.has("teto"): _teto()
 	if j.arg.has("visita"): _visita()
 	if j.arg.has("lugares"): _lugares()
 	if j.arg.has("tigela"): _tigela()
@@ -95,6 +97,7 @@ func _devolve() -> void: ## --devolve --etapa=2: erra o encaixe de cada alimento
 			var k: Dictionary = j.fase.compartimentos[v / 2]
 			var casa := no.global_position
 			j.fis.modo(no, Fisica.FIXO)
+			for i in 14: no.global_position.y += 0.12; await get_tree().physics_frame # sai por cima, como na mao: arrancada de um quadro para o outro, ela arremessaria quem encosta nela
 			no.global_position = Vector3(k.x, 1.5, k.z - (0.6 if v % 2 else 0.0))
 			while j.fis.toca(no, no.global_position): no.global_position.z += 0.1 # quem esta na mao tambem nao entra na tampa
 			for i in 2: await get_tree().physics_frame
@@ -221,14 +224,15 @@ func _noites() -> void: ## --noites: que dia e que lancheira vem, noite apos noi
 	Salvo.dados.voltas = {}; Salvo.dados.estrelas = {}; Salvo.dados.fase = 1; Salvo.dados.lancheira = "tres"
 	var l: Array[String] = []
 	var ruim := 0
-	for i in 21:
+	var n9 := Salvo.FASES * 3 # quantas lancheiras existem
+	for i in n9 * 2 + 3:
 		var f := int(Salvo.dados.fase)
 		var k := Salvo.chave(Salvo.dados.lancheira, f)
-		if i < 9 and k in l: ruim += 1; print("FALHA repetiu ", k, " antes de mostrar todas")
+		if i < n9 and k in l: ruim += 1; print("FALHA repetiu ", k, " antes de mostrar todas")
 		l.append(k)
 		Salvo.dados.voltas[k] = true
-		Salvo.dados.estrelas[k] = (Gostos.DE[k] as Array).slice(0, 1 if i < 9 else 3)
-		if i == 17 and not range(1, Salvo.FASES + 1).all(func(d: int) -> bool: return Salvo.todas(d)): ruim += 1; print("FALHA sobrou estrela depois de duas voltas")
+		Salvo.dados.estrelas[k] = (Gostos.DE[k] as Array).slice(0, 1 if i < n9 else 3)
+		if i == n9 * 2 - 1 and not range(1, Salvo.FASES + 1).all(func(d: int) -> bool: return Salvo.todas(d)): ruim += 1; print("FALHA sobrou estrela depois de duas voltas")
 		var a := Salvo.amanha(f)
 		Salvo.dados.lancheira = Salvo.vem(a); Salvo.dados.fase = a
 	Salvo.dados = antes
@@ -298,6 +302,41 @@ func _toca() -> void: ## --toca: enquanto ela esta na escola, encosta em tudo o 
 		j.mao.forca(p, true); await j.etapas.quadro; await j.etapas.quadro
 		j.mao.forca(p, false); await get_tree().create_timer(0.12).timeout
 		print("TOCA ", n.name, " ", n.get_meta("lembra", "-"), " | ", j.hud._lem_x.text)
+func _dedo() -> void: ## --dedo --fase=4: risca um coracao no vidro embacado, na abertura (com --abertura) ou enquanto ela esta na escola
+	while j.etapa != 8 and not j.arg.has("abertura"): await get_tree().process_frame
+	await get_tree().create_timer(1.2 if j.arg.has("abertura") else 2.6).timeout
+	var v: Embacado = j.etapas.get("vidro_frio")
+	for i in 70:
+		var t := i / 69.0 * TAU
+		j.mao.forca(j.na_tela(v.position + Vector3(-3.6 + 1.5 * pow(sin(t), 3.0), 0.9 + 0.095 * (13.0 * cos(t) - 5.0 * cos(2.0 * t) - 2.0 * cos(3.0 * t) - cos(4.0 * t)), 0)), true)
+		await j.etapas.quadro
+	j.mao.forca(j.na_tela(v.position), false)
+	print("ROBO riscou o vidro: ", snappedf(v.riscado, 0.1))
+func _teto() -> void: ## --teto --etapa=2: com a tampa ja fechada, quanto sobra entre cada coisa e o forro dela
+	while j.etapa < 5: await get_tree().process_frame
+	var forro := []
+	for m: MeshInstance3D in j.tampa.find_children("*", "MeshInstance3D", true, false): forro.append([m.mesh.generate_triangle_mesh(), m.global_transform.affine_inverse()])
+	var ruim := 0
+	for d: Dictionary in j.etapas.pecas:
+		var no: Node3D = d.no
+		var menos := 9.0
+		var onde := Vector3.ZERO # em relacao ao meio da lancheira
+		var n := 0
+		for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false) + ([no] if no is MeshInstance3D else []):
+			if not m.is_visible_in_tree(): continue
+			for k in m.mesh.get_surface_count():
+				for v: Vector3 in m.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+					var p := m.global_transform * v
+					n += 1
+					for f: Array in forro:
+						var de: Vector3 = f[1] * Vector3(p.x, 0.2, p.z)
+						var h: Dictionary = f[0].intersect_ray(de, ((f[1] as Transform3D).basis * Vector3.UP).normalized())
+						if h.is_empty(): continue
+						var q := ((f[1] as Transform3D).affine_inverse() * (h.position as Vector3)).y - p.y
+						if q < menos: menos = q; onde = p - j.cx.global_position
+		print("  teto ", d.id, " folga ", snappedf(menos, 0.01), " em ", n, " pontos, base ", snappedf(no.global_position.y, 0.01), " no ponto ", onde.snappedf(0.01))
+		if menos < -0.02: ruim += 1; print("FALHA a tampa entra em ", d.id, " ", snappedf(-menos, 0.01))
+	print("ROBO TERMINOU teto: ", ruim, " esmagados"); get_tree().quit(1 if ruim > 0 else 0)
 func _ate(n: int) -> void: ## --ate=N para o teste ao fim da etapa N
 	while j.etapa < n:
 		await get_tree().process_frame

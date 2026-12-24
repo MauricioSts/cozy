@@ -248,7 +248,7 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 		var y: float = lerpf(a.y, q.y, x) + k[4] * 4.0 * x * (1.0 - x) if k.size() < 7 else lerpf(lerpf(a.y, k[6], smoothstep(0.0, 0.20, x)), q.y, smoothstep(0.82, 1.0, x))
 		return Vector3(lerpf(a.x, q.x, smoothstep(k[0], k[1], x)), y, lerpf(a.z + k[5] * smoothstep(0.0, 0.25, x), q.z, smoothstep(k[2], k[3], x)))
 	var vai: Array = []
-	var menos := 99
+	var menos := 1 << 30
 	var passos := clampi(ceili(a.distance_to(q) / 0.45), 16, 30) # de longe, 16 pontos pulavam a quina da tampa
 	for k: Array in [
 			[0.0, 1.0, 0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0, 1.7, 0.0], # reto; reto e mais alto
@@ -259,7 +259,10 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 		k[4] = maxf(alto, j.fis.topo(n, ponto.call(k, 0.5)) * 0.6) * k[4] if k[4] > 0.0 else 0.12
 		if k.size() > 6:
 			for i in 7: k[6] = maxf(k[6], j.fis.topo(n, ponto.call(k, 0.2 + 0.1 * i)) + 0.30)
-		var bate := range(1, passos).filter(func(i: int) -> bool: return j.fis.toca(n, ponto.call(k, i / float(passos)))).size()
+		var bate := 0 # atravessar conta muito; raspar conta pouco, mas conta: quem voa empurra quem esta no balcao para dentro da tabua
+		for i in range(1, passos):
+			var q0: Vector3 = ponto.call(k, i / float(passos))
+			if j.fis.toca(n, q0, 0.03): bate += 100 if j.fis.toca(n, q0) else 1
 		if bate < menos: menos = bate; vai = k
 		if bate == 0: break
 	var t := j.create_tween()

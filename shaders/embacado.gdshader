@@ -19,8 +19,9 @@ void fragment() {
 	vec2 c = celula(p * 9.0); float grao = smoothstep(0.20, 0.0, c.x) * step(0.5, c.y);
 	float some = smoothstep(0.0, 1.0, forca * 1.35 - 0.35 * (1.0 - fbm(p * 0.45 + 3.0))); // ao secar, abre primeiro em manchas
 	float a = clamp(veu + 0.10 * grao, 0.0, 0.94) * some;
-	a *= 1.0 - 0.93 * smoothstep(0.15, 0.85, r) - 0.6 * fio * (1.0 - r);
-	vec3 q = cor * (1.0 + 0.05 * grao);
+	float t = smoothstep(0.15, 0.85, r); // onde o dedo passou o vidro esta limpo e molhado: mais escuro que o veu, mesmo com nevoa la fora
+	a = mix(a * (1.0 - 0.6 * fio), 0.42 * some, t);
+	vec3 q = mix(cor * (1.0 + 0.05 * grao), cor * cor * vec3(0.30, 0.42, 0.50), t);
 	q = mix(q, vec3(1.0), beira * 0.35); a = mix(a, min(1.0, a + 0.10), beira * some);
 	ALBEDO = q; ALPHA = clamp(a, 0.0, 1.0);
 }
