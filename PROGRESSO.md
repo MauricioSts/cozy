@@ -90,7 +90,11 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 
 **Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
 
-## Medidas de 23/12 (vídeo integrado AMD, 1920 × 1080, sem cache de sombreador)
+## Medidas da versão 0.2.0 (vídeo integrado AMD, 1280 × 800, nível médio)
+- Média de 16,4 ms por quadro (60 quadros por segundo) nas etapas 1 a 7 e 10 a 12. Entre 0% e 7% dos quadros passam de 25 ms, conforme a etapa.
+- Os piores quadros, de 41 a 54 ms, aparecem uma vez cada, na entrada das etapas 1, 3, 10, 11 e 12.
+
+## Medidas da versão 0.1.0 (vídeo integrado AMD, 1920 × 1080, sem cache de sombreador)
 - Média de 16,7 ms por quadro nas 12 etapas (60 quadros por segundo), no nível médio. Para chegar lá, o jogo desenha o 3D entre 84% e 100% da resolução e ajusta sozinho; o texto fica sempre em resolução cheia.
 - Pior quadro medido na fase: 34 ms, uma vez, na etapa 12.
 - Carga: 5,5 s na primeira vez.
