@@ -11,6 +11,9 @@ static func malha(nome: String) -> Mesh:
 		if c.has_meta("pegada"): Contato.imagens[m.mesh] = c.get_meta("pegada")
 		c.free()
 	return _malhas[nome]
+static func esquece(nome: String) -> void: ## quem so aparece noutro dia
+	if _malhas.has(nome): Fisica._cache.erase(_malhas[nome]); Contato.imagens.erase(_malhas[nome]); _malhas.erase(nome)
+	_mats.erase(nome)
 const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.20, 0.05), "estrela": Color(0.42, 0.20, 0.05), "estrela_mordida": Color(0.42, 0.20, 0.05),
 	"folha": Color(0.10, 0.22, 0.04), "planta": Color(0.08, 0.18, 0.03)}
 static func material(nome: String) -> StandardMaterial3D:

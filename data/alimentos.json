@@ -3,5 +3,10 @@
  "iogurte": {"nome": "Iogurte natural", "peca": "pote", "som": "pote", "celulas": [4, 4], "altura": 3, "fragil": false, "sobra": "pote_raspado"},
  "polvilho": {"nome": "Biscoito de polvilho", "peca": "polvilho", "som": "polvilho", "celulas": [2, 2], "altura": 1, "fragil": true, "sobra": "farelo"},
  "estrela": {"nome": "Batata-doce em estrelinhas", "peca": "estrela", "som": "batata", "celulas": [2, 2], "altura": 1, "fragil": false, "sobra": "estrela_mordida"},
- "agua_de_coco": {"nome": "Água de coco", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
+ "agua_de_coco": {"nome": "Água de coco", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"},
+ "sanduiche": {"nome": "Sanduíche de queijo, alface e tomate", "som": "pao", "celulas": [3, 4], "altura": 2, "fragil": false, "sobra": "casquinha", "transforma": "montar"},
+ "palitinho": {"nome": "Palitinho de uva e queijo", "som": "palitinho", "celulas": [6, 2], "altura": 2, "fragil": false, "classe": 1, "sobra": "palito", "transforma": "espetar"},
+ "mexerica": {"nome": "Mexerica", "som": "gomo", "segmentos": 8, "altura": 2, "fragil": false, "classe": 1, "sobra": "sementes", "transforma": "separar"},
+ "maca": {"nome": "Maçã seca", "peca": "maca", "som": "maca", "celulas": [2, 2], "altura": 1, "fragil": true, "classe": 2, "sobra": "maca_murcha"},
+ "agua_da_moringa": {"nome": "Água da moringa", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
 }

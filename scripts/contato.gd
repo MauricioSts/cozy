@@ -10,7 +10,7 @@ var soltos: Array[Node3D] = [] ## o que nao tem corpo mas tambem pesa no balcao
 var _v := {} ## no -> {malha, camada, meia, meio, ant, sup}
 func _init(jogo: Jogo) -> void:
 	j = jogo
-	if _camada.size() != imagens.size(): _junta() # outra lancheira, outra pegada
+	if _camada.size() != imagens.size() or not _camada.has_all(imagens.keys()): _junta() # outra lancheira ou outro dia, outras pegadas
 	var q := PlaneMesh.new()
 	q.size = Vector2(2, 2)
 	multimesh = MultiMesh.new()
@@ -25,6 +25,7 @@ func _init(jogo: Jogo) -> void:
 	process_priority = 20
 static func _junta() -> void:
 	var l: Array[Image] = [_caixa()]
+	_camada.clear()
 	for m: Mesh in imagens: _camada[m] = l.size(); l.append(imagens[m])
 	_tex = Texture2DArray.new()
 	_tex.create_from_images(l)

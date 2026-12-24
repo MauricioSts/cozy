@@ -6,6 +6,8 @@ var j: Jogo
 var lampada := OmniLight3D.new()
 var janela_luz := DirectionalLight3D.new() ## luz do ceu entrando pela janela: recorta as coisas por tras
 var cordao := Node3D.new()
+var capa: MeshInstance3D
+var galocha: MeshInstance3D
 var _ph: MeshInstance3D
 var _pm: MeshInstance3D
 var _bulbo: StandardMaterial3D
@@ -125,16 +127,18 @@ func _entrada() -> void: ## porta de casa: altura riscada, capa e galocha dela
 	var riscos := Node3D.new()
 	riscos.position = Vector3(PORTA - 0.2, 4.6, -7.14)
 	add_child(riscos)
-	for i in 3:
+	for i in int(j.fase.idade) - 1: # um risco por aniversario, desde os dois anos
 		var r := Pecas.caixa(Vector3(0.55, 0.05, 0.02), Color(0.35, 0.42, 0.62))
 		r.position.y = i * 0.75
 		r.set_meta("aabb", AABB(Vector3(-0.5, -0.4, -0.05), Vector3(1.2, 0.8, 0.1)))
 		riscos.add_child(r)
 	_brinca(riscos, "lapis", "L_REGUA", true)
 	_poe("ganchos", Vector3(19.0, 11.8, -8.05))
-	_brinca(_poe("capa", Vector3(18.1, 11.78, -7.45)), "pano", "L_CAPA")
+	capa = _poe("capa", Vector3(18.1, 11.78, -7.45))
+	_brinca(capa, "pano", "L_CAPA")
 	_poe("prateleira", Vector3(19.0, 4.9, -8.05))
-	_brinca(_poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15), "toque_plastico", "L_GALOCHA")
+	galocha = _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
+	_brinca(galocha, "toque_plastico", "L_GALOCHA")
 func _bancada() -> void:
 	var pl := _poe("planta", Vector3(6.2, 4.0, -7.1), 0.4, 0.92)
 	_brinca(pl, "folha", "L_PLANTA")

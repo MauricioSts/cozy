@@ -61,7 +61,12 @@ REDUZIR,Reduzir movimento,Reduce motion
 LEGENDAS,Legendas de sons,Sound captions
 TEXTO,Texto maior,Larger text
 LINGUA,English,Português
-RECOMECA,Recomeçar a fase,Restart this level
+RECOMECA,Recomeçar o dia,Start the day over
+DIAS,Escolher o dia,Choose a day
+DIA_1,Primeiro dia de aula,First day of school
+DIA_2,Dia de chuva,Rainy day
+TROCA_DIA,O dia de hoje ainda não acabou. Trocar agora começa outro do zero.,Today isn't over yet. Switching now starts another day from scratch.
+TROCAR,Trocar mesmo assim,Switch anyway
 VOLTAR,Voltar,Back
 OUTRA,Amanhã tem mais. Qual lancheira vai?,More tomorrow. Which lunchbox?
 TRES,Três espaços,Three spaces

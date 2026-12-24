@@ -4,6 +4,9 @@ class_name Carga extends CanvasLayer
 const FUNDO := Color("#c98f5c")
 const VAOS := [[Rect2(16, 16, 92, 138), Color("#f6d46a")], [Rect2(120, 16, 104, 64), Color("#efc88a")], [Rect2(120, 90, 104, 64), Color("#ee8b36")]]
 const SEM_USO: Array[String] = ["porta_giz", "torneira"] ## pecas prontas que esta fase nao mostra
+const SO := { ## o que so aparece num dia: os outros nem carregam
+	1: ["batata", "coco", "colher", "cortador", "estrela", "estrela_mordida", "fatia", "fatia_furo", "jarra", "polvilho0", "polvilho1", "polvilho2", "pote", "pote_tampa", "saco_polvilho"],
+	2: []}
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena
 static var _pecas: Array[String] = []
 var alvo := 0.0 ## quanto da lancheira ja encheu, 0 a 1
@@ -54,13 +57,22 @@ func passo(q: float) -> void:
 	alvo = q
 	await get_tree().process_frame
 ## tudo o que a fase usa, em varios fios quando ha fios. Ao recomecar a cena so falta o que ainda nao veio
-func traz(peca: String) -> void:
+static func _nome(f: String) -> String: ## a peca a que o arquivo pertence
+	var n := f.get_file().get_basename()
+	for s: String in ["_cor", "_normal", "_orm", "_tinta"]: n = n.trim_suffix(s)
+	return n
+func traz(peca: String, fase: int) -> void:
 	var l: Array[String] = []
-	_pecas = _pecas.filter(func(n: String) -> bool: return not n.begins_with("base"))
+	var fora: Array[String] = SEM_USO.duplicate()
+	for f: int in SO:
+		if f != fase: fora.append_array(SO[f])
+	for f: String in _guarda.keys(): # mudou o dia: o que era so do outro sai da memoria
+		if _nome(f) in fora: _guarda.erase(f)
+	for n in fora: Pecas.esquece(n)
+	_pecas = _pecas.filter(func(n: String) -> bool: return not n.begins_with("base") and not n in fora)
 	for f in ResourceLoader.list_directory("res://arte"):
-		var n := f.get_basename()
-		for s: String in ["_cor", "_normal", "_orm", "_tinta"]: n = n.trim_suffix(s)
-		if n in SEM_USO or n.begins_with("base") and n != peca: continue
+		var n := _nome(f)
+		if n in fora or n.begins_with("base") and n != peca: continue
 		if f.get_extension() == "glb" and not n in _pecas: _pecas.append(n)
 		if f.get_extension() in ["glb", "webp", "png", "hdr"]: l.append("res://arte/" + f)
 	for f in ResourceLoader.list_directory("res://shaders"):
@@ -118,7 +130,7 @@ func aquece(j: Jogo) -> void:
 	var l: Array[Callable] = []
 	for n in _pecas:
 		if not n.begins_with("base") and n != "tampa": l.append(Pecas.criar.bind(n))
-	l.append(func() -> Node3D: return Banana.new())
+	l.append_array(j.etapas.aquece())
 	l.append(func() -> Node3D: return Agua.new())
 	l.append(func() -> Node3D: return Bolhas.new())
 	l.append(func() -> Node3D: return Liquido.fio(Color(1, 1, 1, 0.5), 0.1, 0.0))
@@ -128,12 +140,10 @@ func aquece(j: Jogo) -> void:
 	l.append(func() -> Node3D: return Liquido.respingos(Color(1, 1, 1, 0.6)))
 	l.append(func() -> Node3D: return Liquido.respingos(Color(1, 1, 1)))
 	l.append(func() -> Node3D: return Pecas.placa(load("res://arte/ad_coracao.png"), Vector2.ONE))
-	l.append(func() -> Node3D: return Papelaria.cartao("volta_tres"))
 	l.append(func() -> Node3D: return Papelaria.giz(Color.WHITE))
 	l.append(func() -> Node3D: return Papelaria.bloco(Color.WHITE))
 	l.append(func() -> Node3D: return Papelaria.tinta(Color.WHITE))
 	l.append(func() -> Node3D: return Pecas.migalha(0.5, Color.WHITE))
-	l.append(_com.bind("encaixe", "estrela"))
 	l.append(_com.bind("lencol", ""))
 	l.append(func() -> Node3D: # com a fita de cetim, que tem material proprio
 		var g := PanoDobra.new()

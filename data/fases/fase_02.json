@@ -1,0 +1,11 @@
+{
+ "id": 2, "idade": 5, "titulo": "Dia de chuva", "roteiro": "etapas_chuva", "conquista": "DIA_DE_CHUVA",
+ "altura_max": 3,
+ "lancheiras": ["tres", "quatro", "colunas"],
+ "alimentos": [["sanduiche", 2], ["palitinho", 2], ["mexerica", 1], ["maca", 6], ["agua_da_moringa", 1]],
+ "transformacao_principal": "mexerica",
+ "precisa_dividir": ["quatro"],
+ "volta": {"inesperado": "barco_de_papel", "objeto": "cartao"},
+ "sujeira": "suco de mexerica", "janela": "chuva_que_passa",
+ "novidades": ["camadas", "palitinho", "gomos", "molhado longe do crocante"]
+}

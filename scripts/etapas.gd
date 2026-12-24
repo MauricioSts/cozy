@@ -1,5 +1,7 @@
 class_name Etapas extends Node
 ## As 12 etapas da fase, em ordem. Cada gesto espera a mao do jogador.
+## O ritual e o mesmo todo dia; o que muda (o que se prepara, o que volta, o tempo la fora) esta em funcoes que cada dia troca.
+## Aqui mora o primeiro dia. Os outros estendem esta classe: ver etapas_chuva.gd.
 signal quadro(dt: float)
 const CEL := 0.6
 var j: Jogo
@@ -72,31 +74,10 @@ const LEMBRA := {"jarra": "L_JARRA", "coco": "L_COCO", "cortador": "L_CORTADOR",
 var mesa := {} ## nome -> no
 func poe_mesa(n: int) -> void:
 	if n >= 9: return # a tarde o balcao ja foi arrumado
-	for k: String in ["jarra", "coco", "saco_polvilho", "batata"] + (["cortador", "colher", "prato"] if n < 4 else []) + (["pote_tampa", "garrafa_tampa"] if n < 2 else []):
-		var o := poe(k, MESA[k][0], MESA[k][1])
-		o.name = k
-		o.set_meta("som", "toque_" + MESA[k][2])
-		if LEMBRA.has(k): o.set_meta("lembra", LEMBRA[k])
-		if k == "prato": # raso: as estrelas pousam no fundo dele
-			var f := CylinderShape3D.new()
-			f.radius = 1.9; f.height = 0.10
-			j.fis.poe(o, MESA[k][2], 1.0, false, [[f, Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0))]]); o.set_meta("chao", true)
-		else: j.fis.poe(o, MESA[k][2], 1.0)
-		j.brinq.append(o)
-		mesa[k] = o
+	for k: String in ["jarra", "coco", "saco_polvilho", "batata"] + (["cortador", "colher", "prato"] if n < 4 else []) + (["pote_tampa", "garrafa_tampa"] if n < 2 else []): poe_coisa(k, MESA[k], LEMBRA.get(k, ""))
 	if n >= 4: return
-	var f := Node3D.new()
-	j.add_child(f)
-	f.name = "faca"
-	f.add_child(Pecas.criar("faca"))
-	f.position = Vector3(-11.25, 0.16, -0.2); f.rotation = Vector3(PI / 2, PI / 2, 0)
-	f.set_meta("casa", [f.position, f.rotation])
-	j.fis.poe(f, "metal", 1.0)
-	mesa["faca"] = f
-	var g := PanoDobra.new() # guardanapo dobrado em quatro, com a colher em cima
-	g.dobras = [[Vector3.ZERO, Vector3(1, 0, 0), 1.0], [Vector3.ZERO, Vector3(0, 0, 1), 1.0]]
-	g.refaz(); j.add_child(g); g.position = Vector3(-14.85, 0, 4.55)
-	mesa["guardanapo"] = g
+	poe_faca(Vector3(-11.25, 0.16, -0.2))
+	poe_guardanapo(Vector3(-14.85, 0, 4.55)) # com a colher em cima
 	if n >= 2: return
 	mesa["fatias"] = []
 	for i in 4:
@@ -110,6 +91,33 @@ func poe_mesa(n: int) -> void:
 	j.add_child(mesa.banana)
 	mesa.banana.position = BANANA; mesa.banana.rotation.y = 0.07 # o cabinho passa por tras do prato
 	bolachas()
+func poe_coisa(k: String, l: Array, lembra := "") -> MeshInstance3D: ## l = [lugar, giro, familia do toque]
+	var o := poe(k, l[0], l[1])
+	o.name = k
+	o.set_meta("som", "toque_" + l[2])
+	if lembra != "": o.set_meta("lembra", lembra)
+	if k == "prato": # raso: o que se prepara pousa no fundo dele
+		var f := CylinderShape3D.new()
+		f.radius = 1.9; f.height = 0.10
+		j.fis.poe(o, l[2], 1.0, false, [[f, Transform3D(Basis.IDENTITY, Vector3(0, 0.05, 0))]]); o.set_meta("chao", true)
+	else: j.fis.poe(o, l[2], 1.0)
+	j.brinq.append(o)
+	mesa[k] = o
+	return o
+func poe_faca(p: Vector3) -> void:
+	var f := Node3D.new()
+	j.add_child(f)
+	f.name = "faca"
+	f.add_child(Pecas.criar("faca"))
+	f.position = p; f.rotation = Vector3(PI / 2, PI / 2, 0)
+	f.set_meta("casa", [f.position, f.rotation])
+	j.fis.poe(f, "metal", 1.0)
+	mesa["faca"] = f
+func poe_guardanapo(p: Vector3) -> void: ## dobrado em quatro
+	var g := PanoDobra.new()
+	g.dobras = [[Vector3.ZERO, Vector3(1, 0, 0), 1.0], [Vector3.ZERO, Vector3(0, 0, 1), 1.0]]
+	g.refaz(); j.add_child(g); g.position = p
+	mesa["guardanapo"] = g
 static func no_prato(i: int) -> Vector3: return (MESA.prato[0] as Vector3) + Vector3(-0.64 if i % 2 == 0 else 0.64, 0.10, -0.62 if i < 2 else 0.62)
 func tira_da_mesa(k: String) -> void:
 	if not mesa.has(k): return
@@ -514,7 +522,7 @@ func levanta_tampa() -> void:
 var _ultimo_id := 0
 func nova(tipo: String, no: Node3D, w: int, h: int, alt: int, p: Vector3) -> Dictionary:
 	var a: Dictionary = j.alim[tipo]
-	var d := {"no": no, "tipo": tipo, "w": w, "h": h, "alt": alt, "fragil": a.fragil, "som": a.som, "espera": p, "id": _ultimo_id + 1, "posta": false, "rot": 0}
+	var d := {"no": no, "tipo": tipo, "w": w, "h": h, "alt": alt, "fragil": a.fragil, "classe": int(a.get("classe", Grade.SECO)), "som": a.som, "espera": p, "id": _ultimo_id + 1, "posta": false, "rot": 0}
 	_ultimo_id += 1 # em sequencia: sorteado, dois alimentos podiam sair com o mesmo numero
 	pecas.append(d)
 	no.name = tipo
@@ -528,8 +536,17 @@ func bolachas(ja := false) -> void:
 		j.fis.larga(o)
 ## cada coisa na ordem que a mao quiser: comeca aquela em que ela mexer
 var _falta := {} ## o que ainda nao foi preparado -> objetos que comecam aquilo
+func a_preparar() -> Dictionary: ## nome do gesto (e da funcao que o conduz) -> objetos que comecam aquilo
+	return {"batata": [mesa.cortador] + mesa.fatias, "iogurte": [mesa.jarra, pote, mesa.pote_tampa], "coco": [mesa.coco, garrafa, mesa.garrafa_tampa], "banana": [mesa.banana]}
+func antes_de(q: String) -> void: ## a tabua e de quem esta sendo preparado
+	if q != "batata" and _falta.has("batata"): await empilha_fatias()
+func preparou() -> void:
+	var b: Node3D = mesa.banana
+	if absf(b.position.x + 7.2) > 0.5: # se nao foi a ultima, ela esperou fora da tabua
+		await traz(b, Vector3(-7.2, 0.3, 0.5), 1.4, "banana")
+		j.fis.larga(b)
 func preparar() -> void:
-	_falta = {"batata": [mesa.cortador] + mesa.fatias, "iogurte": [mesa.jarra, pote, mesa.pote_tampa], "coco": [mesa.coco, garrafa, mesa.garrafa_tampa], "banana": [mesa.banana]}
+	_falta = a_preparar()
 	while not _falta.is_empty():
 		var q: String = _falta.keys()[0]
 		if _falta.size() > 1:
@@ -537,12 +554,9 @@ func preparar() -> void:
 			j.hud.mostra("PREPARA", _falta.keys().map(func(k: String) -> String: return "N_" + k.to_upper()))
 			q = await escolhe_ordem(_falta)
 		_falta.erase(q)
-		if q != "batata" and _falta.has("batata"): await empilha_fatias()
+		await antes_de(q)
 		await call(q)
-	var b: Node3D = mesa.banana
-	if absf(b.position.x + 7.2) > 0.5: # se nao foi a ultima, ela esperou fora da tabua
-		await traz(b, Vector3(-7.2, 0.3, 0.5), 1.4, "banana")
-		j.fis.larga(b)
+	await preparou()
 ## ops = nome -> objetos que valem por ele. A geladeira tambem esta a um toque. O robo segue --ordem=nome,nome
 func escolhe_ordem(ops: Dictionary, folga := 0.15) -> String:
 	var l: Array = []
@@ -567,7 +581,7 @@ func escolhe_ordem(ops: Dictionary, folga := 0.15) -> String:
 		if n in ops[k]: vez = k
 	_pego = n # se for a ferramenta certa, o mesmo gesto ja vale
 	return vez
-## a tabua e de quem esta sendo preparado: as fatias esperam empilhadas no prato
+## as fatias esperam empilhadas no prato
 func empilha_fatias() -> void:
 	var fat: Array = mesa.fatias
 	if fat.is_empty() or fat[0].has_meta("na_pilha"): return
@@ -799,10 +813,11 @@ func coco() -> void:
 	j.hud.mostra("COCO")
 	j.vai("bancada", 0.9)
 	await traz(garrafa, TABUA, 3.1)
-	var co: Node3D = mesa.coco
+	await enche(mesa.coco, {"bico": Vector3(0.35, 2.95, 0), "inc": 2.1, "boca": 2.45, "folga": 0.85, "dx": -0.12, "fundo": 0.10, "cheio": 1.62, "raio": 0.085, "grosso": 0.0, "cor": Color(0.93, 0.98, 0.93, 0.30), "som": "coco", "tom": 1.0, "dura": 4.2, "vista": "bancada", "cam": [Vector3(-0.6, 2.3, 0), Vector3(1.2, 4.0, 13.5), 31.0]})
+## derrama ate encher a garrafinha, fecha com a rosca e a deixa esperando a mochila
+func enche(fonte: Node3D, o: Dictionary) -> void:
 	var ag: Agua = garrafa.get_node("agua")
-	await derrama(co, garrafa, {"bico": Vector3(0.35, 2.95, 0), "inc": 2.1, "boca": 2.45, "folga": 0.85, "dx": -0.12, "fundo": 0.10, "cheio": 1.62, "raio": 0.085, "grosso": 0.0, "cor": Color(0.93, 0.98, 0.93, 0.30), "som": "coco", "tom": 1.0, "dura": 4.2, "vista": "bancada", "cam": [Vector3(-0.6, 2.3, 0), Vector3(1.2, 4.0, 13.5), 31.0]},
-		func(v: float, f: float) -> void: ag.nivel = 1.55 * v; ag.agita = maxf(ag.agita, f * 0.75))
+	await derrama(fonte, garrafa, o, func(v: float, f: float) -> void: ag.nivel = 1.55 * v; ag.agita = maxf(ag.agita, f * 0.75))
 	j.hud.mostra("ROSCA")
 	var t: Node3D = mesa.garrafa_tampa
 	await leva_ate([t], garrafa.position, 1.2, func(n: Node3D) -> void:
@@ -946,7 +961,7 @@ func fantasma(n: Node3D) -> Node3D:
 	return f
 func poe_na(d: Dictionary, o: Dictionary, ja := false) -> void:
 	for k: String in ["c", "pos", "base", "pw", "ph"]: d[k] = o[k]
-	d.base = grade.poe(d.id, d.c, d.pos, d.pw, d.ph, d.alt, d.fragil)
+	d.base = grade.poe(d.id, d.c, d.pos, d.pw, d.ph, d.alt, d.fragil, d.classe)
 	d.posta = true
 	var n: Node3D = d.no
 	var p := mundo(d)
@@ -959,7 +974,8 @@ func poe_na(d: Dictionary, o: Dictionary, ja := false) -> void:
 	await espera(0.16)
 	Som.toca_em(d.som, j.lado(p), 1.0); m.treme(0.35, 0.04)
 	j.quica(n, 0.13)
-	if d.tipo == "polvilho": migalhas(p, 4)
+	if d.fragil: migalhas(p, 4, farelo_de(d.tipo))
+func farelo_de(_tipo: String) -> Color: return Color(0.93, 0.80, 0.55)
 func sai(d: Dictionary) -> void:
 	grade.tira(d.id)
 	d.posta = false
@@ -1007,6 +1023,7 @@ func arranja() -> void:
 		if n == null: continue
 		if n == faca: await corta(); continue
 		var d: Dictionary = pecas.filter(func(x: Dictionary) -> bool: return x.no == n)[0]
+		if await toque(d): continue
 		if d.posta: sai(d)
 		else: d.espera = n.global_position
 		var f := fantasma(n)
@@ -1020,6 +1037,7 @@ func arranja() -> void:
 			if f.visible:
 				var q: Dictionary = o[0]
 				(f.get_meta("mat") as ShaderMaterial).set_shader_parameter("ok", 1.0 if q.ok else 0.0)
+				(f.get_meta("mat") as ShaderMaterial).set_shader_parameter("molha", 1.0 if q.ok and molharia(d, q) else 0.0)
 				var q3 := mundo(q) + Vector3(0, 0.03, 0)
 				f.global_position = f.global_position.lerp(q3, 1.0 - exp(-dt * 26.0)) if ult[0].x > -9 else q3
 				f.rotation.y = lerp_angle(f.rotation.y, -d.rot * PI / 2, 1.0 - exp(-dt * 20.0))
@@ -1029,7 +1047,7 @@ func arranja() -> void:
 		n.rotation = Vector3(0, -d.rot * PI / 2, 0)
 		if not o[0].is_empty() and o[0].ok: await poe_na(d, o[0]); _brilha()
 		elif not o[0].is_empty():
-			if d.tipo == "banana" and d.fim - d.ini > 8: falhou = true
+			if d.has("ini") and d.fim - d.ini >= int(j.alim[d.tipo].segmentos): falhou = true
 			volta(n, d.espera)
 			await espera(0.15)
 		else:
@@ -1037,6 +1055,10 @@ func arranja() -> void:
 			await espera(0.10)
 	h.desfaz.visible = false; h.gela.visible = false; h.pronto.visible = false
 	h.clicou = false
+## um toque sem arrastar, em cima de uma peca, faz alguma coisa? Devolve se fez
+func toque(_d: Dictionary) -> bool: return false
+## posta em q, esta peca molharia alguma coisa que nao pode molhar (ou se molharia)?
+func molharia(_d: Dictionary, _q: Dictionary) -> bool: return false
 ## os gostos dela que a arrumacao de agora atende
 func agrada() -> Dictionary:
 	var ps := pecas.filter(func(d: Dictionary) -> bool: return d.posta)
@@ -1061,20 +1083,30 @@ func _brilha() -> void: ## acertou um gosto: sem uma palavra, as pecas que o for
 		await espera(0.25)
 func anota() -> Array: ## onde ficou cada coisa, so com numeros: o salvo e JSON
 	return pecas.map(func(d: Dictionary) -> Array: return [d.tipo, d.c, d.pos.x, d.pos.y, d.rot, d.base, d.get("ini", 0), d.get("fim", 0)])
+## espaco que a comida ocupa: colunas, linhas, altura. ini e fim = o pedaco, nas que se dividem
+func forma(tipo: String, ini := 0, fim := 0) -> Vector3i:
+	if tipo == "banana": return Grade.forma_banana(fim - ini)
+	return Vector3i(j.alim[tipo].celulas[0], j.alim[tipo].celulas[1], j.alim[tipo].altura)
+func pedaco(_tipo: String, ini: int, fim: int) -> Node3D: return Banana.new(ini, fim, false)
+func tem_segmentos(tipo: String) -> bool: return j.alim[tipo].has("segmentos")
 ## a arrumacao guardada, se ainda serve: todos os alimentos, cada um onde cabe
 func _guardada() -> Array:
 	var g := Grade.new(j.fase)
 	var r: Array = []
-	var tem := {"iogurte": 0, "polvilho": 0, "estrela": 0, "banana": 0}
+	var tem := {}
+	var precisa := {}
+	for x: Array in j.fase.alimentos:
+		if int(j.alim[x[0]].altura) == 0: continue # a bebida viaja fora da lancheira
+		tem[x[0]] = 0; precisa[x[0]] = int(j.alim[x[0]].segmentos) if tem_segmentos(x[0]) else int(x[1])
 	for x: Variant in Salvo.dados.arrumo:
 		if not (x is Array and x.size() == 8 and tem.has(x[0])): return []
-		var ban: bool = x[0] == "banana"
-		var f := Grade.forma_banana(int(x[7]) - int(x[6])) if ban else Vector3i(j.alim[x[0]].celulas[0], j.alim[x[0]].celulas[1], j.alim[x[0]].altura)
+		var seg := tem_segmentos(x[0])
+		var f := forma(x[0], int(x[6]), int(x[7]))
 		var rot := posmod(int(x[4]), 4)
 		r.append({"tipo": x[0], "c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "rot": rot, "base": int(x[5]), "ini": int(x[6]), "fim": int(x[7]),
 			"pw": f.x if rot % 2 == 0 else f.y, "ph": f.y if rot % 2 == 0 else f.x, "alt": f.z, "forma": f})
-		tem[x[0]] += int(x[7]) - int(x[6]) if ban else 1
-	if tem != {"iogurte": 1, "polvilho": 5, "estrela": 4, "banana": 9}: return []
+		tem[x[0]] += int(x[7]) - int(x[6]) if seg else 1
+	if tem != precisa: return []
 	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.base < b.base)
 	for i in r.size():
 		var q: Dictionary = r[i]
@@ -1180,26 +1212,26 @@ func _corta(al: Array) -> void:
 	await espera(0.16)
 	anda(faca, casa[0], 0.35, casa[1])
 	Plataforma.conquista("PRIMEIRO_CORTE")
-func parte(d: Dictionary, k: int, guarda := true) -> Array:
-	var b: Banana = d.no
-	var v := b.direcao(k)
-	var q := b.marca(k)
+func parte(d: Dictionary, k: int, guarda := true) -> Array: ## vale para tudo o que se divide: a peca sabe onde e a marca k e para que lado ela corre
+	var b: Node3D = d.no
+	var v: Vector3 = b.call("direcao", k)
+	var q: Vector3 = b.call("marca", k)
 	var novas: Array = []
 	for x: Array in [[d.ini, k, -1.0], [k, d.fim, 1.0]]:
-		var n := Banana.new(x[0], x[1], false)
+		var n := pedaco(d.tipo, x[0], x[1])
 		j.add_child(n)
-		var f := Grade.forma_banana(x[1] - x[0])
+		var f := forma(d.tipo, x[0], x[1])
 		var meio: float = (x[1] - x[0]) * 0.3
 		var p := Vector3(q.x, b.global_position.y, q.z) + v * float(x[2]) * (meio + 0.16)
 		n.global_position = p
 		n.rotation.y = b.rotation.y
-		var e := nova("banana", n, f.x, f.y, f.z, p)
+		var e := nova(d.tipo, n, f.x, f.y, f.z, p)
 		e.ini = x[0]; e.fim = x[1]; e.rot = d.rot
 		j.fis.larga(n)
 		novas.append(e.id)
 	pecas.erase(d)
 	b.queue_free()
-	if guarda: historico.append([d.ini, d.fim, novas, d.id])
+	if guarda: historico.append([d.ini, d.fim, novas, d.id, d.tipo])
 	return novas
 func cola() -> void: ## desfaz o ultimo corte
 	var h: Array = historico.pop_back()
@@ -1207,31 +1239,34 @@ func cola() -> void: ## desfaz o ultimo corte
 		for d in pecas.filter(func(x: Dictionary) -> bool: return x.id == id):
 			if d.posta: sai(d)
 			pecas.erase(d); (d.no as Node3D).queue_free()
-	var n := Banana.new(h[0], h[1], false)
+	var n := pedaco(h[4], h[0], h[1])
 	j.add_child(n)
 	n.position = Vector3(-7.2, 0.3, 0.5)
-	var f := Grade.forma_banana(h[1] - h[0])
-	var e := nova("banana", n, f.x, f.y, f.z, n.position)
+	var f := forma(h[4], h[0], h[1])
+	var e := nova(h[4], n, f.x, f.y, f.z, n.position)
 	e.ini = h[0]; e.fim = h[1]
 	e.id = h[3] # volta a ser o mesmo pedaco: o corte anterior ainda o conhece por este numero, e sem isto a banana se duplicava
 	n.position = j.fis.vaga(n, n.position, AREA)
 	j.fis.larga(n)
 	Som.toca("solta_casca", 0.8); j.quica(n)
 # ---------------------------------------------------------------- 4. completar
+func miolo() -> Dictionary: ## o que vai dentro da trouxa, e o que sai do balcao antes dela
+	return {"no": "colher", "dica": "COLHER", "y": 0.14, "som": "pote", "tom": 1.5, "saem": ["cortador", "prato"]}
 func completar() -> void:
 	j.vai("bancada")
 	historico.clear()
-	# tabua, faca, cortador e prato saem juntos pela frente do balcao, para a gaveta
+	var mi := miolo()
+	# tabua, faca e o resto saem juntos pela frente do balcao, para a gaveta
 	Som.toca("arrasta", 0.6)
-	for x: Node3D in [tabua, mesa.faca, mesa.cortador, mesa.prato]: j.fis.tira(x); j.brinq.erase(x); some(x, x.position + Vector3(0, 0, 14), 0.8)
+	for x: Node3D in [tabua, mesa.faca] + (mi.saem as Array).map(func(k: String) -> Node3D: return mesa[k]): j.fis.tira(x); j.brinq.erase(x); some(x, x.position + Vector3(0, 0, 14), 0.8)
 	faca = null
 	await espera(0.55)
 	# a colher sai de cima, e o guardanapo se abre no ar
-	var co: Node3D = mesa.colher
+	var co: Node3D = mesa[mi.no]
 	j.brinq.erase(co)
 	arco(co, Vector3(-12.7, 0, 3.7), 0.5, Vector3(0, 0.9, 0), 0.7)
 	await espera(0.4)
-	Som.toca("pote", 0.35, 1.5)
+	Som.toca(mi.som, 0.35, mi.tom)
 	var g: PanoDobra = mesa.guardanapo
 	Som.toca("dobra", 0.8)
 	arco(g, Vector3(-7.4, 0, 0.4), 0.95, null, 3.1)
@@ -1243,15 +1278,15 @@ func completar() -> void:
 	j.vai("preparo", 0.8)
 	j.hud.mostra("DOBRA")
 	await dobra(g, Vector3(0, 0, 0.25), Vector3(0, 0, 1), Vector3(0, 0, 2.2), Vector3(0, 0, -1.9))
-	j.hud.mostra("COLHER")
+	j.hud.mostra(mi.dica)
 	await leva_ate([co], g.position + Vector3(0, 0, -0.9), 1.6, func(n: Node3D) -> void:
 		j.fis.tira(n)
 		n.reparent(g)
 		var t := j.create_tween().set_parallel()
-		t.tween_property(n, "position", Vector3(0.0, 0.14, -0.95), 0.15)
+		t.tween_property(n, "position", Vector3(0.0, mi.y, -0.95), 0.15)
 		t.tween_property(n, "rotation", Vector3.ZERO, 0.15)
 		await espera(0.15)
-		Som.toca("pano", 1.0); Som.toca("pote", 0.4, 1.5))
+		Som.toca("pano", 1.0); Som.toca(mi.som, 0.4, mi.tom))
 	j.hud.mostra("DOBRA")
 	await dobra(g, Vector3(0.0, 0, -0.45), Vector3(0, 0, 1), Vector3(0, 0, 0.1), Vector3(0, 0, -1.6))
 	await dobra(g, Vector3(0.0, 0, -1.45), Vector3(0, 0, -1), Vector3(0, 0, -1.9), Vector3(0, 0, -0.6))
@@ -1408,6 +1443,9 @@ func baixa_tampa(livre: bool) -> bool: ## com a mao; soltar antes da metade deix
 	await espera(0.3)
 	return true
 # ---------------------------------------------------------------- 6. personalizar
+func cartela_de() -> Array: return ["ad_sol", "ad_flor", "ad_estrela", "ad_coracao", "ad_banana", "ad_caju", "ad_peixe", "ad_concha", "ad_arcoiris", "ad_coqueiro", "bottom_a", "bottom_b", "bottom_c"]
+func carimbos() -> Array: return ["ad_coracao", "ad_sol", "ad_banana", "ad_estrela"]
+func nome_bilhete() -> String: return "bilhete_%02d" % int(j.fase.id)
 func personalizar() -> void:
 	j.vai("enfeite")
 	j.hud.mostra("ENFEITA")
@@ -1415,7 +1453,7 @@ func personalizar() -> void:
 	var folha := Papelaria.folha(Vector2(6.0, 6.2), null, {"cor": Color(0.985, 0.965, 0.92), "pontas": Vector4(0.03, 0.16, 0.10, 0.20), "raio": 1.15, "onda": 0.012}, 0.30)
 	j.add_child(folha)
 	folha.position = Vector3(-7.6, 0.03, -0.5)
-	var nomes := ["ad_sol", "ad_flor", "ad_estrela", "ad_coracao", "ad_banana", "ad_caju", "ad_peixe", "ad_concha", "ad_arcoiris", "ad_coqueiro", "bottom_a", "bottom_b", "bottom_c"]
+	var nomes := cartela_de()
 	var cartela: Array = []
 	var mostr := func(i: int) -> Node3D:
 		var t := 1.3 if i < 10 else 1.05
@@ -1531,7 +1569,7 @@ func bilhete_etapa() -> void:
 		blocos.append(b)
 	var carim: Array = []
 	for i in 4:
-		var n: String = ["ad_coracao", "ad_sol", "ad_banana", "ad_estrela"][i]
+		var n: String = carimbos()[i]
 		var a := Pecas.placa(load("res://arte/%s.png" % n), Vector2(0.95, 0.95))
 		j.add_child(a); a.position = Vector3(-6.0 + i * 1.0, 0.06, 3.35); a.set_meta("nome", n)
 		carim.append(a)
@@ -1596,7 +1634,7 @@ func bilhete_etapa() -> void:
 		tracos += 1
 	j.hud.clicou = false; j.hud.pronto.visible = false
 	im.convert(Image.FORMAT_RGB8)
-	Salvo.imagem("bilhete_01", im); Salvo.dados.bilhete = true
+	Salvo.imagem(nome_bilhete(), im); Salvo.dados.bilhete = true
 	for x: Node3D in gizes + blocos + carim: some(x, x.position + Vector3(0, 0, 13), 0.55)
 	j.hud.mostra("COLA_BILHETE")
 	j.create_tween().tween_property(folha, "scale", Vector3.ONE * 0.36, 0.35).set_trans(Tween.TRANS_BACK)
@@ -1691,13 +1729,7 @@ func dia() -> void:
 	Som.toca("porta", 0.9)
 	await espera(0.8)
 	_passeia()
-	for n: Node3D in [j.mochila, j.cx, garrafa, trouxa]: # foi tudo com ela
-		if is_instance_valid(n): n.visible = false
-	# com a camera na janela, a casa se arruma: o que sobrou da manha sai do balcao e a composteira e esvaziada
-	for k: String in mesa.keys(): tira_da_mesa(k)
-	for n: Variant in j.fis.c.keys():
-		if is_instance_valid(n) and (n as Node).has_meta("no_lixo"): j.fis.tira(n); (n as Node).queue_free()
-	esvazia_tigela()
+	ela_foi()
 	Som.tema("tema_dia")
 	var t := j.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_method(j.hora, 0.10, 0.76, 11.5)
@@ -1718,6 +1750,14 @@ func dia() -> void:
 	Som.laco("noite", 0.18)
 	await espera(0.5)
 	_passeando = false
+func ela_foi() -> void:
+	for n: Node3D in [j.mochila, j.cx, garrafa, trouxa]: # foi tudo com ela
+		if is_instance_valid(n): n.visible = false
+	# com a camera na janela, a casa se arruma: o que sobrou da manha sai do balcao e a composteira e esvaziada
+	for k: String in mesa.keys(): tira_da_mesa(k)
+	for n: Variant in j.fis.c.keys():
+		if is_instance_valid(n) and (n as Node).has_meta("no_lixo"): j.fis.tira(n); (n as Node).queue_free()
+	esvazia_tigela()
 var _passeando := false
 func _passeia() -> void: ## enquanto ela esta na escola, a mao pode mexer nas coisas da casa
 	_passeando = true
@@ -1726,8 +1766,8 @@ func _passeia() -> void: ## enquanto ela esta na escola, a mao pode mexer nas co
 		if m.apertou and not j.hud.ocupado(): j.brinca()
 ## a mochila volta com o que ela viveu: a garrafinha vazia e o bilhete grudado na frente, com um adesivo de coracao
 func ela_volta() -> void:
-	for n: Node3D in [j.mochila, j.cx, garrafa, trouxa]:
-		if is_instance_valid(n): n.visible = true
+	for n: Variant in [j.mochila, j.cx, garrafa, trouxa]: # a trouxa ja se desfez: o guardanapo foi para a roupa suja
+		if is_instance_valid(n): (n as Node3D).visible = true
 	if is_instance_valid(garrafa): (garrafa.get_node("agua") as Agua).nivel = 0.07
 	if not bilhete: return
 	bilhete.reparent(j.mochila, false)
@@ -1756,6 +1796,11 @@ static func _seca(ma: Mascara, o: Vector3) -> void: ## um borrao puxado para um 
 	for k in 5: ma.pincel(o + d.rotated(Vector3.UP, randf_range(-1.1, 1.1)) * randf_range(0.42, 0.85), randf_range(0.075, 0.13), Vector4(-1, -1, -1, 0.95), 1.0)
 ## calma = um pedaco por quadro, feito enquanto a camera olha a janela: pintar todas as manchas de uma vez dava uma parada
 func monta_sobras(calma := false) -> Array:
+	var s: Array = await restos(calma)
+	if calma: await quadro
+	await suja_lancheira(calma)
+	return s
+func restos(calma: bool) -> Array: ## o que ela nao comeu, no lugar em que viajou
 	var pb := lugar("banana")
 	var pe := lugar("estrela", 1)
 	var pi := lugar("iogurte")
@@ -1791,7 +1836,8 @@ func monta_sobras(calma := false) -> Array:
 		for i in 12: ma.pincel(Vector3.RIGHT.rotated(Vector3.UP, fa + k * 2.2 + i * 0.075) * (0.24 + 0.12 * k), 0.09 - absf(i - 5.5) * 0.009, Vector4(-1, -1, -1, 0.85), 0.8)
 	ma.manda()
 	pt_m.set_meta("masc", ma)
-	if calma: await quadro
+	return s
+func suja_lancheira(calma: bool) -> void:
 	var mb := Mascara.new(j.base, _relevo_de(j.base))
 	for c: Dictionary in j.fase.compartimentos:
 		if calma: await quadro
@@ -1806,16 +1852,16 @@ func monta_sobras(calma := false) -> Array:
 	if calma: await quadro
 	var mt := Mascara.new(j.tampa_m, _relevo_de(j.tampa_m))
 	for i in 7: mt.pincel(Vector3((-1.0 if i % 2 else 1.0) * randf_range(2.0, 3.1), 0, 2.9 + randf_range(-2.2, 2.2)), randf_range(0.3, 0.5), Vector4(0.7, -1, -1, -1), 0.7)
-	# ela desenhou um coracao com o dedo sujo de iogurte
+	await dedo(mt, calma)
+	mt.manda()
+	j.tampa_m.set_meta("masc", mt)
+func dedo(mt: Mascara, calma: bool) -> void: ## ela desenhou um coracao com o dedo sujo de iogurte
 	for i in 90:
 		if calma and i % 30 == 0: await quadro
 		var a := TAU * i / 90.0
 		var x := 16.0 * pow(sin(a), 3.0)
 		var y := 13.0 * cos(a) - 5.0 * cos(2.0 * a) - 2.0 * cos(3.0 * a) - cos(4.0 * a)
 		mt.pincel(Vector3(x * 0.062 - 0.1, 0, 2.95 + y * 0.062), 0.15 + 0.03 * sin(a * 3.0), Vector4(1.0, -1, -1, -1), 1.0)
-	mt.manda()
-	j.tampa_m.set_meta("masc", mt)
-	return s
 func lancheira_volta() -> void:
 	j.vai("mochila", 1.6)
 	j.hud.mostra("ABRE_ZIPER")
@@ -1858,10 +1904,12 @@ func lancheira_volta() -> void:
 	await j.cartoes.conta(pap)
 	Som.toca("papel", 0.8)
 	await j.cartoes.prende()
+	await achou()
 	j.vai("sobras", 1.3)
 	leva_tigela(Vector3(-7.4, 0, 0.6), 0.8)
 	await espera(1.2)
 	j.set_meta("sobras", sob)
+func achou() -> void: pass ## o que mais veio na lancheira, alem do cartao e das sobras
 # ---------------------------------------------------------------- 11. lavar
 var esp: Node3D
 var bolhas: Bolhas
@@ -1891,19 +1939,23 @@ func lavar() -> void:
 	var reg := poe("registro", Vector3(-33.8, 0, -5.4))
 	var col := poe("registro", Vector3(-36.0, 0, -5.8)); col.scale = Vector3(1.1, 1.0, 1.1); col.visible = false
 	pia = Pia.new(); j.add_child(pia)
-	for x: Node3D in [j.tampa_m, pote.get_child(0)]: x.set_meta("ignora_topo", true)
+	for x: Node3D in lavadas().slice(1): x.set_meta("ignora_topo", true)
 	j.hud.mostra("LEVA_PIA")
 	await empurra(j.cx, Vector3(-25.6, 0, 2.4), func(x: float) -> float: return 2.4 * smoothstep(-0.5, -6.0, x)) # contorna a tigela e o escorredor
 	j.hud.mostra("")
-	pote.reparent(j); j.tampa.reparent(j)
+	if pote: pote.reparent(j)
+	j.tampa.reparent(j)
 	var largo := func() -> void: j.olha(Vector3(-22.6, 0, 2.2) + Jogo.INCL * 1.28, Vector3(-22.6, 0, 2.2), 29.5, 1.0) # as tres pecas, lado a lado
 	largo.call()
-	arco(pote, Vector3(-20.6, 0, 7.3), 0.9, null, 2.4) # longe das travas abertas da base
-	await espera(0.35)
+	if pote:
+		arco(pote, Vector3(-20.6, 0, 7.3), 0.9, null, 2.4) # longe das travas abertas da base
+		await espera(0.35)
 	arco(j.tampa, Vector3(-17.4, 0.50, 5.4), 1.0, Vector3(-PI, 0, 0), 2.4)
 	await espera(0.80)
 	pia.registro = reg
-	var suja := {"base": [j.cx], "tampa": [j.tampa], "pote": [pote]}
+	var suja := {"base": [j.cx], "tampa": [j.tampa]}
+	if pote: suja["pote"] = [pote]
+	var primeira := true
 	while not suja.is_empty():
 		var q: String = suja.keys()[0]
 		if suja.size() > 1:
@@ -1916,7 +1968,8 @@ func lavar() -> void:
 		if q == "base": await _na_pia(j.cx, Vector3(-36.0, -2.33, -0.25)) # mais para tras: as travas abertas deitam sem encostar na parede da cuba
 		elif q == "tampa": await _na_pia(j.tampa, Vector3(-36.0, -1.83, 3.0), null, 2.6) # alto: passa por cima do que seca no escorredor
 		else: await _na_pia(pote, Vector3(-36.0, -2.33, 0.2))
-		if suja.size() == 3: await ensaboa(det)
+		if primeira: await ensaboa(det)
+		primeira = false
 		if q == "base":
 			await lava(j.cx, j.base, 0, j.fase.compartimentos.map(func(c: Dictionary) -> Vector2: return Vector2(c.x, c.z)))
 			arco(j.cx, Jogo.ESC + Vector3(0, 0.62, 0), 1.0)
@@ -1935,6 +1988,7 @@ func lavar() -> void:
 		pia.paredes.solta_pingo(pia.ponta + Vector3(0, -0.1, 0), 0.10 - i * 0.02)
 	await espera(0.4)
 	arco(esp, Vector3(-43.4, 0, 2.0), 0.5)
+func lavadas() -> Array: return [j.base, j.tampa_m] + ([pote.get_child(0)] if pote else []) ## as pecas que vao para a pia
 func ensaboa(det: Node3D) -> void: ## o detergente na esponja, uma vez so
 	var esb: Node3D = esp.get_node("sabao")
 	j.hud.mostra("DETERGENTE")
@@ -2249,10 +2303,10 @@ func guardar() -> void:
 		await espera(0.28)
 		anda(n, Jogo.ESC + Vector3(0, 5.90, 0.34), 0.22, Vector3(1.10, 0, 0))
 		await espera(0.22); Som.toca("assenta", 0.9); Som.toca("toque_metal", 0.4, 1.2))
-	# o pano molhado fica estendido e vira a cama do pote
-	await leva_ate([pote], pn.position, 1.6, func(n: Node3D) -> void:
-		arco(n, Vector3(pn.position.x, 1.08, pn.position.z), 0.45, Vector3(PI, 0, 0), 1.0) # vira no alto: a boca nao raspa no balcao
-		await espera(0.45); Som.toca("pote", 0.7); Som.toca("toque_mole", 0.6))
+	if pote: # o pano molhado fica estendido e vira a cama do pote
+		await leva_ate([pote], pn.position, 1.6, func(n: Node3D) -> void:
+			arco(n, Vector3(pn.position.x, 1.08, pn.position.z), 0.45, Vector3(PI, 0, 0), 1.0) # vira no alto: a boca nao raspa no balcao
+			await espera(0.45); Som.toca("pote", 0.7); Som.toca("toque_mole", 0.6))
 	await espera(0.5)
 	# noite: apaga a luz
 	j.olha(Vector3(0.0, 9.4, 14.0), Vector3(-1.0, 7.9, -8), 47.0, 1.8)
@@ -2265,6 +2319,7 @@ func guardar() -> void:
 	var pz := fio.position.z
 	Som.laco("amb_passaros", 0.0); Som.laco("noite", 0.9); Som.laco("amb_mar", 0.5)
 	await espera(1.9)
+	await antes_da_luz()
 	j.hud.mostra("LUZ")
 	while true:
 		guia(bola, bola.global_position, bola.global_position + Vector3(0, -2.6, 0))
@@ -2283,23 +2338,16 @@ func guardar() -> void:
 	await espera(0.9)
 	Som.tema("tema_fim")
 	await espera(2.4)
+func antes_da_luz() -> void: pass ## a ultima coisa do dia, com a cozinha ja escura
 func fim() -> void:
-	Plataforma.conquista("PRIMEIRO_DIA")
+	Plataforma.conquista(j.fase.conquista)
 	j.hud.mostra("FIM")
 	if j.arg.has("robo") and not j.arg.has("menu"):
 		print("ROBO TERMINOU A FASE")
 		if not OS.has_feature("web"): await espera(3.0); get_tree().quit(0); return
-	var qual: String = await j.hud.escolhe_lancheira(j.fase.lancheiras)
-	Salvo.zera_fase()
-	Salvo.dados.lancheira = qual
-	Salvo.grava()
-	j.hud.recarrega()
+	await j.hud.escolhe_dia()
 # ---------------------------------------------------------------- retomar de uma etapa salva
-func arruma(n: int) -> void:
-	Som.ligado = false
-	for t: Trava in j.travas: t.abre(true)
-	j.tampa.rotation.x = -1.90
-	if n == 1: return
+func refaz() -> void: ## tudo o que se prepara de manha, ja pronto sobre o balcao
 	bolachas()
 	for i in 4:
 		var p := no_prato(i)
@@ -2310,25 +2358,31 @@ func arruma(n: int) -> void:
 	var b := Banana.new(0, 9, false)
 	j.add_child(b); b.position = Vector3(-7.2, 0.3, 0.5)
 	var d := nova("banana", b, 9, 3, 2, b.position); d.ini = 0; d.fim = 9
+	faca = mesa.get("faca")
+func resolve_tudo() -> Dictionary: return grade.resolve(pecas.map(func(x: Dictionary) -> Dictionary: return {"id": x.id, "w": x.w, "h": x.h, "alt": x.alt, "fragil": x.fragil}))
+func arruma(n: int) -> void:
+	Som.ligado = false
+	for t: Trava in j.travas: t.abre(true)
+	j.tampa.rotation.x = -1.90
+	if n == 1: return
+	refaz()
 	if n == 2:
-		faca = mesa.faca
 		for x in pecas: j.fis.larga(x.no)
 		return
 	var r := {}
 	var g0 := _guardada()
+	var d: Dictionary = pecas.filter(func(x: Dictionary) -> bool: return x.has("ini"))[0] # a que se divide, ainda inteira
 	if g0.is_empty(): # salvo de antes de o jogo guardar a arrumacao
-		parte(d, 5, false)
-		var ps: Array = []
-		for x in pecas: ps.append({"id": x.id, "w": x.w, "h": x.h, "alt": x.alt, "fragil": x.fragil})
-		r = grade.resolve(ps)
+		parte(d, int(j.alim[d.tipo].segmentos + 1) / 2, false)
+		r = resolve_tudo()
 	else:
-		pecas.erase(d); b.queue_free()
+		pecas.erase(d); (d.no as Node3D).queue_free()
 		for q: Dictionary in g0:
 			var livre := pecas.filter(func(x: Dictionary) -> bool: return x.tipo == q.tipo and not r.has(x.id))
-			if q.tipo == "banana":
-				var nb := Banana.new(q.ini, q.fim, false)
+			if tem_segmentos(q.tipo):
+				var nb := pedaco(q.tipo, q.ini, q.fim)
 				j.add_child(nb)
-				var e := nova("banana", nb, q.forma.x, q.forma.y, q.forma.z, Vector3.ZERO)
+				var e := nova(q.tipo, nb, q.forma.x, q.forma.y, q.forma.z, Vector3.ZERO)
 				e.ini = q.ini; e.fim = q.fim
 				livre = [e]
 			r[livre[0].id] = q
@@ -2342,14 +2396,14 @@ func arruma(n: int) -> void:
 	var g := PanoDobra.new()
 	g.dobras = [[Vector3(0, 0, 0.25), Vector3(0, 0, 1), 1.0], [Vector3(0, 0, -0.45), Vector3(0, 0, 1), 1.0], [Vector3(0, 0, -1.45), Vector3(0, 0, -1), 1.0]]
 	g.refaz(); j.add_child(g); g.position = Vector3(-7.4, 0, -4.0); trouxa = g
-	poe("colher", Vector3(0.0, 0.14, -0.95), 0.0, g); _laco(g)
+	poe(miolo().no, Vector3(0.0, miolo().y, -0.95), 0.0, g); _laco(g)
 	if n >= 5:
 		for x: Node3D in [j.base, j.tampa_m]: j.fis.tira(x)
 		for d2 in pecas: j.fis.tira(d2.no)
 		j.tampa.rotation.x = 0
 		for t: Trava in j.travas: t.fecha()
 	if n >= 7 and Salvo.dados.bilhete:
-		var im := Salvo.le_imagem("bilhete_01")
+		var im := Salvo.le_imagem(nome_bilhete())
 		if im:
 			bilhete = bilhete_no(im); j.tampa.add_child(bilhete); bilhete.scale = Vector3.ONE * 0.36; bilhete.position = Vector3(1.6, 0.56, 3.4)
 	if n >= 8:
@@ -2370,13 +2424,19 @@ func arruma(n: int) -> void:
 		for x: Node3D in j.get_meta("sobras"): x.queue_free()
 		for x in j.cx.get_children():
 			if x.has_meta("migalha"): x.queue_free()
-		pote.reparent(j); j.tampa.reparent(j)
-		for x: MeshInstance3D in [j.base, j.tampa_m, pote.get_child(0)]:
+		if pote: pote.reparent(j)
+		j.tampa.reparent(j)
+		for x: MeshInstance3D in lavadas():
 			var ma: Mascara = x.get_meta("masc")
 			ma.tudo(0, 0.0); ma.tudo(3, 0.0); ma.tudo(2, 0.9); ma.manda()
 		j.cx.position = Jogo.ESC + Vector3(0, 0.62, 0)
 		j.tampa.position = Jogo.ESC + Vector3(0, 2.36, 3.0); j.tampa.rotation = Vector3(-PI, 0, 0)
-		bowl.position = Vector3(-10.6, 0, -4.9); pote.position = Vector3(-12.4, 0, -1.8)
+		bowl.position = Vector3(-10.6, 0, -4.9)
+		if pote: pote.position = Vector3(-12.4, 0, -1.8)
+## para o robo vigiar: objetos da bancada que por ora so se mexem por animacao
+func sem_corpo() -> Array: return ([pote, garrafa, mesa.get("banana")] + mesa.get("fatias", [])).filter(func(n: Variant) -> bool: return is_instance_valid(n) and not j.fis.tem(n))
+## o que mais este dia desenha, alem das pecas de arte: passa uma vez pela tela de abertura para nada ser compilado no meio de um gesto
+func aquece() -> Array[Callable]: return [func() -> Node3D: return Banana.new(), Carga._com.bind("encaixe", "estrela"), func() -> Node3D: return Papelaria.cartao(j.cartoes.resposta())]
 ## no navegador o som so acorda depois de um toque
 func toque_inicial() -> void:
 	j.vai("abrir", 0.0)

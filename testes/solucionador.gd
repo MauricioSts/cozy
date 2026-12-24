@@ -1,99 +1,125 @@
 extends SceneTree
 ## godot --headless --path . -s testes/solucionador.gd
+## Confere cada dia em cada lancheira: tem solucao, a comida que se divide faz falta dividir onde deve, e a arrumacao perfeita vale as tres estrelas.
+var al: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/alimentos.json"))
+var perfeitas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json"))
 func _init() -> void:
 	var ok := true
-	var al: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/alimentos.json"))
 	var usados := {}
 	for a in DirAccess.get_files_at("res://data/fases"):
 		if not a.ends_with(".json"): continue
 		var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/" + a))
+		var fixas: Array = []
+		var seg := "" # a comida deste dia que se divide
 		for x: Array in f.alimentos:
 			if usados.has(x[0]): print("FALHA alimento repetido: ", x[0]); ok = false
 			usados[x[0]] = f.id
 			if al[x[0]].sobra == "": print("FALHA sem sobra: ", x[0]); ok = false
-		var fixas: Array = []
-		for x: Array in f.alimentos:
-			if x[0] == "banana" or al[x[0]].altura == 0: continue
-			for i in int(x[1]): fixas.append([Vector3i(al[x[0]].celulas[0], al[x[0]].celulas[1], al[x[0]].altura), al[x[0]].fragil, x[0]])
+			if al[x[0]].has("segmentos"): seg = x[0]
+			elif al[x[0]].altura > 0:
+				for i in int(x[1]): fixas.append(peca(x[0]))
 		var ls: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))
 		for nl: String in f.lancheiras:
 			f["compartimentos"] = ls[nl].compartimentos
-			if not _testa(f, fixas, nl): ok = false
-			if not _agrada(f, al, nl): ok = false
+			if not _testa(f, fixas, seg, nl): ok = false
+			if not _agrada(f, seg, Salvo_chave(nl, int(f.id))): ok = false
 	print("SOLUCIONADOR ", "OK" if ok else "FALHOU")
 	quit(0 if ok else 1)
-func _testa(f: Dictionary, fixas: Array, nl: String) -> bool:
-		var inteira := conta(f, fixas + [[Grade.forma_banana(9), false, "banana"]], 1)
+static func Salvo_chave(l: String, f: int) -> String: return l if f == 1 else "%d_%s" % [f, l]
+func forma(tipo: String, n := 0) -> Vector3i:
+	if tipo == "banana": return Grade.forma_banana(n)
+	if tipo == "mexerica": return Grade.forma_gomos(n)
+	return Vector3i(al[tipo].celulas[0], al[tipo].celulas[1], al[tipo].altura)
+func peca(tipo: String, ini := 0, fim := 0) -> Dictionary:
+	var s := forma(tipo, fim - ini)
+	return {"tipo": tipo, "w": s.x, "h": s.y, "alt": s.z, "fragil": al[tipo].fragil, "classe": int(al[tipo].get("classe", 0)), "ini": ini, "fim": fim}
+func _testa(f: Dictionary, fixas: Array, seg: String, nl: String) -> bool:
+		var n := int(al[seg].segmentos)
+		var inteira := conta(f, fixas + [peca(seg, 0, n)], 1)
 		var cortes := 0
 		var sol := 0
-		for k in range(1, 9):
-			var s := conta(f, fixas + [[Grade.forma_banana(k), false, "banana"], [Grade.forma_banana(9 - k), false, "banana"]], 2)
+		for k in range(1, n):
+			var s := conta(f, fixas + [peca(seg, 0, k), peca(seg, k, n)], 2)
 			sol += s
 			if s > 0: cortes += 1
-		print("fase %d, lancheira %s | banana inteira: %d solucoes | %d dos 8 cortes unicos resolvem | solucoes achadas: %d" % [f.id, nl, inteira, cortes, sol])
-		return inteira == 0 and cortes >= 2 and sol >= 2
+		print("fase %d, lancheira %s | %s inteira: %d solucoes | %d dos %d cortes unicos resolvem | solucoes achadas: %d" % [f.id, nl, seg, inteira, cortes, n - 1, sol])
+		return (inteira == 0) == (nl in f.precisa_dividir) and cortes >= 2 and sol >= 2
 ## a arrumacao perfeita cabe, vale as tres estrelas, e a que o jogo resolve sozinho nao entrega o segredo
-func _agrada(f: Dictionary, al: Dictionary, nl: String) -> bool:
+func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 	var g := Grade.new(f)
 	var ps: Array = []
-	for x: Array in JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json"))[nl]:
-		var ini := int(x[5]) if x.size() > 5 else 0
-		var fim := int(x[6]) if x.size() > 5 else 0
-		var s := Grade.forma_banana(fim - ini) if x[0] == "banana" else Vector3i(al[x[0]].celulas[0], al[x[0]].celulas[1], al[x[0]].altura)
+	for x: Array in perfeitas[nl]:
+		var d := peca(x[0], int(x[5]) if x.size() > 5 else 0, int(x[6]) if x.size() > 5 else 0)
 		var r := int(x[4]) % 2 == 1
-		var d := {"tipo": x[0], "c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "pw": s.y if r else s.x, "ph": s.x if r else s.y, "alt": s.z, "rot": int(x[4]), "ini": ini, "fim": fim}
-		d.base = g.poe(ps.size(), d.c, d.pos, d.pw, d.ph, d.alt, al[x[0]].fragil)
+		d.merge({"c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "pw": d.h if r else d.w, "ph": d.w if r else d.h, "rot": int(x[4])})
+		d.base = g.poe(ps.size(), d.c, d.pos, d.pw, d.ph, d.alt, d.fragil, d.classe)
 		if d.base < 0 or d.base + d.alt > g.max_alt: print("FALHA nao cabe: ", nl, " ", x); return false
 		ps.append(d)
 	var tem := {}
-	for d: Dictionary in ps: tem[d.tipo] = tem.get(d.tipo, 0) + (d.fim - d.ini if d.tipo == "banana" else 1)
+	for d: Dictionary in ps: tem[d.tipo] = tem.get(d.tipo, 0) + (d.fim - d.ini if d.tipo == seg else 1)
 	for x: Array in f.alimentos:
-		if al[x[0]].altura > 0 and tem.get(x[0], 0) != (9 if x[0] == "banana" else int(x[1])): print("FALHA falta ", x[0], " em ", nl); return false
+		if al[x[0]].altura > 0 and tem.get(x[0], 0) != (int(al[seg].segmentos) if x[0] == seg else int(x[1])): print("FALHA falta ", x[0], " em ", nl); return false
 	var n := g.comps.size()
 	var acha := Gostos.conta(nl, ps, n, true).keys()
 	var falta: Array = (Gostos.DE[nl] as Array).filter(func(k: String) -> bool: return k != "mandou" and not k in acha)
-	# sem nenhuma peca nada vale; girar a banana 180 graus desfaz o rosto; tirar uma estrela desfaz a lua, as janelas e o rosto
-	var vazio := Gostos.conta(nl, [], n, false).is_empty()
-	var sem: Array = ps.filter(func(d: Dictionary) -> bool: return d.tipo != "estrela")
-	var some: bool = not Gostos.conta(nl, sem, n, false).keys().any(func(k: String) -> bool: return k in ["lua", "janelas", "rosto"])
-	var vira: Array = ps.map(func(d: Dictionary) -> Dictionary: var c := d.duplicate(); c.rot += 2 if d.tipo == "banana" else 0; return c)
-	var emburra: bool = not Gostos.conta(nl, vira, n, true).has("rosto")
+	var frouxa := _frouxa(int(f.id), nl, ps, n)
 	var sozinho := {}
-	for k: int in [5, 4, 3]: # o que o proprio jogo montaria com cada corte
+	var m := int(al[seg].segmentos)
+	for k: int in [(m + 1) / 2, m / 2 - 1, m / 2 - 2]: # o que o proprio jogo montaria com cada corte
 		var g2 := Grade.new(f)
-		var q: Array = [{"id": 0, "tipo": "iogurte"}] + range(5).map(func(i: int) -> Dictionary: return {"id": 10 + i, "tipo": "polvilho"}) + range(4).map(func(i: int) -> Dictionary: return {"id": 20 + i, "tipo": "estrela"})
-		q += [{"id": 30, "tipo": "banana", "ini": 0, "fim": k}, {"id": 31, "tipo": "banana", "ini": k, "fim": 9}]
-		for d: Dictionary in q:
-			var s := Grade.forma_banana(d.fim - d.ini) if d.tipo == "banana" else Vector3i(al[d.tipo].celulas[0], al[d.tipo].celulas[1], al[d.tipo].altura)
-			d.w = s.x; d.h = s.y; d.alt = s.z; d.fragil = al[d.tipo].fragil
-		var r := g2.resolve(q)
+		var q: Array = [peca(seg, 0, k), peca(seg, k, m)]
+		for x: Array in f.alimentos:
+			if x[0] != seg and al[x[0]].altura > 0:
+				for i in int(x[1]): q.append(peca(x[0]))
+		for i in q.size(): q[i].id = i
+		var r := g2.resolve(q, 60000, true)
 		if r.is_empty(): continue
 		for d: Dictionary in q: d.merge(r[d.id])
 		sozinho[k] = Gostos.conta(nl, q, n, true).keys()
 	print("gostos %s: perfeita atende %s | sozinho, por corte: %s" % [nl, acha, sozinho])
 	if not falta.is_empty(): print("FALHA perfeita sem ", falta)
-	if not (vazio and some and emburra): print("FALHA regra frouxa em ", nl, " ", [vazio, some, emburra])
-	return falta.is_empty() and vazio and some and emburra
+	if frouxa != "": print("FALHA regra frouxa em ", nl, ": ", frouxa)
+	return falta.is_empty() and frouxa == ""
+## um gosto que continua valendo depois de estragado nao e gosto: devolve qual passou
+func _frouxa(f: int, nl: String, ps: Array, n: int) -> String:
+	if not Gostos.conta(nl, [], n, false).is_empty(): return "vale sem nada"
+	var vale := func(q: Array, gs: Array) -> Array: return Gostos.conta(nl, q, n, true).keys().filter(func(k: String) -> bool: return k in gs)
+	var sem := func(tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo != tipo)
+	var copia := func(muda: Callable) -> Array: return ps.map(func(d: Dictionary) -> Dictionary: var c := d.duplicate(); muda.call(c); return c)
+	var r: Array = []
+	if f == 1:
+		r += vale.call(sem.call("estrela"), ["lua", "janelas", "rosto"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: d.rot += 2 if d.tipo == "banana" else 0), ["rosto"]) # de ponta-cabeca nao sorri
+	else:
+		r += vale.call(sem.call("mexerica"), ["lagartas", "guarda_chuva"]) # sem ela as duas filas continuam iguais: "metade" nao entra aqui
+		r += vale.call(sem.call("palitinho"), ["guarda_chuva"])
+		var molhada := ps.filter(func(d: Dictionary) -> bool: return d.tipo != "maca") # uma maca em cima de um palitinho
+		var p: Dictionary = molhada.filter(func(d: Dictionary) -> bool: return d.tipo == "palitinho")[0]
+		molhada.append(peca("maca")); molhada[-1].merge({"c": p.c, "pos": p.pos, "pw": 2, "ph": 2, "base": 2, "rot": 0})
+		r += vale.call(molhada, ["crocou"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica": d.pos.y += 1 if d.ini == 0 else -1), ["guarda_chuva"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica" and d.ini > 0: d.pos.x += 2), ["lagartas"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica" and d.ini == 0: d.c = 1), ["metade"])
+	return ", ".join(r)
 func conta(f: Dictionary, ps: Array, maximo: int) -> int:
-	ps.sort_custom(func(a: Array, b: Array) -> bool: return a[0].x * a[0].y * a[0].z > b[0].x * b[0].y * b[0].z)
-	var g := Grade.new(f)
-	return _busca(g, ps, 0, maximo, [0])
+	ps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.w * a.h * a.alt * (0.5 if a.classe == Grade.CROCANTE else 1.0) > b.w * b.h * b.alt * (0.5 if b.classe == Grade.CROCANTE else 1.0))
+	return _busca(Grade.new(f), ps, 0, maximo, [0])
 func _busca(g: Grade, ps: Array, i: int, maximo: int, nos: Array) -> int:
 	if i == ps.size(): return 1
 	nos[0] += 1
 	if nos[0] > 60000: return 0
 	var t := 0
-	var s: Vector3i = ps[i][0]
+	var d: Dictionary = ps[i]
 	for c in g.comps.size():
 		for r in 2:
-			if r == 1 and s.x == s.y: continue
-			var w := s.x if r == 0 else s.y
-			var h := s.y if r == 0 else s.x
+			if r == 1 and d.w == d.h: continue
+			var w: int = d.w if r == 0 else d.h
+			var h: int = d.h if r == 0 else d.w
 			for y in int(g.comps[c].linhas):
 				for x in int(g.comps[c].colunas):
-					var b := g.poe(i, c, Vector2i(x, y), w, h, s.z, ps[i][1])
+					var b := g.poe(i, c, Vector2i(x, y), w, h, d.alt, d.fragil, d.classe)
 					if b < 0: continue
-					if b + s.z <= g.max_alt: t += _busca(g, ps, i + 1, maximo - t, nos)
+					if b + d.alt <= g.max_alt and not g._molharia(d, c, Vector2i(x, y), w, h, b): t += _busca(g, ps, i + 1, maximo - t, nos)
 					g.tira(i)
 					if t >= maximo: return t
 	return t

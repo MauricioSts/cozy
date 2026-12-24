@@ -1,10 +1,12 @@
 class_name Gostos extends RefCounted
 ## O jeito de que ela gosta. Cada lancheira vale tres estrelas: uma por mandar e duas por gostos escondidos, que so os
 ## desenhos na geladeira contam. Conta pura sobre as pecas postas: serve ao jogo, ao robo e ao solucionador.
-## Uma peca e {tipo, c, pos, pw, ph, base, alt, rot} e, na banana, tambem {ini, fim}. A linha 0 e a do fundo.
-const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas", "predio"], "colunas": ["mandou", "trem", "rosto"]}
+## Uma peca e {tipo, c, pos, pw, ph, base, alt, rot, classe} e, nas que se dividem, tambem {ini, fim}. A linha 0 e a do fundo.
+const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas", "predio"], "colunas": ["mandou", "trem", "rosto"],
+	"2_tres": ["mandou", "crocou", "lagartas"], "2_quatro": ["mandou", "crocou", "metade"], "2_colunas": ["mandou", "crocou", "guarda_chuva"]}
+const FILAS := [[0, 2], [1, 3]] ## na de quatro espacos, os do fundo e os da frente
 const PREDIO := {"estrela": 0, "banana": 1, "iogurte": 2, "polvilho": 3} ## a janela de cada um, como no desenho
-static func total() -> int: return DE.values().reduce(func(a: int, l: Array) -> int: return a + l.size(), 0)
+static func da_fase(f: int) -> Array: return DE.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) == str(f) if f > 1 else not "_" in k)
 ## gostos atendidos agora -> as pecas que formam cada um, na ordem de brilhar. inteira = tudo ja esta dentro
 static func conta(l: String, ps: Array, comps: int, inteira: bool) -> Dictionary:
 	var r := {}
@@ -17,6 +19,10 @@ static func conta(l: String, ps: Array, comps: int, inteira: bool) -> Dictionary
 			"predio": if inteira: q = ps.duplicate() if ps.all(func(d: Dictionary) -> bool: return d.c == PREDIO[d.tipo]) else []
 			"trem": q = _trem(ps)
 			"rosto": q = _rosto(ps)
+			"crocou": if inteira and Grade.murchas(ps).is_empty(): q = ps.filter(func(d: Dictionary) -> bool: return d.get("classe", 0) == Grade.CROCANTE)
+			"lagartas": q = _lagartas(ps)
+			"metade": if inteira: q = _metade(ps)
+			"guarda_chuva": q = _guarda_chuva(ps)
 		if not q.is_empty(): r[g] = q
 	return r
 static func _de(ps: Array, tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == tipo and _a_vista(d, ps))
@@ -84,4 +90,36 @@ static func _rosto(ps: Array) -> Array:
 		for a: Dictionary in olhos:
 			for s: Dictionary in olhos:
 				if s.pos.x >= a.pos.x + a.pw and absi(s.pos.y - a.pos.y) <= 1: return [a, s, b]
+	return []
+# ---------------------------------------------------------------- dia de chuva
+## a mexerica em duas tiras, a grande e a pequena, uma atras da outra na mesma linha
+static func _lagartas(ps: Array) -> Array:
+	var l := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "mexerica")
+	if l.size() != 2 or l[0].c != l[1].c: return []
+	l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.fim - a.ini > b.fim - b.ini)
+	var a: Dictionary = l[0]
+	var b: Dictionary = l[1]
+	if a.fim - a.ini == b.fim - b.ini: return []
+	var e := 0 if a.pw > a.ph else 1 # ao longo de que lado a grande caminha
+	var o := 1 - e
+	var ta: Array = [a.pw, a.ph]
+	var tb: Array = [b.pw, b.ph]
+	if a.pos[o] != b.pos[o] or tb[o] != 2: return []
+	return l if maxi(a.pos[e], b.pos[e]) - mini(a.pos[e] + ta[e], b.pos[e] + tb[e]) in [0, 1] else []
+## a fila do fundo igual a da frente: metade para cada uma
+static func _metade(ps: Array) -> Array:
+	var n: Array = [{}, {}]
+	for d: Dictionary in ps:
+		var m: Dictionary = n[0 if d.c in FILAS[0] else 1]
+		m[d.tipo] = m.get(d.tipo, 0) + (d.fim - d.ini if d.get("fim", 0) > 0 else 1)
+	if n[0] != n[1]: return []
+	var r := ps.duplicate()
+	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.pos.x + a.c * 10 < b.pos.x + b.c * 10)
+	return r
+## uma tira de gomos deitada e, logo abaixo, um palitinho em pe: a copa e o cabo
+static func _guarda_chuva(ps: Array) -> Array:
+	for s: Dictionary in ps:
+		if s.tipo != "mexerica" or s.fim - s.ini < 3 or s.pw < s.ph: continue
+		for p: Dictionary in ps:
+			if p.tipo == "palitinho" and p.c == s.c and p.ph > p.pw and p.pos.y - s.pos.y - s.ph in [0, 1] and p.pos.x >= s.pos.x and p.pos.x + p.pw <= s.pos.x + s.pw: return [s, p]
 	return []

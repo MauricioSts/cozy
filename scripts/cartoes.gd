@@ -12,21 +12,26 @@ const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima
 	"volta_quatro": [Vector2(-13.25, 9.85), 0.035, 0.50, "bottom_b"],
 	"volta_colunas": [Vector2(-10.65, 9.68), -0.020, 0.50, "ad_flor"],
 	"tudo": [Vector2(-12.05, 6.90), 0.030, 0.66, "ad_coracao"]}
+const PILHA := [Vector2(-9.98, 6.95), 0.33] ## os cartoes dos outros dias, um sobre o outro num ima so
 const VAGA := [-0.75, 0.35, 1.45] ## onde ficam as tres estrelas, no pe da folha
 var j: Jogo
-var no := {} ## nome -> folha
+var no := {} ## nome -> folha. O nome leva o dia: pedido_tres no primeiro, pedido_2_tres no segundo
 var ima := {}
+var _lug := {} ## nome -> lugar na porta
 func _init(jogo: Jogo) -> void: j = jogo
 func _ready() -> void:
 	var d := Salvo.dados
-	for n: String in LUGAR:
+	for v: String in LUGAR:
+		var n := nome(v)
+		_lug[n] = LUGAR[v]
+		if v == "tudo" and fase() > 1: _lug[n] = [Vector2(-12.65, 6.90), 0.030, 0.66, LUGAR[v][3]] # abre espaco para a pilha
 		var c := Papelaria.cartao(n)
 		add_child(c)
 		c.name = n; c.transform = _casa(n)
 		c.set_meta("som", "papel"); c.set_meta("lembra", n.to_upper()); c.set_meta("parado", true)
 		no[n] = c
-		var t := 0.62 if (LUGAR[n][3] as String).begins_with("bottom") else 0.80
-		var i := Pecas.placa(load("res://arte/%s.png" % LUGAR[n][3]), Vector2(t, t))
+		var t := 0.62 if (_lug[n][3] as String).begins_with("bottom") else 0.80
+		var i := Pecas.placa(load("res://arte/%s.png" % _lug[n][3]), Vector2(t, t))
 		add_child(i)
 		i.rotation.x = PI / 2; i.position = _prende(n)
 		i.set_meta("som", "iman"); i.set_meta("lembra", "L_IMA")
@@ -36,17 +41,43 @@ func _ready() -> void:
 			_vagas(c, n.trim_prefix("volta_"))
 			c.visible = (d.voltas as Dictionary).has(n.trim_prefix("volta_"))
 		elif n.begins_with("pedido"): c.visible = n.trim_prefix("pedido_") in d.pedidos or n == pedido()
-		else: c.visible = d.tudo
+		else: c.visible = d.get(n, false)
 		j.brinq.append(i); j.brinq.append(c)
-func qual() -> String: return j.arg.get("lancheira", Salvo.dados.get("lancheira", "tres"))
+	_pilha()
+func fase() -> int: return int(j.fase.id)
+func nome(v: String) -> String: ## o cartao daquela vaga da porta, neste dia
+	return Salvo.chave(v, fase()) if fase() == 1 else ("tudo_%d" % fase() if v == "tudo" else v.get_slice("_", 0) + "_" + Salvo.chave(v.get_slice("_", 1), fase()))
+func qual() -> String: return Salvo.chave(j.arg.get("lancheira", Salvo.dados.get("lancheira", "tres")), fase())
+## os desenhos dos outros dias ficam guardados na porta, um por cima do outro
+func _pilha() -> void:
+	var l: Array[String] = []
+	for f in range(1, Salvo.FASES + 1):
+		if f == fase(): continue
+		for k: String in Gostos.da_fase(f):
+			if (Salvo.dados.voltas as Dictionary).has(k): l.append("volta_" + k)
+		if Salvo.dados.get("tudo" if f == 1 else "tudo_%d" % f, false): l.append("tudo" if f == 1 else "tudo_%d" % f)
+	if l.is_empty(): return
+	l = l.slice(-3)
+	var o := Node3D.new()
+	add_child(o)
+	o.name = "pilha"
+	for i in l.size():
+		var c := Papelaria.cartao(l[i])
+		o.add_child(c)
+		c.transform = Transform3D(Basis(Vector3.BACK, [0.10, -0.07, 0.03][i + 3 - l.size()]) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * (PILHA[1] as float)), Vector3(PILHA[0].x + [0.07, -0.05, 0.0][i + 3 - l.size()], PILHA[0].y, Z + 0.012 * i))
+	var im := Pecas.placa(load("res://arte/ad_sol.png"), Vector2(0.66, 0.66))
+	o.add_child(im)
+	im.rotation.x = PI / 2; im.position = Vector3(PILHA[0].x, PILHA[0].y + FOLHA.y * 0.5 * (PILHA[1] as float) - 0.06, Z + 0.13)
+	o.set_meta("som", "papel"); o.set_meta("lembra", "L_PILHA"); o.set_meta("parado", true)
+	j.brinq.append(o)
 func pedido() -> String: return "pedido_" + qual()
 func resposta() -> String: return "volta_" + qual()
 func novo() -> bool: return not qual() in Salvo.dados.pedidos ## o pedido de hoje ainda nao foi lido
 func _casa(n: String) -> Transform3D:
-	var l: Array = LUGAR[n]
+	var l: Array = _lug[n]
 	return Transform3D(Basis(Vector3.BACK, l[1]) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * l[2]), Vector3(l[0].x, l[0].y, Z))
 func _prende(n: String) -> Vector3: ## o ima segura a folha pelo meio de cima
-	var l: Array = LUGAR[n]
+	var l: Array = _lug[n]
 	var p: Vector2 = l[0] + Vector2(0.0, FOLHA.y * 0.5 * l[2] - 0.10).rotated(l[1])
 	return Vector3(p.x, p.y, Z + 0.10)
 # ---------------------------------------------------------------- estrelas
@@ -181,7 +212,7 @@ func prende() -> void:
 	var i: Node3D = ima[n]
 	var casa := _prende(n)
 	var m := j.mao
-	var canto := Vector3(LUGAR[n][0].x + (-1.9 if LUGAR[n][0].x > -13.3 else 1.9), 7.4, casa.z)
+	var canto := Vector3(_lug[n][0].x + (-1.9 if _lug[n][0].x > -13.3 else 1.9), 7.4, casa.z)
 	j.etapas.anda(i, canto, 0.6)
 	j.olha(VISTA[0], VISTA[1], VISTA[2], 1.3)
 	j.hud.mostra("GELADEIRA")
@@ -194,7 +225,7 @@ func prende() -> void:
 			var dt: float = await j.etapas.quadro
 			i.position = i.position.lerp(m.plano_z(Z + 0.16), 1.0 - exp(-dt * 16.0))
 			i.rotation.y = sin(Time.get_ticks_msec() * 0.01) * 0.1
-		var q := Vector2(i.position.x, i.position.y) - (LUGAR[n][0] as Vector2)
+		var q := Vector2(i.position.x, i.position.y) - (_lug[n][0] as Vector2)
 		if absf(q.x) < FOLHA.x * 0.30 and absf(q.y) < FOLHA.y * 0.34: break
 		Som.toca("iman", 0.5)
 	i.rotation.y = 0.0
@@ -205,10 +236,11 @@ func prende() -> void:
 	Plataforma.conquista("PRIMEIRO_DESENHO")
 	j.hud.mostra("")
 	await j.etapas.espera(0.8)
-	if not Salvo.dados.tudo and Salvo.todas(): await ultimo()
+	if not Salvo.dados.get(nome("tudo"), false) and Salvo.todas(fase()): await ultimo()
 ## as nove estrelas: ela corre, volta com mais um cartao e prende sozinha
 func ultimo() -> void:
-	var c: Node3D = no.tudo
+	var n := nome("tudo")
+	var c: Node3D = no[n]
 	Som.toca("passos", 0.9)
 	await j.etapas.espera(1.0)
 	c.global_transform = perto() * Transform3D(Basis(Vector3.UP, 0.5), Vector3(6.5, 0, 2.5))
@@ -216,9 +248,9 @@ func ultimo() -> void:
 	Som.toca("papel", 1.0); Som.tema("tema_fim")
 	await voa(c, perto(), 0.9)
 	await le(c)
-	await voa(c, _casa("tudo"), 0.9)
-	Som.toca("iman", 1.0); j.quica(ima.tudo, 0.25)
-	Salvo.dados.tudo = true
+	await voa(c, _casa(n), 0.9)
+	Som.toca("iman", 1.0); j.quica(ima[n], 0.25)
+	Salvo.dados[n] = true
 	Plataforma.conquista("TODAS_AS_ESTRELAS")
 	Salvo.grava()
 	await j.etapas.espera(1.2)

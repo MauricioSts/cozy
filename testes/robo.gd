@@ -40,8 +40,9 @@ func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no 
 	_voltas += 1
 	await get_tree().create_timer(float(j.arg.recarrega)).timeout
 	Salvo.dados.lancheira = ["quatro", "colunas"][_voltas - 1]
+	if j.arg.has("troca"): Salvo.zera_fase(); Salvo.dados.fase = 3 - int(j.fase.id) # --troca: alem disso, muda de dia
 	TranslationServer.set_locale(["en", "pt_BR"][_voltas - 1])
-	print("ROBO recarrega com ", Salvo.dados.lancheira, ", nos soltos ", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
+	print("ROBO recarrega com ", Salvo.dados.lancheira, " no dia ", Salvo.dados.fase, ", nos soltos ", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
 	j.hud.recarrega()
 func _devolve() -> void: ## --devolve --etapa=2: erra o encaixe de cada alimento em cada vao e confere que ele volta sem atravessar nada
 	for i in 90: await get_tree().physics_frame
@@ -123,7 +124,7 @@ func _atalho() -> void: ## --atalho: ensaboa tudo de uma vez, para chegar logo a
 	while true:
 		await get_tree().process_frame
 		if j.hud._chave != "ESFREGA": continue
-		for x: MeshInstance3D in [j.base, j.tampa_m, j.etapas.pote.get_child(0)]:
+		for x: MeshInstance3D in j.etapas.lavadas():
 			var ma: Mascara = x.get_meta("masc")
 			if x == j.etapas.pia.me and ma.soma(0) > 0.0: ma.tudo(0, 0.0); ma.tudo(3, 0.0); ma.tudo(1, 0.95); ma.manda()
 func _visita() -> void: ## --visita: assim que o botao da geladeira aparece, vai ver os cartoes, abre um por um e volta
@@ -196,8 +197,7 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 			await get_tree().physics_frame
 			if not is_inside_tree(): return # a cena recarregou
 		_ve_travas()
-		var et := j.etapas
-		var sem_corpo: Array = [] if j.etapa != 1 else ([et.pote, et.garrafa, et.mesa.get("banana")] + et.mesa.get("fatias", [])).filter(func(n: Variant) -> bool: return is_instance_valid(n) and not j.fis.tem(n))
+		var sem_corpo: Array = [] if j.etapa != 1 else j.etapas.sem_corpo()
 		for x: String in j.fis.cruzados(0.14, sem_corpo):
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
 			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " dica=", j.hud._chave); if j.arg.has("diz"): _pecas()
@@ -298,13 +298,16 @@ func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, co
 		var es: Array = _plano.filter(func(x: Array) -> bool: return x[0] == "estrela")[-1]
 		_plano.erase(es); _plano.append(["estrela", po[1], po[2] + 1, po[3] + 1, 0])
 	for d: Dictionary in e.pecas:
-		if d.tipo != "banana": continue
-		if d.fim - d.ini == 9: return {} if j.camera_anda() else {"no": e.faca, "de": e.meio_de(e.faca), "para": (d.no as Banana).marca(4)}
-		if not d.posta and not _plano.any(func(z: Array) -> bool: return z[0] == "banana" and int(z[5]) == d.ini and int(z[6]) == d.fim): return {"desfaz": true} # cortou no lugar errado
+		if not d.has("ini"): continue
+		var fins: Array = _plano.filter(func(z: Array) -> bool: return z[0] == d.tipo and int(z[5]) == d.ini).map(func(z: Array) -> int: return int(z[6]))
+		if fins.is_empty() or fins[0] > d.fim: return {"desfaz": true} # dividiu no lugar errado
+		if fins[0] == d.fim: continue
+		if j.camera_anda(): return {}
+		return {"no": e.faca, "de": e.meio_de(e.faca), "para": d.no.call("marca", fins[0])} if e.faca else {"no": d.no, "de": d.no.call("marca", fins[0])}
 	var usadas := {}
 	for x: Array in _plano:
 		var rot := int(x[4])
-		var iguais: Array = e.pecas.filter(func(d: Dictionary) -> bool: return d.tipo == x[0] and not usadas.has(d.id) and (x[0] != "banana" or d.ini == int(x[5])))
+		var iguais: Array = e.pecas.filter(func(d: Dictionary) -> bool: return d.tipo == x[0] and not usadas.has(d.id) and (not d.has("ini") or d.ini == int(x[5])))
 		var posta: Array = iguais.filter(func(d: Dictionary) -> bool: return d.posta and d.c == int(x[1]) and d.pos == Vector2i(int(x[2]), int(x[3])))
 		if posta.is_empty(): # a que falta; ou a que caiu no lugar errado
 			posta = iguais.filter(func(y: Dictionary) -> bool: return not y.posta)

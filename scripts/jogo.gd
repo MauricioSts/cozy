@@ -42,7 +42,8 @@ func _ready() -> void:
 	if arg.has("lingua"): TranslationServer.set_locale(arg.lingua)
 	if arg.has("cor"): Salvo.dados.cor = int(arg.cor)
 	for k: String in arg.get("op", "").split(",", false): Salvo.dados.op[k] = true ## --op=reduzir,leve liga opcoes so nesta execucao
-	fase = JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/fase_01.json"))
+	fase = JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/fase_%02d.json" % clampi(int(arg.get("fase", Salvo.dados.fase)), 1, Salvo.FASES)))
+	fase.id = int(fase.id)
 	lancheira = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))[arg.get("lancheira", Salvo.dados.get("lancheira", "tres"))]
 	fase["compartimentos"] = lancheira.compartimentos
 	alim = JSON.parse_string(FileAccess.get_file_as_string("res://data/alimentos.json"))
@@ -52,7 +53,7 @@ func _ready() -> void:
 	set_process(false)
 	var carga := Carga.new()
 	add_child(carga)
-	await carga.traz(lancheira.peca)
+	await carga.traz(lancheira.peca, fase.id)
 	fis = Fisica.new(self)
 	add_child(fis)
 	_luz(); await carga.passo(0.58)
@@ -63,7 +64,7 @@ func _ready() -> void:
 	add_child(contato)
 	hud = Hud.new(self)
 	add_child(hud)
-	etapas = Etapas.new(self)
+	etapas = (load("res://scripts/%s.gd" % fase.roteiro) as GDScript).new(self) # cada dia tem o seu roteiro
 	add_child(etapas)
 	hora(0.10)
 	etapas.monta(int(arg.get("etapa", Salvo.dados.etapa if not arg.has("robo") else 0)))
@@ -306,7 +307,9 @@ func brinca() -> void:
 func lembra(n: Node3D) -> void:
 	if not n.has_meta("lembra"): return
 	var k: String = n.get_meta("lembra")
-	hud.lembra(k.trim_suffix("#") + ("1" if agora < 0.20 else "2" if agora < 0.75 else "3" if agora < 0.90 else "4") if k.ends_with("#") else k)
+	if k.ends_with("#"): k = k.trim_suffix("#") + ("1" if agora < 0.20 else "2" if agora < 0.75 else "3" if agora < 0.90 else "4")
+	var hoje := "%s_%d" % [k, fase.id] # a mesma coisa pode ter outra historia noutro dia
+	hud.lembra(hoje if tr(hoje) != hoje else k)
 func _process(dt: float) -> void:
 	_vigia_gpu(dt)
 	mao.atualiza(dt)

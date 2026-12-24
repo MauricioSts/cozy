@@ -1,9 +1,10 @@
 extends Node
 ## Progresso local. Nunca quebra o jogo se o armazenamento estiver bloqueado.
 const ARQ := "user://salvo.json"
-var dados := {"versao": 1, "etapa": 0, "enviado": {}, "adesivos": [], "cor": 0, "bilhete": false, "conquistas": [], "moedas": 0,
+const FASES := 1 ## quantos dias o jogo tem
+var dados := {"versao": 1, "fase": 1, "etapa": 0, "enviado": {}, "adesivos": [], "cor": 0, "bilhete": false, "conquistas": [], "moedas": 0,
 	"pedidos": [], "voltas": {}, "estrelas": {}, "tudo": false, # os cartoes da geladeira: ficam de um dia para o outro
-	"gostos": [], "arrumo": [], # a lancheira de hoje: os gostos que ela atendeu e onde ficou cada coisa
+	"gostos": [], "arrumo": [], "feito": {}, # a lancheira de hoje: os gostos que ela atendeu, onde ficou cada coisa e como cada uma foi preparada
 	"op": {"efeitos": 1.0, "musica": 0.7, "ambiente": 0.8, "asmr": false, "clicar": false, "reduzir": false, "legendas": false, "leve": false, "nivel": 2, "texto": 1.0, "lingua": ""}}
 func _ready() -> void:
 	if FileAccess.file_exists(ARQ):
@@ -14,6 +15,7 @@ func _ready() -> void:
 				for k: String in d:
 					if k == "op": (dados.op as Dictionary).merge(d.op, true)
 					else: dados[k] = d[k]
+				if not d.has("fase") and int(dados.etapa) == 0 and "PRIMEIRO_DIA" in dados.conquistas: dados.fase = 2 # salvo de quando so havia o primeiro dia, ja terminado: amanhece no segundo
 	if dados.op.lingua != "": TranslationServer.set_locale(dados.op.lingua)
 	elif not OS.get_locale().begins_with("pt"): TranslationServer.set_locale("en")
 	else: TranslationServer.set_locale("pt_BR")
@@ -21,14 +23,16 @@ func grava() -> void:
 	var f := FileAccess.open(ARQ, FileAccess.WRITE)
 	if f: f.store_string(JSON.stringify(dados))
 func estrelas(l: String) -> Array: return (dados.estrelas as Dictionary).get(l, [])
-func todas() -> bool: return Gostos.DE.keys().all(func(l: String) -> bool: return estrelas(l).size() >= 3)
+func todas(f: int) -> bool: return Gostos.da_fase(f).all(func(l: String) -> bool: return estrelas(l).size() >= 3)
+## o nome de uma lancheira num dia, para os cartoes e as estrelas: "tres" no primeiro, "2_tres" no segundo
+static func chave(l: String, f: int) -> String: return l if f == 1 else "%d_%s" % [f, l]
 func op(k: String) -> Variant: return dados.op[k]
 func muda(k: String, v: Variant) -> void:
 	dados.op[k] = v
 	grava()
 	Som.volumes()
 func zera_fase() -> void:
-	dados.etapa = 0; dados.enviado = {}; dados.adesivos = []; dados.cor = 0; dados.bilhete = false; dados.gostos = []; dados.arrumo = []
+	dados.etapa = 0; dados.enviado = {}; dados.adesivos = []; dados.cor = 0; dados.bilhete = false; dados.gostos = []; dados.arrumo = []; dados.feito = {}
 	grava()
 func imagem(nome: String, im: Image) -> void: im.save_png("user://%s.png" % nome)
 func le_imagem(nome: String) -> Image:
