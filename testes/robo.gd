@@ -17,8 +17,8 @@ func _ready() -> void:
 	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
-	_vigia()
-	if j.arg.has("perf"): _perf()
+	if j.arg.has("perf"): _perf() # sem o fiscal: ele custa uns milissegundos a cada 12 quadros, e a medida tem de ser so do jogo
+	else: _vigia()
 	if j.arg.has("atalho"): _atalho()
 	if j.arg.has("ate"): _ate(int(j.arg.ate))
 	if j.arg.has("toca"): _toca()
@@ -190,8 +190,9 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 		var a: Node3D = j.etapas.pecas[0].no
 		var b: Node3D = j.etapas.pecas[1].no
 		j.fis.modo(a, Fisica.FIXO); j.fis.modo(b, Fisica.FIXO); b.global_position = a.global_position + Vector3(0.5, 0, 0)
+	var cada := int(j.arg.get("fiscal", "24")) # --fiscal=1 olha todos os quadros da fisica: demora mais e pega o toque de um instante so
 	while true:
-		for i in 24:
+		for i in cada:
 			await get_tree().physics_frame
 			if not is_inside_tree(): return # a cena recarregou
 		_ve_travas()

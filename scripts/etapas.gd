@@ -321,6 +321,7 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 	var pende := Vector2.ZERO
 	var vp := Vector2.ZERO
 	var y := y0
+	var muro := 0.0
 	while m.segura:
 		var dt: float = await quadro
 		t = minf(1.0, t + dt * 7.0)
@@ -329,7 +330,7 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 		var quer := lerpf(y0, chao + alto, t)
 		if solido:
 			a.z = maxf(a.z, Jogo.fundo(a.x + lim.position.x, a.x + lim.end.x) - lim.position.z)
-			var borda := maxf(j.fis.topo(n, n.global_position), j.fis.topo(n, a)) + 0.22
+			var borda := maxf(muro, maxf(j.fis.topo(n, n.global_position), j.fis.topo(n, a))) + 0.22
 			quer = maxf(quer, borda)
 			var solta := 1.0 - clampf((borda - 0.30 - y) * 1.2, 0.0, 0.9) # obstaculo mais alto que a mao: primeiro sobe, depois passa por cima
 			a.x = lerpf(n.global_position.x, a.x, solta); a.z = lerpf(n.global_position.z, a.z, solta)
@@ -340,7 +341,11 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 			if corpo:
 				j.fis.modo(n, Fisica.MAO)
 				j.fis.puxa(n, a)
-			else: n.global_position = n.global_position.lerp(a, 1.0 - exp(-dt * 17.0))
+			else:
+				var q := n.global_position.lerp(a, 1.0 - exp(-dt * 17.0))
+				muro = j.fis.barra(n, q) if solido else 0.0
+				if muro > 0.0: q.x = n.global_position.x; q.z = n.global_position.z # sem corpo nao ha quem o segure: so anda depois de subir o bastante
+				n.global_position = q
 		preso = extra.is_valid() and extra.call(dt) == true
 		if preso and corpo: j.fis.modo(n, Fisica.FIXO)
 		if corpo: # balanco de mola: atrasa e passa um pouco do ponto

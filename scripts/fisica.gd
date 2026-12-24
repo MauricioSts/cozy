@@ -151,6 +151,18 @@ func topo(n: Node3D, p: Vector3) -> float:
 			var perto := 1.0 - clampf(maxf(dx, dz) / 0.25, 0.0, 1.0)
 			t = maxf(t, b.end.y * perto)
 	return t
+## n, que nao tem corpo proprio (a lancheira inteira), entraria em alguem ao ir para p? Devolve a altura de quem barra; 0 = livre
+func barra(n: Node3D, p: Vector3) -> float:
+	var vai := caixa(n)
+	var aqui := vai
+	vai.position += p - n.global_position
+	aqui.position.y = vai.position.y
+	var t := 0.0
+	for o: Variant in c:
+		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree() or n.is_ancestor_of(o): continue
+		var b := caixa(o)
+		if vai.intersects(b) and not aqui.intersects(b): t = maxf(t, b.end.y)
+	return t
 ## quem voa sozinho de volta espera a mao passar
 func cede(n: Node3D, p: Vector3) -> bool:
 	for o: Variant in c:
@@ -259,7 +271,7 @@ func cruzados(tol := 0.10, sem_corpo: Array = []) -> Array: ## sem_corpo = nos q
 			var p := e.collide_shape(q, 8)
 			for i in range(0, p.size(), 2):
 				if p[i].distance_to(p[i + 1]) > tol:
-					var g := _dentro(e, q, tol)
+					var g := _dentro(e, q, tol).filter(func(x: Dictionary) -> bool: return _vivo(x.collider))
 					if g.is_empty(): break
 					var nomes := g.map(func(x: Dictionary) -> String: return _nome(x.collider))
 					r.append("%s x %s %.2f" % [n.name, ",".join(nomes), p[i].distance_to(p[i + 1])]); onde = p[i]; quem = n; outro = (g[0].collider as Node3D).global_position if not g.is_empty() else Vector3.ZERO
@@ -276,6 +288,10 @@ func _dentro(e: PhysicsDirectSpaceState3D, q: PhysicsShapeQueryParameters3D, tol
 		g = g.filter(func(x: Dictionary) -> bool: return x.rid in h)
 	q.transform = t0
 	return g
+func _vivo(b: Object) -> bool: ## o corpo de quem acabou de ser apagado ainda dura um passo da fisica: e so um eco, ninguem ve
+	if not b.has_meta("no"): return true
+	var n: Variant = b.get_meta("no")
+	return is_instance_valid(n) and not (n as Node).is_queued_for_deletion()
 func _nome(b: Object) -> String:
 	if b == _estatico: return "BALCAO"
 	for n: Variant in c:
