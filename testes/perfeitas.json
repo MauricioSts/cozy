@@ -15,5 +15,15 @@
  "2_quatro": [["sanduiche", 0, 0, 0, 0], ["maca", 0, 3, 0, 0], ["maca", 0, 3, 2, 0], ["maca", 0, 0, 1, 0], ["palitinho", 2, 0, 0, 0], ["mexerica", 2, 1, 2, 0, 0, 4],
   ["sanduiche", 1, 0, 0, 0], ["maca", 1, 3, 0, 0], ["maca", 1, 3, 2, 0], ["maca", 1, 0, 1, 0], ["palitinho", 3, 0, 0, 0], ["mexerica", 3, 1, 2, 0, 4, 8]],
  "2_colunas": [["mexerica", 0, 0, 0, 0, 0, 4], ["palitinho", 0, 1, 2, 1], ["palitinho", 1, 0, 0, 1], ["mexerica", 1, 2, 0, 1, 4, 8], ["maca", 1, 2, 6, 0], ["maca", 1, 2, 6, 0],
-  ["sanduiche", 2, 0, 0, 0], ["sanduiche", 2, 0, 4, 0], ["maca", 2, 0, 0, 0], ["maca", 2, 0, 2, 0], ["maca", 2, 0, 4, 0], ["maca", 2, 0, 6, 0]]
+  ["sanduiche", 2, 0, 0, 0], ["sanduiche", 2, 0, 4, 0], ["maca", 2, 0, 0, 0], ["maca", 2, 0, 2, 0], ["maca", 2, 0, 4, 0], ["maca", 2, 0, 6, 0]],
+ "3_tres": [["rolinho", 0, 0, 0, 1, 0, 5], ["manga", 0, 2, 0, 0], ["morango", 0, 0, 5, 0], ["morango", 0, 2, 4, 0], ["morango", 0, 2, 6, 0],
+  ["pinguim", 1, 0, 0, 0], ["ovo", 1, 3, 0, 1], ["ovo", 1, 3, 2, 1],
+  ["rolinho", 2, 0, 0, 0, 5, 6], ["rolinho", 2, 2, 0, 0, 6, 7], ["rolinho", 2, 4, 0, 0, 7, 8], ["morango", 2, 0, 2, 0], ["morango", 2, 2, 2, 0], ["morango", 2, 4, 2, 0]],
+ "3_quatro": [["manga", 0, 0, 0, 0], ["rolinho", 0, 3, 0, 0, 5, 6], ["morango", 0, 3, 2, 0],
+  ["rolinho", 1, 0, 0, 0, 0, 5], ["rolinho", 1, 0, 2, 0, 6, 7], ["morango", 1, 2, 2, 0],
+  ["pinguim", 2, 0, 0, 0], ["ovo", 2, 3, 0, 1], ["ovo", 2, 3, 2, 1],
+  ["rolinho", 3, 0, 0, 0, 7, 8], ["morango", 3, 2, 0, 0], ["morango", 3, 4, 0, 0], ["morango", 3, 0, 2, 0], ["morango", 3, 2, 2, 0]],
+ "3_colunas": [["morango", 0, 0, 0, 0], ["morango", 0, 2, 0, 0], ["morango", 0, 0, 2, 0], ["morango", 0, 2, 2, 0], ["rolinho", 0, 1, 4, 1, 0, 4],
+  ["manga", 1, 0, 0, 1], ["rolinho", 1, 0, 3, 1, 4, 8], ["morango", 1, 2, 3, 0], ["morango", 1, 2, 5, 0],
+  ["ovo", 2, 0, 0, 1], ["pinguim", 2, 0, 2, 0], ["ovo", 2, 0, 6, 1]]
 }

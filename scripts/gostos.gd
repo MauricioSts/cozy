@@ -3,7 +3,8 @@ class_name Gostos extends RefCounted
 ## desenhos na geladeira contam. Conta pura sobre as pecas postas: serve ao jogo, ao robo e ao solucionador.
 ## Uma peca e {tipo, c, pos, pw, ph, base, alt, rot, classe} e, nas que se dividem, tambem {ini, fim}. A linha 0 e a do fundo.
 const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas", "predio"], "colunas": ["mandou", "trem", "rosto"],
-	"2_tres": ["mandou", "crocou", "lagartas"], "2_quatro": ["mandou", "crocou", "metade"], "2_colunas": ["mandou", "crocou", "guarda_chuva"]}
+	"2_tres": ["mandou", "crocou", "lagartas"], "2_quatro": ["mandou", "crocou", "metade"], "2_colunas": ["mandou", "crocou", "guarda_chuva"],
+	"3_tres": ["mandou", "fresquinho", "caracois"], "3_quatro": ["mandou", "fresquinho", "ventiladores"], "3_colunas": ["mandou", "fresquinho", "picole"]}
 const FILAS := [[0, 2], [1, 3]] ## na de quatro espacos, os do fundo e os da frente
 const PREDIO := {"estrela": 0, "banana": 1, "iogurte": 2, "polvilho": 3} ## a janela de cada um, como no desenho
 static func da_fase(f: int) -> Array: return DE.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) == str(f) if f > 1 else not "_" in k)
@@ -23,6 +24,10 @@ static func conta(l: String, ps: Array, comps: int, inteira: bool) -> Dictionary
 			"lagartas": q = _lagartas(ps)
 			"metade": if inteira: q = _metade(ps)
 			"guarda_chuva": q = _guarda_chuva(ps)
+			"fresquinho": if inteira: q = _fresquinho(ps)
+			"caracois": q = _caracois(ps)
+			"ventiladores": if inteira: q = _ventiladores(ps, comps)
+			"picole": q = _picole(ps)
 		if not q.is_empty(): r[g] = q
 	return r
 static func _de(ps: Array, tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == tipo and _a_vista(d, ps))
@@ -68,18 +73,20 @@ static func _casas(ps: Array, comps: int) -> Array:
 ## quatro biscoitos em fila, um atras do outro
 static func _trem(ps: Array) -> Array:
 	var l := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "polvilho")
+	return _em_fila(l, 4)
+static func _em_fila(l: Array, n: int) -> Array: ## n iguais, uma atras da outra, ao comprido ou de lado
 	for e in 2:
 		for d: Dictionary in l:
-			var f := _fila([d], l, e)
-			if f.size() == 4: return f
+			var f := _fila([d], l, e, n)
+			if f.size() == n: return f
 	return []
-static func _fila(f: Array, l: Array, e: int) -> Array:
-	if f.size() == 4: return f
+static func _fila(f: Array, l: Array, e: int, n: int) -> Array:
+	if f.size() == n: return f
 	var u: Dictionary = f[-1]
 	for d: Dictionary in l:
 		if d.c == u.c and d.pos[e] - u.pos[e] in [2, 3] and absi(d.pos[1 - e] - u.pos[1 - e]) <= 1:
-			var r := _fila(f + [d], l, e)
-			if r.size() == 4: return r
+			var r := _fila(f + [d], l, e, n)
+			if r.size() == n: return r
 	return []
 ## duas estrelas lado a lado e, logo abaixo, a banana com as pontas para cima
 static func _rosto(ps: Array) -> Array:
@@ -122,4 +129,31 @@ static func _guarda_chuva(ps: Array) -> Array:
 		if s.tipo != "mexerica" or s.fim - s.ini < 3 or s.pw < s.ph: continue
 		for p: Dictionary in ps:
 			if p.tipo == "palitinho" and p.c == s.c and p.ph > p.pw and p.pos.y - s.pos.y - s.ph in [0, 1] and p.pos.x >= s.pos.x and p.pos.x + p.pw <= s.pos.x + s.pw: return [s, p]
+	return []
+# ---------------------------------------------------------------- dia de calor
+static func _fatias(ps: Array) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == "rolinho" and d.fim - d.ini == 1) ## as que tombaram e mostram o caracol
+## o frio so passa para quem encosta: as duas metades do ovo coladas no pinguim
+static func _fresquinho(ps: Array) -> Array:
+	var g := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "pinguim")
+	var o := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "ovo")
+	if g.is_empty() or o.is_empty() or Grade.quentes(ps).size() > 0: return []
+	return g + o
+static func _caracois(ps: Array) -> Array: return _em_fila(_fatias(ps), 3)
+## um ventilador em cada quarto. O do pinguim nao precisa
+static func _ventiladores(ps: Array, comps: int) -> Array:
+	var r: Array = []
+	for c in comps:
+		if ps.any(func(d: Dictionary) -> bool: return d.c == c and d.tipo == "pinguim"): continue
+		var l := _fatias(ps).filter(func(d: Dictionary) -> bool: return d.c == c)
+		if l.is_empty(): return []
+		r.append(l[0])
+	return r
+## quatro morangos num bloco so e, logo abaixo, um pedaco do rolinho em pe: o picole e o palito
+static func _picole(ps: Array) -> Array:
+	var ms := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "morango")
+	for a: Dictionary in ms:
+		var b := ms.filter(func(d: Dictionary) -> bool: return d.c == a.c and d.pos.x - a.pos.x in [0, 2] and d.pos.y - a.pos.y in [0, 2])
+		if b.size() < 4: continue
+		for p: Dictionary in ps:
+			if p.tipo == "rolinho" and p.c == a.c and p.ph > p.pw and p.pos.y - a.pos.y - 4 in [0, 1] and p.pos.x >= a.pos.x and p.pos.x + p.pw <= a.pos.x + 4: return b + [p]
 	return []

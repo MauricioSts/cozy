@@ -36,4 +36,21 @@ Fontes consultadas em 23/12/2026 (lidas pelo resultado de busca, não os documen
 
 Não encontrei orientação da SBP sobre cortar a uva em quatro, nem sobre palito em lancheira. Para uma criança de 5 anos, um nutricionista deve dizer se meia uva basta e se o palito passa.
 
-Fases 3 a 12: ainda não pesquisadas.
+## Fase 3: 6 anos
+| Alimento | Entra porque | Cuidado aplicado no jogo |
+|---|---|---|
+| Ovo cozido | o manual da SBP põe ovo entre as proteínas do lanche da escola | é perecível: por isso o gelo na lancheira, e a regra da fase |
+| Gelo reutilizável | o mesmo manual sugere lancheira térmica com barra de gelo ou gelo em gel, para o que precisa de frio | é o pinguim, que ocupa lugar como qualquer peça |
+| Panqueca caseira | há receitas de panqueca de banana com aveia no manual | massa dourada de banana |
+| Geleia de goiaba | geleia de frutas aparece entre os tipos de lanche; bolo com recheio e creme aparece entre o que não deve entrar | por isso geleia, e não creme. Creme também pediria gelo |
+| Manga | fruta da época no calor | fruta cortada também é perecível: ela viaja na mesma lancheira gelada |
+| Morango | citado entre as frutas práticas para levar | a criança já tem 6 anos; para menores, cortar |
+| Suco de laranja | bebida natural, espremida na hora | o manual prefere água e fruta inteira, e limita o suco a 175 mL por dia dos quatro aos seis anos. No jogo é uma laranja só, na garrafinha pequena |
+
+Fontes consultadas em 24/12/2026:
+- Sociedade Brasileira de Pediatria, Manual Lanches Saudáveis, 3a ed., 2024, lidas as páginas 33 (suco), 48 e 49 (gelo, ovo, frutas, geleia, o que evitar) e 82 (panqueca de banana): https://www.sbp.com.br/fileadmin/user_upload/24499e-Man_Lanches_Saudaveis-_3a_Ed.pdf
+- USDA, lanche com perecível precisa de fonte de frio; no máximo 2 horas fora dela, 1 hora acima de 32 °C: https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/food-safety-basics/keeping-bag-lunches-safe
+
+Vale a mesma conferência com nutricionista. O serviço americano recomenda duas fontes de frio por lancheira; no jogo há uma.
+
+Fases 4 a 12: ainda não pesquisadas.

@@ -1,11 +1,13 @@
 extends SceneTree
-## godot --headless --path . -s testes/solucionador.gd
+## godot --headless --path . -s testes/solucionador.gd [-- --fase=3 --lancheira=tres]
 ## Confere cada dia em cada lancheira: tem solucao, a comida que se divide faz falta dividir onde deve, e a arrumacao perfeita vale as tres estrelas.
 var al: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/alimentos.json"))
 var perfeitas: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json"))
 func _init() -> void:
 	var ok := true
 	var usados := {}
+	var so := {} # --fase e --lancheira: uma conta por processo, para rodar todas ao mesmo tempo
+	for x in OS.get_cmdline_user_args(): so[x.trim_prefix("--").get_slice("=", 0)] = x.get_slice("=", 1)
 	for a in DirAccess.get_files_at("res://data/fases"):
 		if not a.ends_with(".json"): continue
 		var f: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/" + a))
@@ -14,12 +16,14 @@ func _init() -> void:
 		for x: Array in f.alimentos:
 			if usados.has(x[0]): print("FALHA alimento repetido: ", x[0]); ok = false
 			usados[x[0]] = f.id
-			if al[x[0]].sobra == "": print("FALHA sem sobra: ", x[0]); ok = false
+			if al[x[0]].get("comida", true) and al[x[0]].sobra == "": print("FALHA sem sobra: ", x[0]); ok = false
 			if al[x[0]].has("segmentos"): seg = x[0]
 			elif al[x[0]].altura > 0:
 				for i in int(x[1]): fixas.append(peca(x[0]))
 		var ls: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))
+		if so.get("fase", str(int(f.id))) != str(int(f.id)): continue
 		for nl: String in f.lancheiras:
+			if so.get("lancheira", nl) != nl: continue
 			f["compartimentos"] = ls[nl].compartimentos
 			if not _testa(f, fixas, seg, nl): ok = false
 			if not _agrada(f, seg, Salvo_chave(nl, int(f.id))): ok = false
@@ -29,6 +33,7 @@ static func Salvo_chave(l: String, f: int) -> String: return l if f == 1 else "%
 func forma(tipo: String, n := 0) -> Vector3i:
 	if tipo == "banana": return Grade.forma_banana(n)
 	if tipo == "mexerica": return Grade.forma_gomos(n)
+	if tipo == "rolinho": return Grade.forma_rolo(n)
 	return Vector3i(al[tipo].celulas[0], al[tipo].celulas[1], al[tipo].altura)
 func peca(tipo: String, ini := 0, fim := 0) -> Dictionary:
 	var s := forma(tipo, fim - ini)
@@ -90,7 +95,7 @@ func _frouxa(f: int, nl: String, ps: Array, n: int) -> String:
 	if f == 1:
 		r += vale.call(sem.call("estrela"), ["lua", "janelas", "rosto"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: d.rot += 2 if d.tipo == "banana" else 0), ["rosto"]) # de ponta-cabeca nao sorri
-	else:
+	elif f == 2:
 		r += vale.call(sem.call("mexerica"), ["lagartas", "guarda_chuva"]) # sem ela as duas filas continuam iguais: "metade" nao entra aqui
 		r += vale.call(sem.call("palitinho"), ["guarda_chuva"])
 		var molhada := ps.filter(func(d: Dictionary) -> bool: return d.tipo != "maca") # uma maca em cima de um palitinho
@@ -100,16 +105,29 @@ func _frouxa(f: int, nl: String, ps: Array, n: int) -> String:
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica": d.pos.y += 1 if d.ini == 0 else -1), ["guarda_chuva"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica" and d.ini > 0: d.pos.x += 2), ["lagartas"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "mexerica" and d.ini == 0: d.c = 1), ["metade"])
+	else:
+		r += vale.call(sem.call("pinguim"), ["fresquinho", "ventiladores"]) # sem ele, o quarto dele tambem precisa de ventilador
+		r += vale.call(sem.call("rolinho"), ["caracois", "ventiladores", "picole"])
+		r += vale.call(sem.call("morango"), ["picole"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "ovo" and d.pos.y > 0: d.c = 0; d.pos = Vector2i(3, 6)), ["fresquinho"]) # um dos meios ovos longe
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "rolinho" and d.fim == 7: d.pos.y += 2; d.c = 1), ["caracois"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "rolinho" and d.fim == 8: d.c = 0), ["ventiladores"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "rolinho" and d.ini == 0: d.pos.y = 0), ["picole"])
 	return ", ".join(r)
 func conta(f: Dictionary, ps: Array, maximo: int) -> int:
 	ps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.w * a.h * a.alt * (0.5 if a.classe == Grade.CROCANTE else 1.0) > b.w * b.h * b.alt * (0.5 if b.classe == Grade.CROCANTE else 1.0))
-	return _busca(Grade.new(f), ps, 0, maximo, [0])
-func _busca(g: Grade, ps: Array, i: int, maximo: int, nos: Array) -> int:
+	var g := Grade.new(f)
+	if g.plana:
+		for i in ps.size(): ps[i].id = i
+		return g.arrumacoes(ps, maximo, 400000).size()
+	return _busca(g, ps, 0, maximo, [0], 0)
+func _busca(g: Grade, ps: Array, i: int, maximo: int, nos: Array, desde: int) -> int: # desde: pecas iguais entram em ordem, porque trocar uma pela outra nao e outra arrumacao
 	if i == ps.size(): return 1
 	nos[0] += 1
 	if nos[0] > 60000: return 0
 	var t := 0
 	var d: Dictionary = ps[i]
+	var igual: bool = i + 1 < ps.size() and ps[i + 1].tipo == d.tipo and ps[i + 1].w == d.w and ps[i + 1].h == d.h
 	for c in g.comps.size():
 		for r in 2:
 			if r == 1 and d.w == d.h: continue
@@ -119,7 +137,8 @@ func _busca(g: Grade, ps: Array, i: int, maximo: int, nos: Array) -> int:
 				for x in int(g.comps[c].colunas):
 					var b := g.poe(i, c, Vector2i(x, y), w, h, d.alt, d.fragil, d.classe)
 					if b < 0: continue
-					if b + d.alt <= g.max_alt and not g._molharia(d, c, Vector2i(x, y), w, h, b): t += _busca(g, ps, i + 1, maximo - t, nos)
+					var k := b * 100000 + c * 10000 + r * 1000 + y * 20 + x
+					if k >= desde and b + d.alt <= g.max_alt and not g._molharia(d, c, Vector2i(x, y), w, h, b): t += _busca(g, ps, i + 1, maximo - t, nos, k if igual else 0)
 					g.tira(i)
 					if t >= maximo: return t
 	return t

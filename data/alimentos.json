@@ -8,5 +8,11 @@
  "palitinho": {"nome": "Palitinho de uva e queijo", "som": "palitinho", "celulas": [6, 2], "altura": 2, "fragil": false, "classe": 1, "sobra": "palito", "transforma": "espetar"},
  "mexerica": {"nome": "Mexerica", "som": "gomo", "segmentos": 8, "altura": 2, "fragil": false, "classe": 1, "sobra": "sementes", "transforma": "separar"},
  "maca": {"nome": "Maçã seca", "peca": "maca", "som": "maca", "celulas": [2, 2], "altura": 1, "fragil": true, "classe": 2, "sobra": "maca_murcha"},
- "agua_da_moringa": {"nome": "Água da moringa", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
+ "agua_da_moringa": {"nome": "Água da moringa", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"},
+ "ovo": {"nome": "Ovo cozido, em duas metades", "som": "ovo", "celulas": [2, 3], "altura": 2, "fragil": true, "sobra": "gema", "transforma": "descascar"},
+ "manga": {"nome": "Manga ouriço", "som": "manga", "celulas": [3, 4], "altura": 3, "fragil": true, "sobra": "casca_da_manga", "transforma": "virar"},
+ "rolinho": {"nome": "Rolinho de panqueca com geleia de goiaba", "som": "rolinho", "segmentos": 8, "altura": 3, "fragil": false, "sobra": "pontinha_do_rolinho", "transforma": "enrolar"},
+ "morango": {"nome": "Morango", "peca": "morango", "som": "morango", "celulas": [2, 2], "altura": 2, "fragil": true, "sobra": "cabinhos"},
+ "pinguim": {"nome": "Pinguim de gelo", "peca": "pinguim", "som": "pinguim", "celulas": [3, 4], "altura": 2, "fragil": true, "comida": false, "sobra": ""},
+ "suco_de_laranja": {"nome": "Suco de laranja", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
 }

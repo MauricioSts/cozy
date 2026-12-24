@@ -1,0 +1,11 @@
+{
+ "id": 3, "idade": 6, "titulo": "Dia de calor", "roteiro": "etapas_calor", "conquista": "DIA_DE_CALOR",
+ "altura_max": 3, "empilha": false,
+ "lancheiras": ["tres", "quatro", "colunas"],
+ "alimentos": [["ovo", 2], ["manga", 1], ["rolinho", 1], ["morango", 6], ["pinguim", 1], ["suco_de_laranja", 1]],
+ "transformacao_principal": "rolinho",
+ "precisa_dividir": ["quatro"],
+ "volta": {"inesperado": "feijao_no_algodao", "objeto": "cartao"},
+ "sujeira": "calda de manga", "janela": "dia_de_calor",
+ "novidades": ["casca que racha", "avesso", "enrolar e fatiar", "espremer", "perto do frio"]
+}
