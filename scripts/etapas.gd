@@ -490,8 +490,8 @@ func solta_travas() -> void: ## puxar com a unha, como na vida real, ou so clica
 			var dt: float = await quadro
 			preso += dt
 			if not m.segura and not clique:
-				if preso > 0.6 or m.pos.distance_to(p0) > 14.0: break
-				clique = true # apertou e soltou no lugar
+				if m.pos.distance_to(p0) > 14.0: break
+				clique = true # apertou e soltou no lugar, depressa ou devagar
 			var alvo := 1.02 if clique else clampf((m.plano(0.6).z - z0) / 1.7, 0.0, 1.0) + preso * 0.12
 			var a := x
 			x = lerpf(a, minf(alvo, 1.02), 1.0 - exp(-dt * 12.0))
@@ -2409,7 +2409,7 @@ func fim() -> void:
 	if j.arg.has("robo") and not j.arg.has("menu"):
 		print("ROBO TERMINOU A FASE")
 		if not OS.has_feature("web"): await espera(3.0); get_tree().quit(0); return
-	await j.hud.escolhe_dia()
+	await j.hud.boa_noite()
 # ---------------------------------------------------------------- retomar de uma etapa salva
 func refaz() -> void: ## tudo o que se prepara de manha, ja pronto sobre o balcao
 	bolachas()

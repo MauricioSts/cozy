@@ -584,6 +584,7 @@ func ambiente(q: int) -> void:
 const ESPERA := Vector3(-6.1, 0, -1.6) ## o vidro lavado espera a tarde ao lado da lancheira
 const JANELA := Vector3(-2.0, 0, -6.0) ## e, com o feijao, espera a noite embaixo da janela
 const PEITORIL := Vector3(-2.5, 4.0, -7.28)
+const PONTAS := Vector2(-3.5, 3.8) ## ate onde o vidro vai no peitoril: mais para la, a plaquinha entraria na cortina ou o vidro, na planta
 func ela_foi() -> void:
 	super()
 	for n: Node3D in [j.casa.capa, j.casa.galocha]: n.visible = false # o chapeu e o chinelo foram com ela
@@ -693,8 +694,10 @@ func antes_da_luz() -> void:
 			var dt: float = await quadro
 			var q := m.plano_z(-6.4)
 			var sobe := smoothstep(PEITORIL.y - 0.1, PEITORIL.y + 0.35, vidro.position.y) # sobe pela frente do peitoril e so entao passa por cima
-			var x := clampf(q.x, -5.6, 4.2)
-			if sobe > 0.0 and absf(x - bx) < 2.0: x = bx + 2.0 * (1.0 if vidro.position.x > bx and bx < 2.2 or bx < -3.6 else -1.0)
+			var x := clampf(q.x, PONTAS.x, PONTAS.y)
+			if sobe > 0.0 and absf(x - bx) < 2.0: # ao lado do barco, no lado em que ha lugar
+				var direita := bx + 2.0 <= PONTAS.y and (vidro.position.x > bx or bx - 2.0 < PONTAS.x)
+				x = bx + (2.0 if direita else -2.0)
 			var al := Vector3(x, clampf(q.y - 1.0, 0.0, 9.0), lerpf(-5.40, PEITORIL.z, sobe))
 			var p := vidro.position.lerp(al, 1.0 - exp(-dt * 13.0))
 			if p.z - meia < -6.35: p.y = maxf(p.y, PEITORIL.y)
@@ -718,7 +721,7 @@ func suja_lancheira(calma: bool) -> void: # hoje a sujeira e calda de manga
 		var s := n.material_override as ShaderMaterial
 		for k: Array in [["mancha_a", Vector3(1.0, 0.83, 0.36)], ["mancha_b", Vector3(0.98, 0.66, 0.16)], ["crosta_a", Vector3(0.96, 0.72, 0.24)], ["crosta_b", Vector3(0.86, 0.52, 0.12)], ["crosta_c", Vector3(0.62, 0.33, 0.08)]]: s.set_shader_parameter(k[0], k[1])
 	await super(calma)
-func restos(_calma: bool) -> Array: ## ovo que ficou perto do gelo ela comeu; o que passou calor voltou inteiro, suando
+func restos(calma: bool) -> Array: ## ovo que ficou perto do gelo ela comeu; o que passou calor voltou inteiro, suando
 	var dentro := j.cx.global_transform.affine_inverse()
 	var quentes: Array = Grade.quentes(pecas).map(func(d: Dictionary) -> int: return d.id)
 	var onde_foi := func(d: Dictionary) -> Vector3: var p: Vector3 = dentro * mundo(d); return Vector3(p.x, 0.22, p.z)
@@ -742,10 +745,13 @@ func restos(_calma: bool) -> Array: ## ovo que ficou perto do gelo ela comeu; o 
 		if e.material_override is ShaderMaterial: (e.material_override as ShaderMaterial).set_shader_parameter("suor", 1.0)
 	var ro: Array = de.rolinho.duplicate()
 	ro.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.tam > b.tam)
+	if calma: await quadro
 	var po := Rolinho.new(6, 7, false, true) # a ultima fatia, com uma mordida
 	j.cx.add_child(po); po.position = ro[0].p + Vector3(0.05, 0, 0.1); po.rotation.y = 0.7; s.append(po); po.set_meta("lembra", "L_SOBRA_ROLINHO")
-	feijao = Feijao.new(1, Salvo.le_imagem(nome_bilhete()))
+	if calma: await quadro
+	feijao = Feijao.new(1, Salvo.le_imagem(nome_bilhete()), not calma)
 	j.cx.add_child(feijao)
+	if calma: await feijao.escreve(quadro)
 	var duros: Array = [pinguim] + s
 	var c := canto_livre(duros, Feijao.MEIA, pinguim.position)
 	if c.folga < 0.0: s.erase(po); duros.erase(po); po.queue_free(); c = canto_livre(duros, Feijao.MEIA, pinguim.position) # nao sobrou canto: ela comeu a fatia toda
@@ -798,4 +804,8 @@ func arruma(n: int) -> void:
 		_vidro_espera()
 		pinguim.queue_free(); pinguim = null
 func sem_corpo() -> Array: return []
-func aquece() -> Array[Callable]: return [func() -> Node3D: return Rolinho.new(0, Rolinho.N, true), func() -> Node3D: return Rolinho.new(), func() -> Node3D: return Ovo.new(), func() -> Node3D: return Manga.new([], true), func() -> Node3D: return Vidro.new(1.0, Feijao.new()), Carga._com.bind("encaixe", "travessa"), func() -> Node3D: return Papelaria.cartao(j.cartoes.resposta())]
+func relevos() -> void: ## contas feitas ainda na tela de abertura
+	super()
+	var o := Ovo.meia() # o corpo da metade leva setenta milissegundos para calcular: feito so no corte, ele engasgava a tela
+	Fisica._formas(o); o.free()
+func aquece() -> Array[Callable]: return [func() -> Node3D: return Rolinho.new(0, Rolinho.N, true), func() -> Node3D: return Rolinho.new(), func() -> Node3D: var o := Ovo.new(); o.em_placas(); return o, func() -> Node3D: return Manga.new([], true), func() -> Node3D: return Vidro.new(1.0, Feijao.new()), Carga._com.bind("encaixe", "travessa"), func() -> Node3D: return Papelaria.cartao(j.cartoes.resposta())]

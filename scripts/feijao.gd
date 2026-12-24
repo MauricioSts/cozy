@@ -14,7 +14,8 @@ const TRACOS := { ## letra -> riscos, em coordenadas de 0 a 1; o J dela sai vira
 var placa := Node3D.new() ## gira em volta de onde o palito entra no algodao
 var _im: Image
 var _t: ImageTexture
-func _init(estagio := 1, im: Image = null) -> void:
+var _nome := "" ## o que ja esta escrito
+func _init(estagio := 1, im: Image = null, escrito := true) -> void:
 	for n: String in ["algodao", "broto%d" % clampi(estagio, 1, 3)]:
 		var o := Pecas.criar(n)
 		o.set_meta("sem_corpo", true)
@@ -34,17 +35,20 @@ func _init(estagio := 1, im: Image = null) -> void:
 	f.rotation.x = PI / 2
 	f.position = Vector3(0.0, HASTE + PAPEL * 0.46, 0.045)
 	placa.add_child(f)
-	_escreve()
+	if escrito: escreve()
 	deita(0.0)
 	set_meta("barra", "bola"); set_meta("som", "papel"); set_meta("lembra", "L_FEIJAO")
 func _notification(o_que: int) -> void: # trocou a lingua no meio do dia: o nome e outro
-	if o_que == NOTIFICATION_TRANSLATION_CHANGED and _t: _escreve()
-func _escreve() -> void:
-	var im := _im.duplicate() as Image
+	if o_que == NOTIFICATION_TRANSLATION_CHANGED and _nome != "": escreve()
+func escreve(pausa := Signal()) -> void: ## com um sinal de quadro, uma letra por vez: todas juntas engasgariam a tela
 	var nome := tr("NOME_FEIJAO")
+	if nome == _nome: return
+	_nome = nome
+	var im := _im.duplicate() as Image
 	var cor := Color(0.24, 0.15, 0.42)
 	var l := 512.0 / (nome.length() + 0.55)
 	for i in nome.length():
+		if not pausa.is_null(): await pausa
 		var o := Vector2(l * (i + 0.36), 190.0 + [6.0, -14.0, 10.0, -4.0][i % 4]) # letra de quem esta aprendendo: cada uma na sua altura
 		var t := Vector2(l * 0.74, 190.0 + [0.0, -26.0, 12.0, -14.0][i % 4])
 		var g: float = [-0.05, 0.07, -0.03, 0.09][i % 4]

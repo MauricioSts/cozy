@@ -67,7 +67,7 @@ SECA,Seque com o pano,Dry it with the cloth
 ESCORRE,Coloque no escorredor,Set it on the rack
 LUZ,Puxe a cordinha da luz,Pull the light cord
 FIM,Fim do dia,End of the day
-DE_NOVO,Jogar de novo,Play again
+DE_NOVO,Este dia de novo,This day again
 PRONTO,Pronto,Done
 DESFAZ_CORTE,Desfazer corte,Undo cut
 OPCOES,Opções,Options
@@ -87,7 +87,9 @@ DIA_2,Dia de chuva,Rainy day
 TROCA_DIA,O dia de hoje ainda não acabou. Trocar agora começa outro do zero.,Today isn't over yet. Switching now starts another day from scratch.
 TROCAR,Trocar mesmo assim,Switch anyway
 VOLTAR,Voltar,Back
-OUTRA,Amanhã tem mais. Qual lancheira vai?,More tomorrow. Which lunchbox?
+OUTRA,Amanhã tem mais.,More tomorrow.
+LEMBRANCA,Uma lembrança para sonhar: %s,A memory to dream of: %s
+ATE_AMANHA,Até amanhã,See you tomorrow
 TRES,Três espaços,Three spaces
 QUATRO,Quatro espaços,Four spaces
 COLUNAS,Colunas estreitas,Narrow columns

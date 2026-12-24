@@ -10,7 +10,7 @@ uniform float brisa = 1.0;
 varying float prega;
 void vertex() {
 	float y = UV.y; float x = UV.x * 38.0; float q = 0.20 + 0.16 * y;
-	float s = brisa * y * y * (0.16 * sin(TIME * 0.7 + UV.x * 2.0) + 0.08 * sin(TIME * 1.7 + UV.x * 5.0));
+	float s = brisa * y * y * (0.16 + 0.10 * sin(TIME * 0.7 + UV.x * 2.0) + 0.06 * sin(TIME * 1.7 + UV.x * 5.0)); // so enche para dentro da cozinha: para tras fica o trinco da janela
 	prega = sin(x + 0.6 * sin(y * 3.0)); VERTEX.z += q * prega + s; VERTEX.x += s * 0.5;
 	float d = q * cos(x + 0.6 * sin(y * 3.0)) * 38.0 / 3.6; NORMAL = normalize(vec3(-d * 0.45, 0.0, 1.0)); TANGENT = normalize(vec3(1.0, 0.0, d * 0.45)); BINORMAL = vec3(0, -1, 0);
 }

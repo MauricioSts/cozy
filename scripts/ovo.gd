@@ -90,10 +90,14 @@ func em_placas() -> void: ## troca a casca pelas tres placas e acende o que ha p
 		_corpo.add_child(x); metades.append(x); x.visible = false
 	inteiro = MeshInstance3D.new()
 	inteiro.mesh = _ovo(); inteiro.scale = Vector3.ONE * (FACE + 0.002) / RAIO
-	var b := Pecas.fosco(Color(0.945, 0.905, 0.845), 0.30)
-	b.metallic_specular = 0.45; b.backlight_enabled = true; b.backlight = Color(0.24, 0.21, 0.16); b.rim_enabled = true; b.rim = 0.10; b.rim_tint = 0.6
-	inteiro.material_override = b
+	inteiro.material_override = _clara()
 	_corpo.add_child(inteiro)
+static var _liso: StandardMaterial3D ## fica guardado: solto junto com o ovo, o sombreador dele era desmontado no meio do gesto, e a tela engasgava
+static func _clara() -> StandardMaterial3D:
+	if _liso: return _liso
+	_liso = Pecas.fosco(Color(0.945, 0.905, 0.845), 0.30)
+	_liso.metallic_specular = 0.45; _liso.backlight_enabled = true; _liso.backlight = Color(0.24, 0.21, 0.16); _liso.rim_enabled = true; _liso.rim = 0.10; _liso.rim_tint = 0.6
+	return _liso
 func parte() -> void: ## a faca chegou embaixo
 	inteiro.visible = false
 	for x in metades: x.visible = true

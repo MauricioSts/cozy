@@ -14,6 +14,7 @@ var parada := 0.0
 var imas: Array[Vector2] = []
 var _ant := Vector2.ZERO
 var _p := false
+var _toque := false ## apertou desde o ultimo quadro, mesmo que ja tenha soltado: num touchpad ou num computador lento o toque inteiro cabe entre dois quadros
 var _bruto := false
 func _input(e: InputEvent) -> void:
 	if robo: return
@@ -40,11 +41,13 @@ func _input(e: InputEvent) -> void:
 		var b: bool = e.axis_value > 0.45
 		if b != _bruto: _bruto = b; controle = true; _aciona(b)
 func _notification(q: int) -> void: ## trocar de janela no meio de um gesto solta o objeto
-	if q == NOTIFICATION_APPLICATION_FOCUS_OUT and not robo: _p = false; _bruto = false
+	if q == NOTIFICATION_APPLICATION_FOCUS_OUT and not robo: _p = false; _bruto = false; _toque = false
 func _aciona(b: bool) -> void:
 	if Salvo.op("clicar"):
 		if b: _p = not _p
-	else: _p = b
+	else:
+		_p = b
+		if b: _toque = true
 func larga() -> void: ## o gesto acabou no clique: em "clicar para pegar e soltar", o proximo clique ja e outro gesto
 	if Salvo.op("clicar"): _p = false
 ## chamado pelo jogo no comeco de cada quadro
@@ -62,9 +65,11 @@ func atualiza(dt: float) -> void:
 		for i in imas:
 			if i.distance_to(pos) < tam.y * 0.06: pos = pos.lerp(i, 1.0 - exp(-dt * 6.0))
 	pos = pos.clamp(Vector2.ZERO, tam)
-	apertou = _p and not segura
-	soltou = segura and not _p
-	segura = _p
+	var p := _p or _toque
+	_toque = false
+	apertou = p and not segura
+	soltou = segura and not p
+	segura = p
 	vel = vel.lerp((pos - _ant) / tam.y / maxf(dt, 0.001), 1.0 - exp(-dt * 25.0))
 	_ant = pos
 	parada += dt

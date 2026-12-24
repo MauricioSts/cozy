@@ -155,7 +155,7 @@ func _monta_menu(r: Control) -> void:
 	t.text = tr("TEXTO"); t.button_pressed = Salvo.op("texto") > 1.0
 	t.toggled.connect(func(x: bool) -> void: Salvo.muda("texto", 1.35 if x else 1.0); recarrega())
 	v.add_child(t)
-	for x: Array in [["LINGUA", func() -> void: Salvo.muda("lingua", "en" if TranslationServer.get_locale().begins_with("pt") else "pt_BR"); TranslationServer.set_locale(Salvo.op("lingua")); recarrega()], ["DIAS", func() -> void: _menu.visible = false; escolhe_dia(true)], ["RECOMECA", func() -> void: Salvo.zera_fase(); recarrega()], ["VOLTAR", func() -> void: _menu.visible = false]]:
+	for x: Array in [["LINGUA", func() -> void: Salvo.muda("lingua", "en" if TranslationServer.get_locale().begins_with("pt") else "pt_BR"); TranslationServer.set_locale(Salvo.op("lingua")); recarrega()], ["DIAS", func() -> void: _menu.visible = false; escolhe_dia()], ["RECOMECA", func() -> void: Salvo.zera_fase(); recarrega()], ["VOLTAR", func() -> void: _menu.visible = false]]:
 		var b := Button.new()
 		b.text = tr(x[0]); b.pressed.connect(x[1])
 		v.add_child(b)
@@ -207,19 +207,52 @@ func mostra(chave: String, itens: Array = []) -> void: ## itens = nomes que entr
 	if chave == "": return
 	t.tween_callback(func() -> void: _txt.text = tr(chave) if itens.is_empty() else tr(chave) % ", ".join(itens.map(func(x: String) -> String: return tr(x))); dica.reset_size())
 	t.tween_property(dica, "modulate:a", 1.0, 0.25)
-## que dia vem agora, e com qual lancheira, da mais folgada a mais apertada. Pelas opcoes (volta), da para desistir
 var _dias: PanelContainer
-func escolhe_dia(volta := false) -> void:
-	if _dias: return
-	var ls: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))
-	_dias = PanelContainer.new()
-	_dias.add_theme_stylebox_override("panel", _papel(Color(1, 0.965, 0.89)))
+var _noite: PanelContainer
+func _folha(titulo_: String) -> VBoxContainer: ## um papel claro no pe da tela, com um titulo; devolve onde por o resto
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", _papel(Color(1, 0.965, 0.89)))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
-	_dias.add_child(v)
+	p.add_child(v)
 	var t := Label.new()
-	t.text = tr("DIAS" if volta else "OUTRA"); t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.text = titulo_; t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(t)
+	return v
+func _abre_folha(v: VBoxContainer) -> PanelContainer:
+	var p := v.get_parent() as PanelContainer
+	dica.get_parent().add_child(p)
+	if _lem_t: _lem_t.kill()
+	_lem.hide()
+	p.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 34)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH; p.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	return p
+func _botao(chave: String, ao_tocar: Callable) -> Button:
+	var b := Button.new()
+	b.text = tr(chave); b.focus_mode = Control.FOCUS_NONE; b.pressed.connect(ao_tocar)
+	return b
+## o fim do dia: as estrelas de hoje e ate amanha. O dia seguinte e a lancheira dele vem sozinhos; quem quiser outro acha em "Escolher o dia"
+func boa_noite() -> void:
+	var f := int(j.fase.id)
+	var a := Salvo.amanha(f)
+	var v := _folha(tr("LEMBRANCA") % tr("DIA_%d" % a) if Salvo.ja_viveu(a) else tr("OUTRA"))
+	var n := Salvo.estrelas(j.cartoes.qual()).size()
+	v.add_child(_estrelas(n))
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 14)
+	v.add_child(h)
+	var vai := [0, ""] # dia e lancheira; sem lancheira, a que vier
+	if n < 3: h.add_child(_botao("DE_NOVO", func() -> void: vai[1] = str(j.arg.get("lancheira", Salvo.dados.get("lancheira", "tres"))); vai[0] = f))
+	h.add_child(_botao("ATE_AMANHA", func() -> void: vai[0] = a))
+	_noite = _abre_folha(v)
+	while vai[0] == 0: await get_tree().process_frame
+	Salvo.amanhece(vai[0], vai[1])
+	recarrega()
+## todos os dias e todas as lancheiras, com as estrelas de cada uma: para quem quer voltar a um deles
+func escolhe_dia() -> void:
+	if _dias: return
+	var ls: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))
+	var v := _folha(tr("DIAS"))
 	var abas := HBoxContainer.new()
 	abas.alignment = BoxContainer.ALIGNMENT_CENTER; abas.add_theme_constant_override("separation", 14)
 	v.add_child(abas)
@@ -231,39 +264,29 @@ func escolhe_dia(volta := false) -> void:
 		r[0] = f
 		for b: Button in abas.get_children(): b.modulate.a = 1.0 if b.get_meta("dia") == f else 0.55
 		for x in h.get_children(): h.remove_child(x); x.queue_free()
-		for n: String in (JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/fase_%02d.json" % f)) as Dictionary).lancheiras: h.add_child(_opcao(ls[n], Salvo.estrelas(Salvo.chave(n, f)).size(), func() -> void: r[1] = n))
+		for n: String in ls: h.add_child(_opcao(ls[n], Salvo.estrelas(Salvo.chave(n, f)).size(), func() -> void: r[1] = n))
 	for f in range(1, Salvo.FASES + 1):
-		var b := Button.new()
-		b.text = tr("DIA_%d" % f); b.focus_mode = Control.FOCUS_NONE; b.set_meta("dia", f)
-		b.pressed.connect(func() -> void: abre.call(f))
+		var b := _botao("DIA_%d" % f, func() -> void: abre.call(f))
+		b.set_meta("dia", f)
 		abas.add_child(b)
-	var amanha := mini(int(j.fase.id) + 1, Salvo.FASES)
-	abre.call(amanha if not volta and not Salvo.ja_viveu(amanha) else int(j.fase.id)) # um dia novo vem na frente
+	abre.call(int(j.fase.id))
 	var sai := [false]
-	if volta:
-		var b := Button.new()
-		b.text = tr("VOLTAR"); b.focus_mode = Control.FOCUS_NONE; b.pressed.connect(func() -> void: sai[0] = true)
-		v.add_child(b)
-	dica.get_parent().add_child(_dias)
-	if _lem_t: _lem_t.kill()
-	_lem.hide()
-	_dias.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 34)
-	_dias.grow_horizontal = Control.GROW_DIRECTION_BOTH; _dias.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	v.add_child(_botao("VOLTAR", func() -> void: sai[0] = true))
+	if _noite: _noite.hide()
+	_dias = _abre_folha(v)
 	while r[1] == "" and not sai[0]: await get_tree().process_frame
-	if r[1] != "" and volta and int(Salvo.dados.etapa) > 0: # ha um dia pela metade: trocar joga fora
+	if r[1] != "" and int(Salvo.dados.etapa) in range(1, 12): # ha um dia pela metade: trocar joga fora
 		for x: Control in [abas, h]: x.visible = false
-		t.text = tr("TROCA_DIA")
-		var b := Button.new()
-		b.text = tr("TROCAR"); b.focus_mode = Control.FOCUS_NONE
+		(v.get_child(0) as Label).text = tr("TROCA_DIA")
 		var ok := [false]
-		b.pressed.connect(func() -> void: ok[0] = true)
+		var b := _botao("TROCAR", func() -> void: ok[0] = true)
 		v.add_child(b); v.move_child(b, 1)
 		while not ok[0] and not sai[0]: await get_tree().process_frame
 	_dias.queue_free(); _dias = null
-	if sai[0]: return
-	Salvo.zera_fase()
-	Salvo.dados.fase = r[0]; Salvo.dados.lancheira = r[1]
-	Salvo.grava()
+	if sai[0]:
+		if _noite: _noite.show()
+		return
+	Salvo.amanhece(r[0], r[1])
 	recarrega()
 func _opcao(l: Dictionary, ganhas: int, ao_tocar: Callable) -> Control: ## a lancheira e, embaixo, as estrelas que ela ja ganhou com esta
 	var b := Button.new()
@@ -274,6 +297,9 @@ func _opcao(l: Dictionary, ganhas: int, ao_tocar: Callable) -> Control: ## a lan
 	var co := VBoxContainer.new()
 	co.add_theme_constant_override("separation", 4)
 	co.add_child(b)
+	co.add_child(_estrelas(ganhas))
+	return co
+func _estrelas(ganhas: int) -> HBoxContainer:
 	var es := HBoxContainer.new()
 	es.alignment = BoxContainer.ALIGNMENT_CENTER; es.add_theme_constant_override("separation", 2)
 	for i in 3:
@@ -282,8 +308,7 @@ func _opcao(l: Dictionary, ganhas: int, ao_tocar: Callable) -> Control: ## a lan
 		e.expand_mode = TextureRect.EXPAND_IGNORE_SIZE; e.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		e.custom_minimum_size = Vector2(46, 46)
 		es.add_child(e)
-	co.add_child(es)
-	return co
+	return es
 func _mini(comps: Array) -> ImageTexture: ## desenho das divisorias
 	var im := Image.create_empty(152, 112, false, Image.FORMAT_RGBA8)
 	im.fill_rect(Rect2i(0, 0, 152, 112), Color(0.40, 0.70, 0.64))

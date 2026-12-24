@@ -14,6 +14,8 @@ func _ready() -> void:
 	if j.arg.has("placa"): _placa(); return
 	if j.arg.has("devolve"): _devolve(); return
 	if j.arg.has("menu"): _menu(); return
+	if j.arg.has("clique"): _clique(); return
+	if j.arg.has("noites"): _noites(); return
 	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
@@ -69,18 +71,71 @@ func _devolve() -> void: ## --devolve --etapa=2: erra o encaixe de cada alimento
 					if not viu.has(x.get_slice(" ", 2)): viu[x.get_slice(" ", 2)] = 1; ruim += 1; print("SOBREPOE volta de ", d.tipo, " vao ", snappedf(k.x, 0.1), ",", snappedf(k.z, 0.1), ": ", x, " em ", j.fis.onde.snappedf(0.1))
 			n += 1
 	print("ROBO TERMINOU devolve: ", n, " voltas, ", ruim, " cruzamentos, pior escolha de caminho em ms ", custo); get_tree().quit(1 if ruim > 0 else 0)
-func _menu() -> void: ## --menu [--fotos=pasta]: vai direto ao fim do dia e escolhe a lancheira de amanha
+func _clique() -> void: ## --clique: eventos de mouse de verdade. O toque que comeca e acaba no mesmo quadro (touchpad, computador lento) e o que demora parado tambem abrem a trava
+	while j.guia.is_empty() or j.camera_anda(): await q()
+	j.mao.robo = false
+	var ruim := 0
+	for k in 2:
+		var p := j.na_tela(j.etapas.meio_de(j.travas[k]))
+		var e := InputEventMouseMotion.new()
+		e.position = p; get_viewport().push_input(e, true)
+		await q(); await q()
+		for b: bool in [true, false]:
+			var c := InputEventMouseButton.new()
+			c.button_index = MOUSE_BUTTON_LEFT; c.pressed = b; c.position = p
+			get_viewport().push_input(c, true)
+			if b and k == 1: await get_tree().create_timer(1.2).timeout
+		var t := 0.0
+		while t < 1.5 and not j.travas[k].solta: t += await q()
+		if not j.travas[k].solta: ruim += 1; print("FALHA a trava ", k, " nao abriu com o toque ", ["rapido", "demorado"][k])
+	print("ROBO TERMINOU clique: ", ruim, " perdidos"); get_tree().quit(1 if ruim > 0 else 0)
+func _menu() -> void: ## --menu [--fotos=pasta]: vai direto ao fim do dia, abre e fecha a escolha dos dias, e segue para amanha
+	if _voltas > 0: # amanheceu
+		print("ROBO TERMINOU menu: amanheceu no dia ", int(Salvo.dados.fase), " com a lancheira ", Salvo.dados.lancheira, ", etapa ", int(Salvo.dados.etapa)); get_tree().quit(0)
+		return
 	await get_tree().create_timer(1.0).timeout
 	j.hora(1.0); j.olha(Vector3(0.0, 9.4, 14.0), Vector3(-1.0, 7.9, -8), 47.0, 0.0)
 	j.etapas.fim()
 	await get_tree().create_timer(1.5).timeout
-	if j.arg.has("fotos"):
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_jpg("%s/menu.jpg" % j.arg.fotos, 0.9)
-	var l: Array = []
+	await _retrato("menu")
+	var noite := _botoes()
+	j.hud.escolhe_dia()
+	await get_tree().create_timer(0.5).timeout
+	await _retrato("dias")
+	var dias := _botoes()
+	print("ROBO noite ", noite, " | dias ", dias)
+	_toca_botao("VOLTAR")
+	await get_tree().create_timer(0.3).timeout
+	if _botoes() != noite or dias.size() < 3 + Salvo.FASES + 1: print("FALHA o fim do dia nao voltou como estava: ", _botoes())
+	_voltas = 1
+	_toca_botao("ATE_AMANHA")
+func _botoes() -> Array: return j.hud.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and b.text.length() > 3).map(func(b: Button) -> String: return b.text)
+func _toca_botao(chave: String) -> void:
 	for b: Button in j.hud.find_children("*", "Button", true, false):
-		if b.is_visible_in_tree() and b.icon: l.append(b.text)
-	print("ROBO TERMINOU menu ", l); get_tree().quit(0 if l.size() >= 3 else 1)
+		if b.is_visible_in_tree() and b.text == tr(chave): b.pressed.emit(); return
+	print("FALHA sem o botao ", chave)
+func _retrato(nome: String) -> void:
+	if not j.arg.has("fotos"): return
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [j.arg.fotos, nome], 0.9)
+func _noites() -> void: ## --noites: que dia e que lancheira vem, noite apos noite, para quem so segue o jogo. Nas primeiras voltas ela ganha uma estrela por dia; depois, todas
+	var antes: Dictionary = Salvo.dados.duplicate(true)
+	Salvo.dados.voltas = {}; Salvo.dados.estrelas = {}; Salvo.dados.fase = 1; Salvo.dados.lancheira = "tres"
+	var l: Array[String] = []
+	var ruim := 0
+	for i in 21:
+		var f := int(Salvo.dados.fase)
+		var k := Salvo.chave(Salvo.dados.lancheira, f)
+		if i < 9 and k in l: ruim += 1; print("FALHA repetiu ", k, " antes de mostrar todas")
+		l.append(k)
+		Salvo.dados.voltas[k] = true
+		Salvo.dados.estrelas[k] = (Gostos.DE[k] as Array).slice(0, 1 if i < 9 else 3)
+		if i == 17 and not range(1, Salvo.FASES + 1).all(func(d: int) -> bool: return Salvo.todas(d)): ruim += 1; print("FALHA sobrou estrela depois de duas voltas")
+		var a := Salvo.amanha(f)
+		Salvo.dados.lancheira = Salvo.vem(a); Salvo.dados.fase = a
+	Salvo.dados = antes
+	print("  ", " ".join(l))
+	print("ROBO TERMINOU noites: ", ruim, " falhas"); get_tree().quit(1 if ruim > 0 else 0)
 func _placa() -> void: ## --placa=vista: quanto custa cada parte da imagem, em ms de placa, com a cena parada
 	var e := j.amb.environment
 	var vp := get_viewport()
@@ -290,9 +345,9 @@ func _pecas() -> void: ## onde esta cada alimento, para entender um robo preso
 var _dito := ""
 var _plano: Array = []
 @onready var _alto: bool = j.arg.has("alto")
-func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, com os lugares de testes/perfeitas.json
+func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, com os lugares de testes/perfeitas.json. --perfeito --longe: os ovos longe do gelo, para ver o que volta (so na de tres espacos do dia 3)
 	var e := j.etapas
-	_plano = (JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json")) as Dictionary)[j.cartoes.qual()]
+	_plano = (JSON.parse_string(FileAccess.get_file_as_string("res://testes/perfeitas.json")) as Dictionary)[j.cartoes.qual() + ("_longe" if j.arg.has("longe") else "")]
 	if _alto: # uma estrela em cima do potinho: a tampa tem de bater nela, voltar e deixar arrumar de novo
 		var po: Array = _plano.filter(func(x: Array) -> bool: return x[0] == "iogurte")[0]
 		var es: Array = _plano.filter(func(x: Array) -> bool: return x[0] == "estrela")[-1]
