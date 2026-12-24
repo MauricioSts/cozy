@@ -234,6 +234,7 @@ func _roda() -> void:
 		parado += dt
 		if parado < 0.25 / v: continue
 		parado = 0.0
+		if g.has("botao") and j.arg.has("trava") and j.hud._chave == "ARRUMOU": g = {"no": j.travas[1], "de": j.etapas.meio_de(j.travas[1])} # --trava: em vez do botao "Pronto", toca direto na trava
 		if g.has("botao"): j.hud.clicou = true; j.guia = {}; continue
 		if g.has("desfaz"): j.etapas.pediu_desfazer = true; j.guia = {}; continue
 		if str(g.get("no")) + str(j.etapa) == str(ult.get("no")) + str(ult.get("e", -1)): tentativas += 1

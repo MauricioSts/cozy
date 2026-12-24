@@ -993,6 +993,9 @@ func arranja() -> void:
 			if (m.desfaz or pediu_desfazer) and not historico.is_empty(): cola(); break
 			if m.apertou and not j.hud.ocupado():
 				n = j.escolhe(l, 0.06)
+				if n == null and fal.is_empty() and j.escolhe(j.travas + [j.tampa_m], 0.12): # tudo dentro: tocar na trava ou na tampa ja diz que esta pronta
+					Som.toca("unha", 0.7); h.clicou = true; m.larga()
+					break
 				if n == null: j.brinca()
 		j.guia = {}
 		pediu_desfazer = false

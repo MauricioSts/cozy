@@ -29,6 +29,7 @@
 | `--forca_cruzado` | põe um objeto dentro do outro, para provar que o fiscal de colisão enxerga |
 | `--ordem=banana,iogurte,batata,coco` | ordem do preparo; com `pote,tampa,base`, a ordem da lavagem |
 | `--perfeito` | arruma do jeito de que ela gosta e ganha as três estrelas |
+| `--trava` | em vez do botão "Pronto", toca direto na trava |
 | `--alto` | põe uma estrela em cima do potinho: a tampa bate, volta e deixa arrumar de novo |
 | `--abertura` `--visita` `--menu` | vê o cartão do começo; abre a geladeira no meio da fase; vai direto ao menu do fim do dia |
 | `--lugares --etapa=1` | confere que cada coisa da bancada cabe de volta onde estava |
@@ -61,7 +62,7 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 8. Três lancheiras por fase (`data/lancheiras.json`), escolhidas ao fim da fase. O solucionador testa todas.
 9. Quem prepara a lancheira é a mãe. A menina não aparece: ela é conhecida pelos cartões de giz de cera que prende na geladeira, pelas frases que surgem ao tocar nas coisas da casa (`L_*` em `i18n/textos.csv`) e pelo bilhete da mãe, que volta grudado na mochila.
 10. **Três estrelas por lancheira, sem dizer a regra.** Uma vem por mandar a lancheira completa. As outras duas são gostos escondidos: o desenho do dia, na geladeira, mostra o que ela imagina (uma lua entre estrelas, um trem, um prédio) e o jogador descobre como montar aquilo com a comida. Quando acerta, as peças certas brilham uma vez. Na volta, ela cola as estrelas no cartão e conta do que gostou. Com as nove, aparece o último cartão. As regras estão em `gostos.gd`, e nenhum texto do jogo as entrega.
-11. **Ordem livre** onde a ordem não importa: o que preparar primeiro, onde pôr cada comida, quando dar a lancheira por pronta (botão "Pronto") e qual peça lavar primeiro. A geladeira pode ser vista a qualquer momento durante essas escolhas. O jogo guarda a arrumação do jogador, e não uma pronta.
+11. **Ordem livre** onde a ordem não importa: o que preparar primeiro, onde pôr cada comida, quando dar a lancheira por pronta (botão "Pronto", ou um toque na trava) e qual peça lavar primeiro. A geladeira pode ser vista a qualquer momento durante essas escolhas. O jogo guarda a arrumação do jogador, e não uma pronta.
 12. **Travas por clique.** Fechar é clicar nas duas travas: a tampa desce sozinha e três riscos marcam cada clique. Baixar a tampa com a mão e puxar a trava para abrir continuam valendo.
 13. **Água só depois do sabão.** A cuba fica seca enquanto a esponja passa. Depois do enxágue a peça sobe, despeja a água no ar e vai para o escorredor sem afundar de novo.
 
