@@ -98,6 +98,16 @@ static func _clara() -> StandardMaterial3D:
 	_liso = Pecas.fosco(Color(0.945, 0.905, 0.845), 0.30)
 	_liso.metallic_specular = 0.45; _liso.backlight_enabled = true; _liso.backlight = Color(0.24, 0.21, 0.16); _liso.rim_enabled = true; _liso.rim = 0.10; _liso.rim_tint = 0.6
 	return _liso
+static func corpo_da_placa(k: float, i: int) -> Shape3D: ## a placa i solta, k vezes o tamanho dela: comprida e curva, um cilindro deixaria as pontas furarem a tigela
+	var l := PackedVector3Array()
+	for a in 7:
+		var x := PI * (0.05 + 0.15 * a)
+		for f in 5:
+			var g := atan2(rumo(i).x, rumo(i).y) + (f - 2) * 0.5 * (PI / 3 + 0.14)
+			l.append(Vector3(_r(x) * sin(g), _r(x) * cos(g), MEIO * cos(x)) * k)
+	var c := ConvexPolygonShape3D.new()
+	c.points = l
+	return c
 func parte() -> void: ## a faca chegou embaixo
 	inteiro.visible = false
 	for x in metades: x.visible = true

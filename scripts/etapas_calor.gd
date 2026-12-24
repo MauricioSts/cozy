@@ -257,7 +257,7 @@ func _placa(o: Ovo, i: int) -> void:
 	Som.toca("solta_casca", 0.8, 1.25); m.treme(0.3, 0.04)
 	var b := p.global_transform
 	p.reparent(j); p.global_transform = b
-	no_lixo(p) # nao espera: a mao ja esta na proxima
+	no_lixo(p, Ovo.corpo_da_placa.bind(i)) # nao espera: a mao ja esta na proxima
 func _abre_ovo(o: Ovo) -> void:
 	await _rola_ate(o, PI * roundf(o.gira / PI), 0.25)
 	mesa.erase("ovo")
@@ -583,7 +583,6 @@ func ambiente(q: int) -> void:
 	else: Som.laco("cigarra", 0.12); Som.laco("noite", 0.18)
 const ESPERA := Vector3(-6.1, 0, -1.6) ## o vidro lavado espera a tarde ao lado da lancheira
 const JANELA := Vector3(-2.0, 0, -6.0) ## e, com o feijao, espera a noite embaixo da janela
-const PEITORIL := Vector3(-2.5, 4.0, -7.28)
 const PONTAS := Vector2(-3.5, 3.8) ## ate onde o vidro vai no peitoril: mais para la, a plaquinha entraria na cortina ou o vidro, na planta
 func ela_foi() -> void:
 	super()
@@ -678,43 +677,13 @@ func _guarda_pinguim() -> void: ## mole, de cachecol: ele volta para o congelado
 	pinguim.queue_free(); pinguim = null
 	j.hud.mostra("")
 	await espera(0.4)
-## a ultima coisa do dia: o vidro ganha um lugar no peitoril, onde a mao quiser, sem empurrar o barco
+## a ultima coisa do dia: o vidro ganha um lugar no peitoril, sem empurrar o barco
 func antes_da_luz() -> void:
-	j.fis.tira(vidro)
 	j.hud.mostra("FEIJAO_JANELA")
-	var meia := 0.93
-	var bx := float(Salvo.dados.get("barco_x", -2.5)) if Salvo.dados.get("barco", false) else 99.0
-	var alvo := PEITORIL.x if absf(PEITORIL.x - bx) > 2.0 else bx + 2.1 if bx < 1.0 else bx - 2.1
-	while true:
-		guia(vidro, vidro.position + Vector3(0, 1.0, 0), Vector3(alvo, PEITORIL.y + 1.9, PEITORIL.z))
-		await pega([vidro], 0.4)
-		Som.toca("toque_plastico", 0.6)
-		m.treme(0.12, 0.03)
-		while m.segura:
-			var dt: float = await quadro
-			var q := m.plano_z(-6.4)
-			var sobe := smoothstep(PEITORIL.y - 0.1, PEITORIL.y + 0.35, vidro.position.y) # sobe pela frente do peitoril e so entao passa por cima
-			var x := clampf(q.x, PONTAS.x, PONTAS.y)
-			if sobe > 0.0 and absf(x - bx) < 2.0: # ao lado do barco, no lado em que ha lugar
-				var direita := bx + 2.0 <= PONTAS.y and (vidro.position.x > bx or bx - 2.0 < PONTAS.x)
-				x = bx + (2.0 if direita else -2.0)
-			var al := Vector3(x, clampf(q.y - 1.0, 0.0, 9.0), lerpf(-5.40, PEITORIL.z, sobe))
-			var p := vidro.position.lerp(al, 1.0 - exp(-dt * 13.0))
-			if p.z - meia < -6.35: p.y = maxf(p.y, PEITORIL.y)
-			vidro.rotation.z = lerpf(vidro.rotation.z, clampf((al.x - vidro.position.x) * -0.12, -0.2, 0.2), 1.0 - exp(-dt * 8.0))
-			vidro.position = p
-		if vidro.position.y > PEITORIL.y - 0.4 and m.plano_z(-6.4).y > PEITORIL.y: break
-		arco(vidro, JANELA, 0.5, Vector3(0, 0.15, 0), 0.3)
-		await espera(0.5)
-		Som.toca_em("toque_madeira", j.lado(JANELA), 0.5)
-	j.guia = {}
-	var fim_ := Vector3(vidro.position.x, PEITORIL.y, PEITORIL.z)
-	if vidro.position.y < PEITORIL.y + 0.4: anda(vidro, Vector3(fim_.x, PEITORIL.y + 0.45, -5.40), 0.16); await espera(0.16)
-	arco(vidro, fim_, 0.36, Vector3(0, 0.12, 0), 0.25)
-	await espera(0.36)
-	Som.toca_em("toque_madeira", j.lado(fim_), 0.6, 1.1); Som.toca_em("toque_plastico", j.lado(fim_), 0.4, 1.3)
-	j.hud.mostra("")
-	Salvo.dados.feijao = maxi(1, int(Salvo.dados.feijao)); Salvo.dados.feijao_x = fim_.x; Salvo.grava()
+	Salvo.dados.feijao_x = await no_peitoril(vidro, {"casa": JANELA, "gira": 0.15, "z": -7.28, "frente": -5.32, "meia": 0.93, "alto": 2.6, "pontas": PONTAS,
+		"outro": float(Salvo.dados.get("barco_x", -2.5)) if Salvo.dados.get("barco", false) else 99.0, "alca": 1.0, "mao": 1.0, "pende": 0.12,
+		"pega": [["toque_plastico", 0.6, 1.0]], "volta": [["toque_madeira", 0.5, 1.0]], "pousa": [["toque_madeira", 0.6, 1.1], ["toque_plastico", 0.4, 1.3]]})
+	Salvo.dados.feijao = maxi(1, int(Salvo.dados.feijao)); Salvo.grava()
 	await espera(0.9)
 func suja_lancheira(calma: bool) -> void: # hoje a sujeira e calda de manga
 	for n: MeshInstance3D in [j.base, j.tampa_m]:

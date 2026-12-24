@@ -16,6 +16,7 @@ func _ready() -> void:
 	if j.arg.has("menu"): _menu(); return
 	if j.arg.has("clique"): _clique(); return
 	if j.arg.has("noites"): _noites(); return
+	if j.arg.has("peitoril"): _peitoril(); return
 	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
@@ -26,6 +27,43 @@ func _ready() -> void:
 	if j.arg.has("toca"): _toca()
 	if j.arg.has("visita"): _visita()
 	if j.arg.has("lugares"): _lugares()
+	if j.arg.has("tigela"): _tigela()
+func _tigela() -> void: ## --tigela: o que caiu na composteira, ja parado, fura a parede dela? Confere ponto por ponto da malha, e nao pelo corpo da fisica
+	var b := j.etapas.bowl
+	var fora := PackedFloat32Array() # raio de fora da tigela a cada decimo da altura
+	fora.resize(24)
+	var alto := b.mesh.get_aabb().size.y
+	for p: Vector3 in b.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
+		var k := clampi(int(p.y / alto * 23.0), 0, 23)
+		fora[k] = maxf(fora[k], Vector2(p.x, p.z).length())
+	for k in range(1, 23): # ela so se abre para cima. Onde a malha nao tem ponto do lado de fora, vale a reta entre os vizinhos
+		if fora[k] >= fora[k - 1]: continue
+		var c := range(k + 1, 24).filter(func(x: int) -> bool: return fora[x] >= fora[k - 1])
+		fora[k] = lerpf(fora[k - 1], fora[c[0]], 1.0 / (c[0] - k + 1)) if not c.is_empty() else fora[k - 1]
+	print("ROBO tigela por fora ", Array(fora).map(func(x: float) -> float: return snappedf(x, 0.01)))
+	var pior := {}
+	var onde := {}
+	while is_inside_tree():
+		await get_tree().create_timer(0.7).timeout
+		if not is_inside_tree() or not is_instance_valid(b): return
+		var l: Array = j.fis.c.keys().filter(func(n: Variant) -> bool: return is_instance_valid(n) and (n as Node).has_meta("no_lixo")) + b.get_children()
+		for n: Node3D in l:
+			var parou: bool = onde.has(n) and (onde[n] as Vector3).distance_to(n.global_position) < 0.01
+			onde[n] = n.global_position
+			if not parou: continue
+			var ms: Array = n.find_children("*", "MeshInstance3D", true, false)
+			if n is MeshInstance3D: ms.append(n)
+			for m: MeshInstance3D in ms:
+				if not m.is_visible_in_tree() or m.mesh == null: continue
+				var ps: PackedVector3Array = m.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+				var gr: Variant = (m.material_override as ShaderMaterial).get_shader_parameter("grupo") if m.material_override is ShaderMaterial else null
+				var t := b.global_transform.affine_inverse() * m.global_transform
+				for i in range(0, ps.size(), maxi(1, ps.size() / 900)):
+					if gr != null and absf(angle_difference(atan2(ps[i].x, ps[i].y), atan2(Ovo.rumo(gr).x, Ovo.rumo(gr).y))) > PI / 3: continue
+					var p := t * ps[i]
+					var d := -p.y if p.y < 0.0 else 0.0 if p.y > alto else Vector2(p.x, p.z).length() - fora[clampi(int(p.y / alto * 23.0), 0, 23)]
+					var nome := "%s (%s)" % [n.name, n.get_meta("tipo", "")]
+					if d > pior.get(nome, 0.02): pior[nome] = d; print("FURA a tigela na etapa ", j.etapa + 1, ": ", nome, " ", snappedf(d, 0.01), " na altura ", snappedf(p.y, 0.01), " ", m.mesh.resource_name)
 func _lugares() -> void: ## --lugares: cada coisa da bancada cabe de volta onde estava? Se nao, ao ser solta ela iria parar longe
 	for i in 40: await get_tree().physics_frame
 	var ruim := 0
@@ -118,6 +156,66 @@ func _retrato(nome: String) -> void:
 	if not j.arg.has("fotos"): return
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [j.arg.fotos, nome], 0.9)
+func _peitoril() -> void: ## --peitoril --fase=2 ou 3 --etapa=11: leva o barco (ou o vidro do feijao) por varios caminhos, com o outro ja no peitoril, e confere que um nao entra no outro
+	var sol := int(j.fase.id) == 3
+	await get_tree().create_timer(1.0).timeout
+	j.olha(Vector3(0.0, 9.4, 14.0), Vector3(-1.0, 7.9, -8), 47.0, 0.0)
+	await get_tree().create_timer(0.3).timeout
+	var pontos: PackedVector3Array = Barco._malha().surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+	var ruim := 0
+	var n := 0
+	for x: float in ([-5.8, -4.2, -2.5, -0.6, 1.0, 2.6, 4.2] if sol else [-3.5, -2.5, -1.0, 0.5, 2.0, 3.8]):
+		var mora: Node3D = Barco.new(null) if sol else Vidro.new(0.0, Feijao.new(3))
+		j.add_child(mora)
+		mora.position = Vector3(x, 4.0, -7.08 if sol else -7.28); mora.rotation.y = 0.12
+		Salvo.dados.barco = sol; Salvo.dados.feijao = 0 if sol else 3
+		Salvo.dados["barco_x" if sol else "feijao_x"] = x
+		for c: Array in [[12.0, [-8, 5.2], [8, 5.2], [-8, 5.2], [x, 5.2]], [8.0, [x, 5.2]], [70.0, [-8, 5.2], [8, 5.2], [], [x + 1.0, 5.3]], [10.0, [x - 2.2, 4.6], [x, 3.0], [x + 2.2, 5.0]], [9.0, [x + 1.0, 5.0], [x + 1.0, 1.5], [], [x - 1.0, 5.2]]]:
+			var e := j.etapas
+			if sol: e.call("_vidro_espera")
+			else: e.call("_barco_espera")
+			var o: Node3D = e.get("vidro" if sol else "barco")
+			var foi := [false]
+			var poe := func() -> void: await e.antes_da_luz(); foi[0] = true
+			poe.call()
+			var pior := [0.0, "", Vector3.ZERO, ""]
+			var olha := func() -> void:
+				await q()
+				var a: Node3D = o if sol else mora # o vidro
+				var b: Node3D = mora if sol else o
+				for p in pontos:
+					var w := b.global_transform * p - a.global_position
+					var d := 0.90 - Vector2(w.x, w.z).length()
+					if w.y > 0.0 and w.y < 2.0 and d > pior[0]: pior[0] = d; pior[1] = "no outro"; pior[2] = o.global_position; pior[3] = "mao %s seg %s" % [j.mao.plano_z(-6.4).snappedf(0.1), j.mao.segura]
+				if o.position.y + (2.6 if sol else 0.95) > 3.6 and o.position.z - (0.93 if sol else 0.34) < -6.45 and 3.96 - o.position.y > pior[0]: pior[0] = 3.96 - o.position.y; pior[1] = "no peitoril"; pior[2] = o.global_position
+			await get_tree().create_timer(0.3).timeout
+			var m := Vector3(o.position.x, o.position.y + (1.0 if sol else 0.45), o.position.z)
+			j.mao.forca(j.na_tela(m), false); await olha.call()
+			j.mao.forca(j.mao.pos, true); await olha.call(); await olha.call()
+			for p: Array in c.slice(1):
+				if p.is_empty(): # larga embaixo do peitoril: ele volta para o balcao, e a mao pega de novo
+					if foi[0]: break
+					j.mao.forca(j.mao.pos, false)
+					for i in int(1.5 / get_process_delta_time()): await olha.call()
+					if foi[0]: break
+					j.mao.forca(j.na_tela(Vector3(o.position.x, o.position.y + (1.0 if sol else 0.45), o.position.z)), false); await olha.call()
+					j.mao.forca(j.mao.pos, true); await olha.call(); await olha.call()
+					m = Vector3(o.position.x, 1.0, -6.4)
+					continue
+				var para := Vector3(p[0], p[1], -6.4)
+				while m.distance_to(para) > 0.01:
+					m = m.move_toward(para, float(c[0]) * get_process_delta_time())
+					j.mao.forca(j.na_tela(m), true); await olha.call()
+				for i in 6: await olha.call()
+				if float(c[0]) < 20.0: for i in 12: await olha.call()
+			j.mao.forca(j.mao.pos, false)
+			var t := 0
+			while not foi[0] and t < 6.0 / get_process_delta_time(): t += 1; await olha.call()
+			n += 1
+			var longe := absf(o.position.x - x)
+			if pior[0] > 0.02 or not foi[0] or longe < 1.75: ruim += 1; print("SOBREPOE peitoril, outro em ", x, " caminho ", c.slice(1), ": entrou ", snappedf(pior[0], 0.01), " ", pior[1], " em ", (pior[2] as Vector3).snappedf(0.1), " ", pior[3], ", parou a ", snappedf(longe, 0.01), "" if foi[0] else ", nao terminou")
+		mora.queue_free()
+	print("ROBO TERMINOU peitoril: ", n, " caminhos, ", ruim, " falhas"); get_tree().quit(1 if ruim > 0 else 0)
 func _noites() -> void: ## --noites: que dia e que lancheira vem, noite apos noite, para quem so segue o jogo. Nas primeiras voltas ela ganha uma estrela por dia; depois, todas
 	var antes: Dictionary = Salvo.dados.duplicate(true)
 	Salvo.dados.voltas = {}; Salvo.dados.estrelas = {}; Salvo.dados.fase = 1; Salvo.dados.lancheira = "tres"

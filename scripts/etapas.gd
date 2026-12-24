@@ -135,6 +135,7 @@ func _tigela() -> Array: ## fundo e parede em gomos, para as cascas caberem dent
 	for i in 14:
 		var a := TAU * i / 14.0
 		r.append([Jogo._cx(0.12, 1.55, 0.78), Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.BACK, -0.30), Vector3(cos(a) * 1.46, 0.80, sin(a) * 1.46))])
+		r.append([Jogo._cx(0.12, 0.40, 0.62), Transform3D(Basis(Vector3.UP, -a) * Basis(Vector3.BACK, -0.656), Vector3(cos(a) * 1.167, 0.253, sin(a) * 1.167))]) # o canto do fundo e redondo: sem isto, uma ponta fina passava por ele
 	return r
 func poe(nome: String, p: Vector3, ry := 0.0, pai: Node3D = null) -> MeshInstance3D:
 	var o := Pecas.criar(nome)
@@ -407,7 +408,7 @@ func leva_ate(l: Array, alvo: Vector3, raio: float, chegou: Callable, alto := 1.
 			await chegou.call(n)
 		else: volta(n, p, "pega", BALCAO if BALCAO.has_point(Vector2(p.x, p.z)) else Rect2(p.x - 1.5, p.z - 1.5, 3.0, 3.0)) # longe da lancheira (mochila), volta para perto de onde estava: nunca para fora da tela
 func aparas_na_tigela() -> int: return j.fis.c.keys().filter(func(n: Variant) -> bool: return is_instance_valid(n) and (n as Node).has_meta("no_lixo")).size() + bowl.get_child_count()
-func no_lixo(n: Node3D) -> void: ## cai na composteira e se acomoda la dentro
+func no_lixo(n: Node3D, corpo := Callable()) -> void: ## cai na composteira e se acomoda la dentro. corpo(escala) = a forma de quem um cilindro nao descreve
 	j.fis.tira(n)
 	var k := 0.52 if n.name.begins_with("casca") else 0.62
 	n.create_tween().tween_property(n, "scale", n.scale * k, 0.25)
@@ -416,9 +417,18 @@ func no_lixo(n: Node3D) -> void: ## cai na composteira e se acomoda la dentro
 	await espera(0.29)
 	if not is_instance_valid(n): return
 	var a := Pecas.limites(n)
-	var f := CylinderShape3D.new()
-	f.radius = clampf(maxf(a.size.x, a.size.z) * 0.5 * n.scale.x, 0.12, 0.72); f.height = clampf(a.size.y * n.scale.y, 0.10, 0.45)
-	j.fis.poe(n, "mole", 0.6, true, [[f, Transform3D(Basis.IDENTITY, a.get_center() * n.scale)]])
+	var f: Shape3D
+	var em := Transform3D(Basis.IDENTITY, a.get_center() * n.scale)
+	var t := a.size * n.scale
+	if corpo.is_valid(): f = corpo.call(n.scale.x); em = Transform3D.IDENTITY
+	elif maxf(t.x, t.z) > 2.2 * maxf(t.y, minf(t.x, t.z)): # palito: comprido e fino
+		f = CapsuleShape3D.new()
+		f.radius = maxf(0.06, maxf(t.y, minf(t.x, t.z)) * 0.5); f.height = maxf(t.x, t.z)
+		em.basis = Basis(Vector3.BACK if t.x > t.z else Vector3.RIGHT, PI / 2)
+	else:
+		f = CylinderShape3D.new()
+		f.radius = clampf(maxf(t.x, t.z) * 0.5, 0.12, 0.72); f.height = clampf(t.y, 0.10, 0.45)
+	j.fis.poe(n, "mole", 0.6, true, [[f, em]])
 	n.set_meta("ignora_topo", true)
 	j.fis.larga(n)
 	n.set_meta("no_lixo", true)
@@ -2402,6 +2412,58 @@ func guardar() -> void:
 	Som.tema("tema_fim")
 	await espera(2.4)
 func antes_da_luz() -> void: pass ## a ultima coisa do dia, com a cozinha ja escura
+const LAJE := Vector3(3.58, 4.0, -6.40) ## o peitoril: a face de baixo, a de cima e a beirada da frente
+const VIZINHO := 2.0 ## do meio do barco ao meio do vidro: no peitoril cabem os dois, lado a lado
+## o que ela trouxe ganha um lugar no peitoril, onde a mao quiser, menos onde o outro ja mora. Devolve o x em que ficou.
+## q = casa (onde espera, no balcao), gira, z (em cima do peitoril), frente (diante dele), meia (metade da profundidade), alto, pontas (ate onde vai),
+## outro (x de quem ja mora la), alca (altura do meio), mao (quanto a mao segura acima da base), pende, pega/volta/pousa = [[som, volume, tom]]
+func no_peitoril(o: Node3D, q: Dictionary) -> float:
+	var toca := func(l: Array, em := Vector3.INF) -> void:
+		for x: Array in l: Som.toca_em(x[0], 0.0 if em == Vector3.INF else j.lado(em), x[1], x[2])
+	j.fis.tira(o)
+	while true:
+		guia(o, o.position + Vector3(0, q.alca, 0), Vector3(ao_lado(-2.5, -2.5, q), LAJE.y + q.alca + 0.9, q.z))
+		await pega([o], 0.4)
+		toca.call(q.pega)
+		m.treme(0.12, 0.03)
+		while m.segura:
+			var dt: float = await quadro
+			var k := 1.0 - exp(-dt * 13.0)
+			var a := o.position
+			var mira := m.plano_z(LAJE.z)
+			var fica := ao_lado(mira.x, a.x, q)
+			var sobe := smoothstep(LAJE.y - 0.1, LAJE.y + 0.35, a.y) # sobe pela frente do peitoril e so entao passa por cima
+			var al := Vector3(fica, clampf(mira.y - q.mao, 0.0, 9.0), lerpf(q.frente, q.z, sobe))
+			if absf(a.x - q.outro) < VIZINHO - 0.06 or (a.x > q.outro) != (fica > q.outro): # para trocar de lado, sai do peitoril e da a volta pela frente do outro
+				al.z = q.frente
+				if sobe > 0.0 and a.z < q.frente - 0.12: al.x = a.x
+			var p := a.lerp(al, k)
+			if p.z - q.meia < LAJE.z: p.y = maxf(p.y, LAJE.y) if a.y >= LAJE.y - 0.01 else minf(p.y, maxf(a.y, LAJE.x - 0.04 - q.alto)) # nem por dentro da laje, nem para dentro dela
+			o.rotation.z = lerpf(o.rotation.z, clampf((al.x - a.x) * -q.pende, -0.2, 0.2), 1.0 - exp(-dt * 8.0))
+			o.position = p
+		if o.position.y > LAJE.y - 0.4 and m.plano_z(LAJE.z).y > LAJE.y: break
+		if o.position.z < q.frente - 0.1: anda(o, Vector3(o.position.x, o.position.y, q.frente), 0.14); await espera(0.14)
+		var s := 0.22 + 0.05 * o.position.distance_to(q.casa) # desce pela frente e so entao entra embaixo do peitoril
+		anda(o, Vector3(q.casa.x, 0.35, q.frente), s, Vector3(0, q.gira, 0)); await espera(s)
+		arco(o, q.casa, 0.24, null, 0.0); await espera(0.24)
+		toca.call(q.volta, q.casa)
+	j.guia = {}
+	var fim_ := Vector3(ao_lado(o.position.x, o.position.x, q), LAJE.y, q.z)
+	if o.position.y < LAJE.y or absf(o.position.x - fim_.x) > 0.1: # ainda embaixo, ou diante do outro: primeiro o lugar, depois para dentro
+		var s := 0.16 + 0.10 * absf(o.position.x - fim_.x)
+		anda(o, Vector3(fim_.x, maxf(o.position.y, LAJE.y + 0.45), q.frente), s); await espera(s)
+	arco(o, fim_, 0.36, Vector3(0, 0.12, 0), 0.25)
+	await espera(0.36)
+	toca.call(q.pousa, fim_)
+	j.hud.mostra("")
+	return fim_.x
+func ao_lado(x: float, estava: float, q: Dictionary) -> float: ## o lugar mais perto de x em que nao se encosta no outro
+	x = clampf(x, q.pontas.x, q.pontas.y)
+	if absf(x - q.outro) >= VIZINHO: return x
+	var direita: bool = x > q.outro if absf(x - q.outro) > 0.6 else estava > q.outro # no meio, fica do lado em que ja esta
+	if direita and q.outro + VIZINHO > q.pontas.y: direita = false
+	elif not direita and q.outro - VIZINHO < q.pontas.x: direita = true
+	return q.outro + (VIZINHO if direita else -VIZINHO)
 func fim() -> void:
 	Plataforma.conquista(j.fase.conquista)
 	if int(Salvo.dados.feijao) in [1, 2] and int(j.fase.id) != 3: Salvo.dados.feijao = int(Salvo.dados.feijao) + 1; Salvo.grava() # o broto no peitoril cresce um pouco por dia

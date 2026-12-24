@@ -16,7 +16,7 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Tempo | O que acontece |
 |---|---|
 | Aproximar | cursor sobre a trava |
-| Contato | toque de unha no plástico. Um clique basta; quem quiser pode puxar |
+| Contato | toque de unha no plástico. Um clique basta, rápido ou demorado; quem quiser pode puxar |
 | Resistir | ao puxar, rangidos sobem de tom e volume com a tensão; a trava dobra até 11 graus |
 | Soltar | CLEC em duas partes; a trava cai solta, bate na madeira e quica |
 | Assentar | deita no balcão, com a pontinha à vista; a caixa balança; batida grave 320 ms depois. Na cuba e tombando para escorrer, ela pende e se apoia no que houver embaixo |
@@ -111,6 +111,106 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Soltar | sobe pela frente do peitoril e passa por cima da beirada |
 | Assentar | pousa onde a mão quiser, com um toque leve na madeira |
 | Silêncio | um segundo antes da cordinha da luz |
+
+## Geleia na panqueca (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a colher espera enfiada no vidro; a mão a tira de lá cheia |
+| Contato | encosta na massa e a geleia começa a se espalhar |
+| Resistir | cobre por onde a colher passa, e mais quando a mão anda depressa; o vidro vai esvaziando, e o som segue a velocidade |
+| Soltar | a colher volta sozinha para o vidro. Dá para parar no meio e continuar depois |
+| Assentar | com quase tudo coberto, o pouco que falta se completa sozinho, com uma nota |
+| Silêncio | nenhum |
+
+## Enrolar (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão pega a beirada da panqueca |
+| Contato | a beirada levanta |
+| Resistir | o rolo cresce na velocidade da mão, até um limite. Solta antes do fim, a massa é macia e volta um pouco |
+| Soltar | no fim, o rolo sai da mão e roda sozinho até o lugar dele na tábua |
+| Assentar | dá uma amassadinha e para |
+| Silêncio | 300 ms antes da próxima dica |
+
+## Rolinho cortado (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca gruda na marca mais próxima, entre um pedaço e outro |
+| Contato | a lâmina afunda na massa |
+| Resistir | desliza até a tábua |
+| Soltar | os pedaços se afastam. A fatia sozinha perde o equilíbrio |
+| Assentar | ela tomba num lugar vago ao lado e mostra o caracol de geleia. Dá para desfazer o corte e juntar tudo de novo |
+| Silêncio | 200 ms |
+
+## Casca do ovo (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o ovo sobe com a mão |
+| Contato | bate no balcão, e a primeira trinca abre onde encostou |
+| Resistir | sob a palma, rola de um lado para o outro; a casca vira um mosaico, com um estalinho a cada trinca nova |
+| Soltar | a casca sai em três placas, cada uma puxada com a mão, para o lado que quiser |
+| Assentar | a placa vai para a composteira; no fim, o ovo liso para na travessa |
+| Silêncio | nenhum; a mão já vai para a próxima placa |
+
+## Ovo cortado (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca para em cima do ovo |
+| Contato | encosta na clara |
+| Resistir | desce macia, sem serrar |
+| Soltar | as metades caem abertas, uma para cada lado, com a gema para cima |
+| Assentar | balançam e param |
+| Silêncio | 150 ms |
+
+## Manga do avesso (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca gruda no risco mais perto que ainda falta |
+| Contato | a ponta entra na polpa |
+| Resistir | três riscos para um lado e três para o outro, em qualquer ordem; a polpa segura a lâmina, e cada risco completo dá um tranquinho |
+| Soltar | a mão empurra por baixo. A pele resiste: largada antes da metade, a manga volta; passado o ponto, ela vira do avesso sozinha |
+| Assentar | os cubos se abrem como um ouriço |
+| Silêncio | nenhum |
+
+## Espremer a laranja (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | perto do cone, a metade da laranja vira de cabeça para baixo |
+| Contato | espeta no cone com um ploc |
+| Resistir | a mão gira para lá e para cá; o suco sobe no prato em volta do cone e balança com o movimento, e a laranja afunda aos poucos |
+| Soltar | vazia, a casca salta para a composteira |
+| Assentar | depois das duas metades, uma nota |
+| Silêncio | nenhum; o suco segue do espremedor para a garrafinha |
+
+## Perto do gelo (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | meio ovo chega ao espaço do pinguim |
+| Contato | encosta nele de lado |
+| Resistir | nenhum |
+| Soltar | um estalinho de gelo |
+| Assentar | o ovo se embaça de frio. Com tudo já dentro, o que ficou longe começa a suar |
+| Silêncio | nenhum |
+
+## Pinguim que amoleceu (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | ele volta deitado na lancheira, de cachecol |
+| Contato | cede sob o dedo, com som de gelatina |
+| Resistir | balança como um saquinho de água: inclina e se estica para o lado em que a mão vai |
+| Soltar | perto de onde estava, volta para lá; levado para longe, vai para o congelador |
+| Assentar | a porta da geladeira fecha, fora da vista |
+| Silêncio | 400 ms |
+
+## Feijão no vidro (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o algodão vem perto da câmera, e a plaquinha, que viajou deitada, se levanta |
+| Contato | levado até o vidro, ele sobe e passa pela boca |
+| Resistir | nenhum |
+| Soltar | cai no fundo, macio |
+| Assentar | o vidro balança, uma nota toca, e ele vai esperar embaixo da janela. À noite, a mão escolhe um lugar para ele no peitoril |
+| Silêncio | nenhum |
 
 ## Mel (falta: fase 5)
 | Tempo | O que acontece |

@@ -9,7 +9,6 @@ const METADES := [Vector3(-8.45, 0.3, -0.85), Vector3(-5.95, 0.3, -0.85)] ## o s
 const MEXERICA := Vector3(-13.45, 0, 1.45) ## onde ela e descascada
 const FORA := Vector3(-12.45, 0, 4.0) ## para onde a bola pula quando sai da casca
 const ESPERA := Vector3(-2.0, 0, -6.0) ## o barco de papel espera a noite no balcao, embaixo da janela
-const PEITORIL := Vector3(-2.5, 4.0, -7.08)
 var palitos: Array[Palitinho] = []
 var graos: Array[Node3D] = []
 var camadas: Array = []
@@ -572,38 +571,14 @@ func _barco_espera() -> void: ## no balcao, embaixo da janela, ate a noite
 	barco.position = ESPERA; barco.rotation = Vector3(0, 0.22, 0)
 	j.fis.poe(barco, "mole", 0.1)
 	j.brinq.append(barco)
-## a ultima coisa do dia: o barco ganha um lugar no peitoril, onde a mao quiser
+## a ultima coisa do dia: o barco ganha um lugar no peitoril, ao lado do feijao, se ele ja mora la
 func antes_da_luz() -> void:
 	if not is_instance_valid(barco): return
-	j.fis.tira(barco)
 	j.hud.mostra("BARCO_JANELA")
-	var meia := 0.40 * Barco.TAM
-	while true:
-		guia(barco, meio_de(barco), PEITORIL + Vector3(0, 0.9, 0))
-		await pega([barco], 0.4)
-		Som.toca("papel", 0.7)
-		m.treme(0.12, 0.03)
-		while m.segura:
-			var dt: float = await quadro
-			var q := m.plano_z(-6.4)
-			var entra_ := smoothstep(PEITORIL.y - 0.1, PEITORIL.y + 0.35, barco.position.y) # sobe pela frente do peitoril e so entao passa por cima
-			var al := Vector3(clampf(q.x, -5.8, 4.2), clampf(q.y - 0.4, 0.0, 9.0), lerpf(-5.70, PEITORIL.z, entra_))
-			var p := barco.position.lerp(al, 1.0 - exp(-dt * 13.0))
-			if p.z - meia < -6.35: p.y = maxf(p.y, PEITORIL.y)
-			barco.rotation.z = lerpf(barco.rotation.z, clampf((al.x - barco.position.x) * -0.22, -0.35, 0.35), 1.0 - exp(-dt * 8.0))
-			barco.position = p
-		if barco.position.y > PEITORIL.y - 0.4 and m.plano_z(-6.4).y > PEITORIL.y: break
-		arco(barco, ESPERA, 0.5, Vector3(0, 0.22, 0), 0.3)
-		await espera(0.5)
-		Som.toca_em("papel", j.lado(ESPERA), 0.5)
-	j.guia = {}
-	var fim_ := Vector3(barco.position.x, PEITORIL.y, PEITORIL.z)
-	if barco.position.y < PEITORIL.y + 0.4: anda(barco, Vector3(fim_.x, PEITORIL.y + 0.45, -5.70), 0.16); await espera(0.16)
-	arco(barco, fim_, 0.34, Vector3(0, 0.12, 0), 0.25)
-	await espera(0.34)
-	Som.toca_em("papel", j.lado(fim_), 0.7, 1.1); Som.toca_em("toque_madeira", j.lado(fim_), 0.25, 1.4)
-	j.hud.mostra("")
-	Salvo.dados.barco = true; Salvo.dados.barco_x = fim_.x; Salvo.grava()
+	Salvo.dados.barco_x = await no_peitoril(barco, {"casa": ESPERA, "gira": 0.22, "z": -7.08, "frente": -5.70, "meia": 0.40 * Barco.TAM, "alto": 1.12 * Barco.TAM, "pontas": Vector2(-5.8, 4.2),
+		"outro": float(Salvo.dados.get("feijao_x", -4.6)) if int(Salvo.dados.feijao) > 0 else 99.0, "alca": 0.56 * Barco.TAM, "mao": 0.4, "pende": 0.22,
+		"pega": [["papel", 0.7, 1.0]], "volta": [["papel", 0.5, 1.0]], "pousa": [["papel", 0.7, 1.1], ["toque_madeira", 0.25, 1.4]]})
+	Salvo.dados.barco = true; Salvo.grava()
 	await espera(0.9)
 func suja_lancheira(calma: bool) -> void: # hoje a sujeira e suco de mexerica
 	for n: MeshInstance3D in [j.base, j.tampa_m]:

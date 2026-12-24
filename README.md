@@ -6,7 +6,9 @@ Jogo cozy 3D: você prepara, com as próprias mãos, a lancheira de uma menina, 
 
 ![Capturas do dia de chuva](docs/capturas-fase2.jpg)
 
-**Estado:** dois dias jogáveis, o primeiro dia de aula e um dia de chuva, cada um com 12 etapas, três lancheiras e nove estrelas para descobrir. Física, água que enche e escoa e uma casa para mexer. Detalhes em [PROGRESSO.md](PROGRESSO.md).
+![Capturas do dia de calor](docs/capturas-fase3.jpg)
+
+**Estado:** três dias jogáveis, o primeiro dia de aula, um dia de chuva e um dia de calor, cada um com 12 etapas, três lancheiras e nove estrelas para descobrir. Física, água que enche e escoa e uma casa para mexer. Detalhes em [PROGRESSO.md](PROGRESSO.md).
 
 ## Baixar e jogar
 [**Lancheira.zip**](https://github.com/MauricioSts/cozy/releases/latest/download/Lancheira.zip): um arquivo só, com o jogo para Windows e para Linux. Descompacte e abra o do seu sistema. O `LEIA-ME.txt` dentro dele explica o resto.
