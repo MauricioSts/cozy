@@ -2,9 +2,9 @@ extends Node
 ## Efeitos com variacao, lacos que seguem a mao, ambiente, frases esparsas e temas.
 ## No navegador tudo toca como amostra e os efeitos de barramento nao existem: a sala ja vem gravada nos arquivos, aqui e so acabamento.
 signal legenda(nome: String)
-const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite", "chuva", "espalha", "espreme", "cigarra", "ventilador", "massinha", "forno", "tique", "dedo_vidro", "vento", "mel", "palma", "descascador", "peneira", "abelhas"]
-const TEMAS: Array[String] = ["tema_dia", "tema_desenho", "tema_fim"]
-const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0, "chuva": 0.0, "cigarra": 0.0, "ventilador": 0.0, "vento": 0.0, "abelhas": 0.0}
+const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite", "chuva", "espalha", "espreme", "cigarra", "ventilador", "massinha", "forno", "tique", "dedo_vidro", "vento", "mel", "palma", "descascador", "peneira", "abelhas", "mexe", "milho", "sanfona", "fogueira"]
+const TEMAS: Array[String] = ["tema_dia", "tema_desenho", "tema_fim", "tema_festa"]
+const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0, "chuva": 0.0, "cigarra": 0.0, "ventilador": 0.0, "vento": 0.0, "abelhas": 0.0, "sanfona": 0.0, "fogueira": 0.0}
 const VENTO := 0.55 ## o ventilador fica no fundo, atras de tudo o que a mao faz
 const LADOS: Array[float] = [-0.35, -0.18, 0.0, 0.18, 0.35]
 const COCO := 4.2 ## segundos do coco.ogg em que a garrafa enche (ver gera_audio2.py)
@@ -34,6 +34,7 @@ var _ta: Array[float] = [0.0, 0.0]
 var _it := 0
 var _prox := 6.0
 var _abafa := 0.0
+var _com_tema := false ## duas musicas ao mesmo tempo, nunca: a sanfona da rua espera o tema acabar
 var _duck := 1.0
 var _silencio := 0.0
 var _cena := 0
@@ -71,7 +72,7 @@ func _ready() -> void:
 		var s: AudioStreamOggVorbis = load("res://audio/%s.ogg" % n)
 		s.loop = true
 		if n == "coco": s.loop_offset = COCO
-		var p := _toca_disco("Ambiente" if MANHA.has(n) else "Efeitos")
+		var p := _toca_disco("Musica" if n == "sanfona" else "Ambiente" if MANHA.has(n) else "Efeitos") # a sanfona e musica: cala com ela
 		p.stream = s
 		_lacos[n] = p; _alvo[n] = 0.0; _nivel[n] = 0.0; _tom[n] = 1.0
 		if web: AudioServer.register_stream_as_sample(s)
@@ -201,7 +202,7 @@ func _process(dt: float) -> void:
 	_anda_musica(dt)
 func _anda_laco(n: String, dt: float) -> void:
 	var p: AudioStreamPlayer = _lacos[n]
-	var quer: float = _alvo[n] if ligado else 0.0
+	var quer: float = _alvo[n] if ligado and not (_com_tema and n == "sanfona") else 0.0
 	var a: float = lerpf(_nivel[n], quer, 1.0 - exp(-dt * (1.2 if MANHA.has(n) else 13.0 if quer > _nivel[n] else 9.0)))
 	_nivel[n] = a
 	p.volume_db = linear_to_db(maxf(a, 0.001))
@@ -230,8 +231,9 @@ func _anda_musica(dt: float) -> void:
 		_tem[i].volume_db = linear_to_db(maxf(_tv[i] * lerpf(1.0, _duck, 0.6), 0.001)) - 5.0
 		if q > 0.0: tema_ativo = true
 		elif _tv[i] < 0.004: _tem[i].stop()
+	_com_tema = tema_ativo
 	if tema_ativo: _prox = maxf(_prox, 7.0)
-	var pode := ligado and radio and not tema_ativo
+	var pode: bool = ligado and radio and not tema_ativo and _alvo["sanfona"] <= 0.0
 	if _mus.playing:
 		_mv = lerpf(_mv, 1.0 if pode else 0.0, 1.0 - exp(-dt * 2.5))
 		_mus.volume_db = linear_to_db(maxf(_mv * _duck, 0.001)) - 13.0

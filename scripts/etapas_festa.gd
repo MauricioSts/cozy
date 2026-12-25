@@ -878,7 +878,7 @@ func _procura(fal: Array, ps: Array, mao_: Array, vez: int) -> void:
 	j.hud.mostra("TROCA")
 	guia(esta.no, meio_de(esta.no), Vector3(-9.0, 0, 1.6))
 # ---------------------------------------------------------------- 4 a 8
-func miolo() -> Dictionary: return {"no": "barbante", "dica": "BARBANTE", "y": 0.13, "som": "toque_mole", "tom": 1.0, "saem": [], "fora": Vector3(-11.1, 0, 3.3), "arco": 1.2}
+func miolo() -> Dictionary: return {"no": "barbante", "dica": "BARBANTE", "y": 0.13, "som": "toque_mole", "tom": 1.0, "saem": [], "fora": Vector3(-10.5, 0, 3.6), "arco": 2.6}
 func completar() -> void:
 	_deixa_mao()
 	await super()
@@ -902,10 +902,11 @@ func fechar() -> void:
 	if not d.is_empty() and d.posta: Som.toca("chocalho", 0.45, 0.9); j.balanca(0.010) # la dentro, o segredo dela
 	await espera(0.3)
 # ---------------------------------------------------------------- 9. o dia passa
+func tema_do_dia() -> String: return "tema_festa" ## o tema de sempre, que a sanfona toma para ela depois do sino
 func ambiente(q: int) -> void:
 	if q == 0: Som.laco("amb_passaros", 0.7); Som.laco("vento", 0.18)
-	elif q == 1: Som.laco("amb_passaros", 0.3); Som.laco("vento", 0.0); Som.laco("sanfona", 0.8); Som.laco("fogueira", 0.35)
-	else: Som.laco("sanfona", 0.25); Som.laco("fogueira", 0.0); Som.laco("noite", 0.18)
+	elif q == 1: Som.laco("amb_passaros", 0.3); Som.laco("vento", 0.0); Som.laco("fogueira", 0.45)
+	else: Som.laco("sanfona", 0.30); Som.laco("fogueira", 0.0); Som.laco("noite", 0.18) # a festa da rua ainda vai longe
 func ela_foi() -> void:
 	super()
 	var d := a_mao()

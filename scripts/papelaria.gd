@@ -46,7 +46,9 @@ static func folha(tam: Vector2, tex: Texture2D = null, op := {}, canto := 0.05) 
 static func cartao(nome: String) -> MeshInstance3D:
 	var u := {"raio": 1.6, "vinco": 0.03, "onda": 0.035, "brilho": 0.10}
 	if nome.begins_with("volta"): u.merge({"area": Vector4(0.045, 0.625, 0.180, 0.810), "area_cor": giz_de(int((Salvo.dados.voltas as Dictionary).get(nome.trim_prefix("volta_"), 0)))})
-	return folha(Vector2(5.0, 3.8), load("res://arte/cartao_%s.jpg" % nome), u)
+	var arq := "res://arte/cartao_%s.jpg" % nome
+	if nome == "tudo_6" and not TranslationServer.get_locale().begins_with("pt"): arq = "res://arte/cartao_tudo_6_en.jpg" # a palavra do varal esta desenhada
+	return folha(Vector2(5.0, 3.8), load(arq), u)
 static func giz_de(cor: int) -> Color: return Jogo.CORES[cor] * Color(0.86, 0.86, 0.86) ## a cor da lancheira, no giz dela
 ## solido de revolucao em volta de y. pf = [raio, altura, tom]; dois pontos iguais = quina viva
 static func torno(pf: Array, gomos := 28, deitado := false) -> Mesh:

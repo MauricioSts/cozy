@@ -1823,6 +1823,7 @@ func ziper(alvo: float) -> void:
 	Som.toca("rosca", 1.0); m.treme(0.4, 0.05)
 	await espera(0.35)
 # ---------------------------------------------------------------- 9. o dia passa
+func tema_do_dia() -> String: return "tema_dia"
 ## o dia inteiro pela janela da cozinha. Ela nunca aparece: so se escutam os passinhos, a porta, o sino da escola e o lapis.
 func dia() -> void:
 	j.guia = {}
@@ -1833,7 +1834,7 @@ func dia() -> void:
 	await espera(0.8)
 	_passeia()
 	ela_foi()
-	Som.tema("tema_dia")
+	Som.tema(tema_do_dia())
 	var t := j.create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	t.tween_method(j.hora, 0.10, 0.76, 11.5)
 	ambiente(0)
