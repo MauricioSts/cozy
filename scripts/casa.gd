@@ -139,11 +139,12 @@ func _entrada() -> void: ## porta de casa: altura riscada, capa e galocha dela
 	var sol := int(j.fase.id) == 3
 	var frio := int(j.fase.id) == 4
 	var passeio := int(j.fase.id) == 5
-	capa = _poe("bone" if passeio else "gorro" if frio else "chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
+	var festa := int(j.fase.id) == 6
+	capa = _poe("camisa_xadrez" if festa else "bone" if passeio else "gorro" if frio else "chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
 	_brinca(capa, "pano", "L_CAPA")
 	_poe("prateleira", Vector3(19.0, 4.9, -8.05))
-	galocha = _poe("cracha" if passeio else "cachecol", Vector3(19.95, 11.78, -7.45)) if frio or passeio else _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
-	_brinca(galocha, "toque_plastico", "L_GALOCHA")
+	galocha = _poe("lenco" if festa else "cracha" if passeio else "cachecol", Vector3(19.95, 11.78, -7.45)) if frio or passeio or festa else _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
+	_brinca(galocha, "pano" if festa else "toque_plastico", "L_GALOCHA")
 func _bancada() -> void:
 	var pl := _poe("planta", Vector3(6.2, 4.0, -7.1), 0.4, 0.92)
 	_brinca(pl, "folha", "L_PLANTA")
@@ -172,6 +173,12 @@ func _bancada() -> void:
 		vm.rotula(Salvo.le_imagem("bilhete_05"))
 		vm.position = Vector3(4.95, 0, -6.6); vm.rotation.y = -0.10
 		_brinca(vm, "toque_plastico", "L_MEL_MAMAE"); _solido(vm, AABB(Vector3(-0.85, 0, -0.85), Vector3(1.7, 1.1, 1.7)), "plastico")
+	var ponta: Array = Salvo.dados.varal
+	if ponta.size() == 2 and int(j.fase.id) != 6: # as bandeirinhas da festa, penduradas como a mao deixou
+		var vl := Varal.new(Salvo.le_imagem("bilhete_06"))
+		add_child(vl)
+		vl.pendura(ponta[0], ponta[1])
+		_brinca(vl, "papel", "L_VARAL_CASA", true)
 	var p2 := _poe("planta", Vector3(7.0, 0, -5.9), 1.0, 0.95)
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
 	var rd := _poe("radio", Vector3(-17.45, 0, -6.35), 0.06) # entre o escorredor e a banana, fora do caminho da lancheira molhada

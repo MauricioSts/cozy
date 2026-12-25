@@ -13,6 +13,7 @@ const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima
 	"volta_colunas": [Vector2(-10.65, 9.68), -0.020, 0.50, "ad_flor"],
 	"tudo": [Vector2(-12.05, 6.90), 0.030, 0.66, "ad_coracao"]}
 const PILHA := [Vector2(-10.15, 7.35), 0.31] ## os cartoes dos outros dias, um sobre o outro num ima so
+const MAO := [Vector2(-12.95, 4.62), -0.07, 0.42] ## embaixo de tudo, a mao de papel aberta: desde o dia da festa
 const VAGA := [-0.75, 0.35, 1.45] ## onde ficam as tres estrelas, no pe da folha
 var j: Jogo
 var no := {} ## nome -> folha. O nome leva o dia: pedido_tres no primeiro, pedido_2_tres no segundo
@@ -45,6 +46,12 @@ func _ready() -> void:
 		else: c.visible = d.get(n, false)
 		j.brinq.append(i); j.brinq.append(c)
 	if not guardados.is_empty(): _pilha(guardados.slice(-3))
+	if int(d.mao) > 0 and (fase() != 6 or int(d.etapa) >= 10):
+		var ma := MaoDePapel.new(false, 0.2 if int(d.mao) == 1 else 1.0)
+		ma.escreve(int(d.mao) == 2)
+		add_child(ma)
+		ma.transform = _casa_da_mao()
+		_ima_da_mao(ma)
 func fase() -> int: return int(j.fase.id)
 func nome(v: String) -> String: ## o cartao daquela vaga da porta, neste dia
 	return Salvo.chave(v, fase()) if fase() == 1 else ("tudo_%d" % fase() if v == "tudo" else v.get_slice("_", 0) + "_" + Salvo.chave(v.get_slice("_", 1), fase()))
@@ -103,6 +110,19 @@ func chega() -> MeshInstance3D:
 	c.reparent(j.cx, false); c.visible = true
 	c.transform = Transform3D(Basis(Vector3.UP, 0.16).scaled(Vector3.ONE * 0.52), Vector3(0.5, 1.30, 0.0))
 	return c
+func _casa_da_mao() -> Transform3D: return Transform3D(Basis(Vector3.BACK, MAO[1]) * Basis(Vector3.RIGHT, PI / 2) * Basis.from_scale(Vector3.ONE * (MAO[2] as float)), Vector3(MAO[0].x, MAO[0].y, Z + 0.01))
+func _ima_da_mao(ma: MaoDePapel) -> void:
+	var i := Pecas.placa(load("res://arte/bottom_b.png"), Vector2(0.46, 0.46))
+	add_child(i)
+	i.rotation.x = PI / 2; i.position = Vector3(MAO[0].x, MAO[0].y - 0.62 * (MAO[2] as float), Z + 0.09)
+	i.set_meta("som", "iman"); i.set_meta("lembra", "L_IMA")
+	ma.set_meta("som", "papel"); ma.set_meta("lembra", "L_MAO_ABERTA" if int(Salvo.dados.mao) == 1 else "L_MAO_BORRADA"); ma.set_meta("parado", true)
+	j.brinq.append(i); j.brinq.append(ma)
+func prende_mao(ma: MaoDePapel) -> void: ## o endereco da Bia fica onde da para ver
+	ma.reparent(self)
+	await voa(ma, _casa_da_mao(), 0.8)
+	Som.toca_em("iman", j.lado(ma.global_position), 0.8)
+	_ima_da_mao(ma)
 ## a mao abriu o papel: ela conta o que desenhou e cola as estrelas
 func conta(c: Node3D) -> void:
 	c.reparent(self)

@@ -1063,12 +1063,13 @@ func arranja() -> void:
 	h.pronto.text = tr("PRONTO"); h.clicou = false
 	while true:
 		var fal := pecas.filter(func(d: Dictionary) -> bool: return not d.posta)
-		h.pronto.visible = fal.is_empty()
-		if fal.is_empty():
+		var pronta := completa()
+		h.pronto.visible = pronta
+		if pronta:
 			if h.clicou: break
 			h.mostra("ARRUMOU"); j.guia = {"botao": true}
 		h.desfaz.visible = not historico.is_empty()
-		if not fal.is_empty(): _dica_encaixe(fal, falhou)
+		if not pronta: _dica_encaixe(fal, falhou)
 		var l: Array = []
 		for d in pecas:
 			if not (d.posta and grade.apoiadas(d.id)): l.append(d.no)
@@ -1081,7 +1082,7 @@ func arranja() -> void:
 			if (m.desfaz or pediu_desfazer) and not historico.is_empty(): cola(); break
 			if m.apertou and not j.hud.ocupado():
 				n = j.escolhe(l, 0.06)
-				if n == null and fal.is_empty() and j.escolhe(j.travas + [j.tampa_m], 0.12): # tudo dentro: tocar na trava ou na tampa ja diz que esta pronta
+				if n == null and pronta and j.escolhe(j.travas + [j.tampa_m], 0.12): # tudo dentro: tocar na trava ou na tampa ja diz que esta pronta
 					Som.toca("unha", 0.7); h.clicou = true; m.larga()
 					break
 				if n == null: j.brinca()
@@ -1122,6 +1123,9 @@ func arranja() -> void:
 			await espera(0.10)
 	h.desfaz.visible = false; h.gela.visible = false; h.pronto.visible = false
 	h.clicou = false
+## peca que ninguem pede: da para mandar a lancheira sem ela
+func opcional(tipo: String) -> bool: return (j.fase.get("opcional", []) as Array).any(func(x: Array) -> bool: return x[0] == tipo)
+func completa() -> bool: return pecas.all(func(d: Dictionary) -> bool: return d.posta or opcional(d.tipo)) ## tudo o que precisa ir ja esta dentro
 ## um toque sem arrastar, em cima de uma peca, faz alguma coisa? Devolve se fez
 func toque(_d: Dictionary) -> bool: return false
 ## posta em q, esta peca molharia alguma coisa que nao pode molhar (ou se molharia)?
@@ -1129,16 +1133,17 @@ func molharia(_d: Dictionary, _q: Dictionary) -> bool: return false
 ## os gostos dela que a arrumacao de agora atende
 func agrada() -> Dictionary:
 	var ps := pecas.filter(func(d: Dictionary) -> bool: return d.posta)
-	return Gostos.conta(j.cartoes.qual(), ps, j.fase.compartimentos, ps.size() == pecas.size())
+	return Gostos.conta(j.cartoes.qual(), ps, j.fase.compartimentos, completa())
 var _agradou := {}
 func _brilha() -> void: ## acertou um gosto: sem uma palavra, as pecas que o formam pulam em ordem, com notas que sobem
 	var antes := _agradou
 	_agradou = agrada()
 	var tudo := false # dois gostos que pegam a lancheira inteira brilham juntos
+	var dentro := pecas.filter(func(d: Dictionary) -> bool: return d.posta).size()
 	for g: String in _agradou:
 		if antes.has(g): continue
 		var l: Array = _agradou[g]
-		var todas := l.size() == pecas.size()
+		var todas := l.size() == dentro
 		if todas and tudo: continue
 		tudo = tudo or todas
 		for i in l.size():
@@ -1149,7 +1154,7 @@ func _brilha() -> void: ## acertou um gosto: sem uma palavra, as pecas que o for
 			await espera(0.09 if todas else 0.16)
 		await espera(0.25)
 func anota() -> Array: ## onde ficou cada coisa, so com numeros: o salvo e JSON
-	return pecas.map(func(d: Dictionary) -> Array: return [d.tipo, d.c, d.pos.x, d.pos.y, d.rot, d.base, d.get("ini", 0), d.get("fim", 0)])
+	return pecas.filter(func(d: Dictionary) -> bool: return d.posta).map(func(d: Dictionary) -> Array: return [d.tipo, d.c, d.pos.x, d.pos.y, d.rot, d.base, d.get("ini", 0), d.get("fim", 0)])
 ## espaco que a comida ocupa: colunas, linhas, altura. ini e fim = o pedaco, nas que se dividem
 func forma(tipo: String, ini := 0, fim := 0) -> Vector3i:
 	if tipo == "banana": return Grade.forma_banana(fim - ini)
@@ -1162,9 +1167,9 @@ func _guardada() -> Array:
 	var r: Array = []
 	var tem := {}
 	var precisa := {}
-	for x: Array in j.fase.alimentos:
+	for x: Array in j.fase.alimentos + j.fase.get("opcional", []):
 		if int(j.alim[x[0]].altura) == 0: continue # a bebida viaja fora da lancheira
-		tem[x[0]] = 0; precisa[x[0]] = int(j.alim[x[0]].segmentos) if tem_segmentos(x[0]) else int(x[1])
+		tem[x[0]] = 0; precisa[x[0]] = Grade.quanto(x[0], int(j.alim[x[0]].segmentos)) if tem_segmentos(x[0]) else int(x[1])
 	for x: Variant in Salvo.dados.arrumo:
 		if not (x is Array and x.size() == 8 and tem.has(x[0])): return []
 		var seg := tem_segmentos(x[0])
@@ -1172,8 +1177,9 @@ func _guardada() -> Array:
 		var rot := posmod(int(x[4]), 4)
 		r.append({"tipo": x[0], "c": int(x[1]), "pos": Vector2i(int(x[2]), int(x[3])), "rot": rot, "base": int(x[5]), "ini": int(x[6]), "fim": int(x[7]),
 			"pw": f.x if rot % 2 == 0 else f.y, "ph": f.y if rot % 2 == 0 else f.x, "alt": f.z, "forma": f})
-		tem[x[0]] += int(x[7]) - int(x[6]) if seg else 1
-	if tem != precisa: return []
+		tem[x[0]] += Grade.quanto(x[0], int(x[7]) - int(x[6])) if seg else 1
+	for k: String in tem:
+		if tem[k] != precisa[k] and not (opcional(k) and tem[k] < precisa[k]): return []
 	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.base < b.base)
 	for i in r.size():
 		var q: Dictionary = r[i]
@@ -1242,20 +1248,14 @@ func corta() -> void:
 func _corta(al: Array) -> void:
 	var casa: Array = faca.get_meta("casa")
 	await leva(faca, 1.4, func(dt: float) -> bool:
-		al[0] = null
-		var md := 1.5
-		var p := m.plano(0.9)
-		for d in pecas:
-			if not tem_segmentos(d.tipo) or d.posta: continue
-			for k in range(d.ini + 1, d.fim):
-				var q: Vector3 = d.no.call("marca", k)
-				var x := Vector2(q.x - p.x, q.z - p.z).length()
-				if x < md: md = x; al[0] = d; al[1] = k
-		var r: Vector3 = Vector3(0.12, PI / 2, 0)
+		var mira := mira_corte(m.plano(0.9))
+		al[0] = mira[0] if not mira.is_empty() else null
+		if al[0]: al[1] = mira[1]
+		var r: Vector3 = Vector3(0.12, giro_da_faca(), 0)
 		if al[0]:
 			var b: Node3D = al[0].no
 			var v: Vector3 = b.call("direcao", al[1])
-			r.y = atan2(-v.z, v.x) + PI / 2
+			r.y = angulo_da_faca(v)
 			ima(faca, b.call("marca", al[1]) + Vector3(0, 0.35, 0), 1.0 - exp(-dt * 22.0))
 		faca.rotation = faca.rotation.lerp(r, 1.0 - exp(-dt * 14.0))
 		return al[0] != null)
@@ -1264,11 +1264,7 @@ func _corta(al: Array) -> void:
 	var d: Dictionary = al[0]
 	var b: Node3D = d.no
 	var q: Vector3 = b.call("marca", al[1])
-	Som.toca("faca", 1.0)
-	var w := j.create_tween()
-	w.tween_property(faca, "global_position", q + Vector3(0, -0.05, 0), 0.07)
-	w.tween_property(faca, "global_position", Vector3(q.x, b.global_position.y + 0.03, q.z), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await espera(0.23)
+	await talho(b, q)
 	Som.toca("tabua", 1.0); m.treme(0.6, 0.05)
 	Som.silencio(0.2)
 	parte(d, al[1])
@@ -1278,16 +1274,37 @@ func _corta(al: Array) -> void:
 	await espera(0.16)
 	anda(faca, casa[0], 0.35, casa[1])
 	Plataforma.conquista("PRIMEIRO_CORTE")
+## a marca mais perto da mao, nas comidas que se dividem: [peca, marca], ou nada se a mao esta longe de todas
+func mira_corte(p: Vector3) -> Array:
+	var r: Array = []
+	var md := 1.5
+	for d in pecas:
+		if not tem_segmentos(d.tipo) or d.posta: continue
+		for k in range(d.ini + 1, d.fim):
+			var q: Vector3 = d.no.call("marca", k)
+			var x := Vector2(q.x - p.x, q.z - p.z).length()
+			if x < md: md = x; r = [d, k]
+	return r
+func giro_da_faca() -> float: return PI / 2 ## para que lado ela aponta enquanto nao ha o que cortar embaixo
+func angulo_da_faca(v: Vector3) -> float: return atan2(-v.z, v.x) + PI / 2 ## v = de um lado do corte para o outro
+func talho(b: Node3D, q: Vector3) -> void: ## a faca desce ate a tabua
+	Som.toca("faca", 1.0)
+	var w := j.create_tween()
+	w.tween_property(faca, "global_position", q + Vector3(0, -0.05, 0), 0.07)
+	w.tween_property(faca, "global_position", Vector3(q.x, b.global_position.y + 0.03, q.z), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await espera(0.23)
+## os dois lados do corte: [de, ate, para que lado sai, comprimento]
+func metades(d: Dictionary, k: int) -> Array: return [[d.ini, k, -1.0, k - d.ini], [k, d.fim, 1.0, d.fim - k]]
 func parte(d: Dictionary, k: int, guarda := true) -> Array: ## vale para tudo o que se divide: a peca sabe onde e a marca k e para que lado ela corre
 	var b: Node3D = d.no
 	var v: Vector3 = b.call("direcao", k)
 	var q: Vector3 = b.call("marca", k)
 	var novas: Array = []
-	for x: Array in [[d.ini, k, -1.0], [k, d.fim, 1.0]]:
+	for x: Array in metades(d, k):
 		var n := pedaco(d.tipo, x[0], x[1])
 		j.add_child(n)
 		var f := forma(d.tipo, x[0], x[1])
-		var meio: float = (x[1] - x[0]) * passo_de(d.tipo) * 0.5
+		var meio: float = x[3] * passo_de(d.tipo) * 0.5
 		var p := Vector3(q.x, b.global_position.y, q.z) + v * float(x[2]) * (meio + 0.16)
 		n.global_position = p
 		n.rotation.y = b.rotation.y
@@ -1756,7 +1773,7 @@ func entregar() -> void:
 	j.hud.mostra("")
 	Som.toca("mochila", 1.0)
 	j.quica(j.mochila, 0.05)
-	Salvo.dados.enviado = {"pecas": pecas.map(func(d: Dictionary) -> String: return d.tipo)}
+	Salvo.dados.enviado = {"pecas": pecas.filter(func(d: Dictionary) -> bool: return d.posta).map(func(d: Dictionary) -> String: return d.tipo)}
 	await espera(0.6)
 ## sobe acima da boca, entra de pe e para no lugar dela, sem encostar nas outras
 func guarda(n: Node3D, qual: String) -> void:
@@ -2529,6 +2546,7 @@ func refaz() -> void: ## tudo o que se prepara de manha, ja pronto sobre o balca
 	faca = mesa.get("faca")
 static func medidas(d: Dictionary) -> Dictionary: return {"id": d.id, "w": d.w, "h": d.h, "alt": d.alt, "fragil": d.fragil, "classe": d.classe, "tipo": d.tipo}
 func resolve_tudo() -> Dictionary: return grade.resolve(pecas.map(medidas))
+func meio_corte(d: Dictionary) -> int: return int(j.alim[d.tipo].segmentos + 1) / 2 ## por onde dividir a comida de um salvo antigo, que nao guardava a arrumacao
 func arruma(n: int) -> void:
 	Som.ligado = false
 	for t: Trava in j.travas: t.abre(true)
@@ -2542,7 +2560,7 @@ func arruma(n: int) -> void:
 	var g0 := _guardada()
 	var d: Dictionary = pecas.filter(func(x: Dictionary) -> bool: return x.has("ini"))[0] # a que se divide, ainda inteira
 	if g0.is_empty(): # salvo de antes de o jogo guardar a arrumacao
-		parte(d, int(j.alim[d.tipo].segmentos + 1) / 2, false)
+		parte(d, meio_corte(d), false)
 		r = resolve_tudo()
 	else:
 		pecas.erase(d); (d.no as Node3D).queue_free()
@@ -2556,10 +2574,12 @@ func arruma(n: int) -> void:
 				livre = [e]
 			r[livre[0].id] = q
 	for x in pecas:
+		if not r.has(x.id): continue # ficou de fora, e ninguem reclamou
 		x.rot = r[x.id].rot; x.espera = Vector3(-7.2, 0, 1.0)
 		(x.no as Node3D).rotation.y = -x.rot * PI / 2
-	pecas.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return r[x.id].base < r[y.id].base)
-	for x in pecas: poe_na(x, r[x.id], true)
+	pecas.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return r.get(x.id, {"base": 99}).base < r.get(y.id, {"base": 99}).base)
+	for x in pecas:
+		if r.has(x.id): poe_na(x, r[x.id], true)
 	if n == 3: return
 	j.fis.tira(tabua); tabua.queue_free()
 	var g := PanoDobra.new()

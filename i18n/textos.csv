@@ -526,3 +526,102 @@ SOM_ACONCHEGA,a pera se ajeita,the pear settles in
 SOM_PERA,a pera pousa,the pear is set down
 SOM_AMORA,uma amora macia,a soft blackberry
 SOM_ABELHAS,"abelhas, ao longe","bees, far away"
+DIA_6,Dia de festa,June festival day
+N_BOLO,bolo de fubá,cornmeal cake
+N_PIPOCA,pipoca,popcorn
+N_QUENTAO,quentão de uva,hot grape punch
+VIRA_FORMA,Vire a forma de cabeça para baixo,Tip the tin upside down
+BATE_FORMA,Dê umas palmadas no fundo,Give the bottom a few pats
+LEVANTA_FORMA,Levante a forma,Lift off the tin
+MOLDE,Deite o molde de papel em cima do bolo,Lay the paper stencil on the cake
+NEVA,Peneire o açúcar por cima de tudo,Sift sugar all over it
+TIRA_MOLDE,Puxe o papel de um lado para o outro,Peel the paper back from one side
+MILHO,Vire o milho na panela,Tip the corn into the pan
+TAMPA_PANELA,"Ponha a tampa, senão chove pipoca","Put the lid on, or it'll rain popcorn"
+ACENDE,Gire o botão do fogareiro,Turn the knob on the hotplate
+SACODE,Segure a panela e chacoalhe,Hold the pan and give it a good shake
+DESPEJA_PIPOCA,Vire a pipoca no saquinho,Pour the popcorn into the bag
+ESPECIARIAS,A laranja e a canela vão para a panelinha,The orange and the cinnamon go into the pot
+MEXE,"Mexa com a concha, em círculos",Stir it round and round with the ladle
+CONCHA,Leve o suco na concha até a garrafinha,Carry the juice to the bottle with the ladle
+CORTA_BOLO,Inteiro ele não cabe. O botão direito gira a faca,It won't fit whole. Right-click turns the knife
+MAO_ESPERA,"A mão de papel continua ali, bem fechada.","The paper hand is still there, closed tight."
+BARBANTE,O rolo de barbante também vai,The ball of twine is coming along too
+OLHA_MAO,A mão de papel voltou,The paper hand is back
+DESAMARRA,Puxe o barbante,Pull the twine
+ABRE_DEDOS,Agora pode. Abra um dedo de cada vez,Now you may. Open one finger at a time
+MAO_VOLTA,É a letra da Bia. A casa nova dela tem endereço.,That's Bia's handwriting. Her new house has an address.
+MAO_AMASSADA,"Ela levou na mão, fechada, o dia inteiro. A rua dá para ler. O número, não.",She carried it in her closed hand all day. You can read the street. Not the number.
+VARAL,Prenda uma ponta no varão da cortina,Hang one end on the curtain rod
+VARAL_ESTICA,"Agora a outra ponta, onde você quiser","Now the other end, wherever you like"
+VARAL_LIDO,Depois do É o barbante foi cortado. A outra metade foi com a Bia.,After the last E the string was cut. The other half went with Bia.
+VARAL_LETRAS,ATÉ,SEE
+ENDERECO,Rua das/Jabuticabeiras/27/A casa amarela/Me escreve!,27/Jabuticaba Street/The yellow house/Write to me!
+L_CALENDARIO_6,"Fim de junho. Depois de hoje, férias. Desta vez ela não está com pressa.","The end of June. After today, the holidays. This time she's in no hurry."
+L_REGUA_6,Nove anos. A Bia encostou do lado para medir junto: deu a mesma altura.,Nine. Bia stood right beside her for this one: they came out the same height.
+L_CAPA_6,"A camisa xadrez da festa. Os remendos são de mentira, menos um.","Her checked shirt for the party. The patches are pretend, except for one."
+L_GALOCHA_6,O lenço da festa. São dois iguais: o outro está com a Bia.,Her scarf for the party. There are two just the same: Bia has the other.
+L_JANELA1_6,"Esticaram bandeirinhas na rua inteira. Faz frio, e o céu está limpo.","They've strung flags along the whole street. It's cold, and the sky is clear."
+L_JANELA2_6,Dá para ouvir a sanfona daqui. Ela sabe três músicas.,You can hear the accordion from here. It knows three songs.
+L_JANELA3_6,Já acenderam a fogueira lá embaixo.,They've already lit the bonfire down there.
+L_JANELA4_6,A fogueira virou brasa. Um caminhão de mudança passou devagar.,The bonfire is down to embers. A moving van went slowly by.
+L_PLANTA_6,A planta se virou toda para a rua. Também quer ver a festa.,The plant has turned right round to face the street. It wants to see the party too.
+L_CHALEIRA_6,Hoje a chaleira descansa. Quem trabalha é o fogareiro.,The kettle gets the day off. The hotplate is doing the work.
+L_FRUTEIRA_6,Ela escolheu a laranja mais redonda para o quentão.,She picked out the roundest orange for the punch.
+L_MOCHILA_6,Hoje não vai caderno nenhum. Só festa.,No notebooks today. Only party things.
+L_PILHA_6,Cinco anos de desenhos. A Bia aparece em quase todos.,Five years of drawings. Bia is in nearly all of them.
+L_FORMA_BOLO,O bolo saiu do forno antes de o sol sair.,The cake was out of the oven before the sun was up.
+L_MOLDE,Ela mesma recortou o molde. Tem papel picado até no corredor.,She cut out the stencil herself. There are bits of paper all the way down the hall.
+L_PENEIRA_ACUCAR,Açúcar na peneira. É o mais perto de neve que esta cidade já chegou.,Sugar in a sieve. It's the closest this town has ever come to snow.
+L_FOGAREIRO,O fogareiro da avó. Demora para esquentar e demora mais para esfriar.,Grandma's hotplate. Slow to warm up and even slower to cool down.
+L_PANELA_PIPOCA,Esta panela só sabe fazer pipoca. E faz muito bem.,This pan only knows how to make popcorn. It does it very well.
+L_TAMPA_PANELA,"A tampa é de vidro, para ninguém perder a festa.","The lid is glass, so nobody misses the party."
+L_MILHO_PIPOCA,Uns poucos nunca estouram. Ela chama esses de tímidos.,A few of them never pop. She calls those the shy ones.
+L_SAQUINHO_PIPOCA,O saquinho listrado sobrou da festa do ano passado.,The striped bag was left over from last year's party.
+L_PANELINHA,"É quentão de criança: uva, laranja, canela e mais nada.","It's the children's kind: grape, orange, cinnamon and nothing else."
+L_LARANJA_CRAVO,Cada cravo foi ela que espetou. Disse que era um ouriço de férias.,She pushed in every clove herself. She said it was a hedgehog on holiday.
+L_CANELA,O cheiro da canela chega à rua antes da música.,The smell of cinnamon reaches the street before the music does.
+L_PAMONHA,A pamonha já nasce embrulhada. Esta foi a vizinha que mandou.,Pamonha is born ready-wrapped. The neighbour sent this one over.
+L_FISALIS,Cada físalis mora dentro de uma lanterninha.,Every physalis lives inside its own little lantern.
+L_MAO_PAPEL,"É do tamanho da mão dela. Está fechada, e é segredo.","It's the size of her own hand. It's closed, and it's a secret."
+L_BARBANTE,"É para pendurar as bandeirinhas da turma. Ela é a mais alta, junto com a Bia.","It's for hanging up the class flags. She's the tallest, along with Bia."
+L_BOLO,As bandeirinhas são de açúcar. A primeira mordida leva todas.,The flags are made of sugar. The first bite takes them all.
+L_PIPOCA,"Se chegar bem perto, ainda dá para ouvir estalar.","If you get up close, you can still hear it crackle."
+L_PIPOCA_PERDIDA,Uma sempre escapa. É a de quem cozinhou.,One always gets away. That one belongs to the cook.
+L_SOBRA_PAMONHA,Da pamonha só voltou a roupa.,Only the pamonha's clothes came back.
+L_SOBRA_PIPOCA,"O saquinho voltou amassado, com os tímidos no fundo.","The bag came back crumpled, with the shy ones at the bottom."
+L_SOBRA_FISALIS,A lanterninha voltou apagada.,The little lantern came back unlit.
+L_VARAL,As bandeirinhas da festa. O seu bilhete virou uma delas.,Flags from the party. Your note has become one of them.
+L_VARAL_CASA,As bandeirinhas ficaram. Ninguém teve coragem de tirar.,The flags stayed up. Nobody had the heart to take them down.
+L_MAO_ABERTA,O endereço da Bia. A primeira carta já foi.,Bia's address. The first letter is already on its way.
+L_MAO_BORRADA,Rua das Jabuticabeiras. Uma casa amarela não deve ser tão difícil de achar.,Jabuticaba Street. A yellow house can't be that hard to find.
+PEDIDO_6_TRES,Na fogueira a tora fica deitada e o fogo sobe até virar um só. Guarda um lugar para a minha mão. É segredo.,In a bonfire the log lies down and the fire climbs until there's only one flame. Save a place for my hand. It's a secret.
+PEDIDO_6_QUATRO,"A sanfona tem teclas de um lado, botões do outro e um monte de dobras no meio. Guarda um lugar para a minha mão. É segredo.","An accordion has keys on one side, buttons on the other and lots of folds in the middle. Save a place for my hand. It's a secret."
+PEDIDO_6_COLUNAS,"Na quadrilha tem um túnel: um par, outro par, e a gente passa no meio. Guarda um lugar para a minha mão. É segredo.","In the square dance there's a tunnel: one pair, then another, and we go through the middle. Save a place for my hand. It's a secret."
+VOLTA_6_TRES,"A Bia e eu fizemos um pedido na fogueira. Não pode contar, mas era igual.","Bia and I made a wish at the bonfire. You're not allowed to tell, but it was the same one."
+VOLTA_6_QUATRO,Ninguém vai sentar na cadeira da Bia. Eu pedi para a professora e ela deixou. Vou guardar o lugar dela.,Nobody is going to sit in Bia's chair. I asked our teacher and she said yes. I'm saving her place.
+VOLTA_6_COLUNAS,"No túnel a gente dá a mão lá em cima. Eu e a Bia não soltamos, e a quadrilha teve que esperar.","In the tunnel you hold hands up high. Bia and I didn't let go, and the whole dance had to wait."
+TUDO_6,"Chegou carta da Bia! A casa é amarela mesmo, e ela pendurou LOGO na janela.","A letter from Bia! The house really is yellow, and she hung YOU up in her window."
+G_LUGAR,Você guardou um lugar para a minha mão!,You saved a place for my hand!
+G_FOGUEIRA,Tinha uma fogueira na minha lancheira!,There was a bonfire in my lunchbox!
+G_SANFONA,Tinha uma sanfona na minha lancheira!,There was an accordion in my lunchbox!
+G_TUNEL,Tinha uma quadrilha inteira na minha lancheira!,There was a whole square dance in my lunchbox!
+SOM_BATE_FORMA,a palma bate na forma,a palm pats the tin
+SOM_DESENFORMA,o bolo se solta,the cake comes loose
+SOM_CORTA_BOLO,a faca serra o bolo,the knife saws through the cake
+SOM_BOLO,um pedaço de bolo pousa,a piece of cake is set down
+SOM_MILHO,os grãos rolam na panela,the kernels roll round the pan
+SOM_ESTOURO,uma pipoca estoura,a kernel pops
+SOM_PIPOCA,pipoca caindo no papel,popcorn falling into paper
+SOM_SACO_PIPOCA,o saquinho de pipoca,the popcorn bag
+SOM_CROCANTE,uma pipoca a menos,one popcorn fewer
+SOM_MEXE,a concha gira na panelinha,the ladle goes round the pot
+SOM_CONCHA,a concha enche,the ladle fills
+SOM_CHOCALHO,alguma coisa chacoalha lá dentro,something rattles inside
+SOM_FISALIS,a casquinha da físalis,a papery husk
+SOM_PAMONHA,a pamonha pousa,the pamonha is set down
+SOM_MAO_DE_PAPEL,a mão de papel pousa,the paper hand is set down
+SOM_AMARRA,o barbante aperta,the twine tightens
+SOM_DESAMARRA,o barbante se solta,the twine comes undone
+SOM_SANFONA,"uma sanfona, ao longe","an accordion, far away"
+SOM_FOGUEIRA,"uma fogueira, ao longe","a bonfire, far away"

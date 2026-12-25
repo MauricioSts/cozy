@@ -11,7 +11,9 @@ const SO := { ## o que so aparece num dia: os outros nem carregam
 	4: ["abobora0", "abobora1", "abobora2", "amassador", "armario", "assadeira", "cachecol", "chaleira", "colherzinha", "copinho", "dente", "forno", "forno_grade", "forno_porta", "galinha", "galinha_base", "gorro", "grao_milho", "kiwi", "kiwi_casca", "kiwi_meia",
 		"luvas", "massa", "massa_tigela", "pao", "pao_rasgo", "pires", "queijo_branco", "queijo_mordido", "sabugo", "saquinho", "saquinho_fio", "termico", "termico_tampa"],
 	5: ["amora", "aveia", "bone", "cenoura", "cenoura_meio", "cenoura_mordida", "cenoura_ponta", "cenoura_topo", "chaleira", "colher", "cracha", "descascador", "forma_barra", "jarrinha", "lupa", "maracuja_meia", "maracuja_polpa", "maracuja_sementes", "maracuja_vazio",
-		"palito_cenoura0", "palito_cenoura1", "pegador", "peneira", "pera", "pera_miolo", "prato"]}
+		"palito_cenoura0", "palito_cenoura1", "pegador", "peneira", "pera", "pera_miolo", "prato"],
+	6: ["barbante", "bolo", "botao_fogareiro", "camisa_xadrez", "canela", "casquinha_da_fisalis", "chaleira", "concha", "copinho_milho", "fisalis", "fisalis_aberta", "fogareiro", "forma_bolo", "laranja_rodela", "lenco", "palha_da_pamonha", "pamonha",
+		"panela_pipoca", "panela_tampa", "panelinha", "peneira", "pipoca0", "pipoca1", "pipoca2", "pires", "pirua", "saco_amassado", "saco_pipoca"]}
 const DO_FEIJAO: Array[String] = ["algodao", "broto1", "broto2", "broto3", "vidro_geleia"] ## depois do dia de calor, o feijao mora na janela
 const DO_MEL: Array[String] = ["vidro_mel", "vidro_mel_tampa"] ## depois do dia de passeio, o mel dela mora no balcao
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena

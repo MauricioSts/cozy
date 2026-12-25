@@ -16,7 +16,7 @@ As doze etapas são as mesmas. Muda o que se prepara, o que se arruma, o tempo l
 | Pipoca | um saquinho listrado | 3 × 3, altura 3 | **Estourar**: o milho cai na panela, a tampa de vidro fecha, o botão do fogareiro gira. A mão chacoalha a panela, os grãos pulam, batem na tampa, e o monte cresce. Depois ela vira no saquinho. Sempre escapa uma |
 | Pamonha | 1 | 4 × 2, altura 2 | pronta, amarrada na própria palha |
 | Físalis | 5 | 2 × 2, altura 2 | prontas. A casquinha parece uma lanterna de São João |
-| Quentão de uva, sem álcool | garrafinha | vai na mochila | **Concha**: laranja, canela e cravo caem na panelinha, a colher de pau faz o redemoinho, e a concha leva o suco quente até a garrafinha |
+| Quentão de uva, sem álcool | garrafinha | vai na mochila | **Concha**: laranja, cravo e canela caem na panelinha, a concha faz o redemoinho, a cor apura, e ela mesma leva o suco quente até a garrafinha |
 | Mão de papel, fechada | 1 | 4 × 3 | não é comida e ninguém pede. Está na bancada, com os dedos dobrados e um adesivo segurando. Alguma coisa chacoalha dentro |
 
 ## Regra: guardar lugar
@@ -52,7 +52,7 @@ A primeira é a de quatro espaços, com a sanfona, que se escuta de longe o dia 
 
 Fim de junho, manhã fria e limpa, véspera das férias. Na rua já esticaram as bandeirinhas. No gancho há uma camisa xadrez remendada e um lenço.
 
-É também o último dia da Bia. A Bia está nos desenhos da geladeira desde a primeira fase: ganhou metade da banana, dormiu no ônibus, deu a mão no passeio. Nestas férias a família dela se muda de cidade.
+É também o último dia da Bia. A Bia está nos desenhos da geladeira desde a primeira fase: ganhou um biscoito de anel, ficou com a metade de trás do lanche no dia de chuva, ajudou a procurar o dente, dormiu no meio da música no ônibus. Nestas férias a família dela se muda de cidade.
 
 Na trouxa vai um rolo de barbante. Com ele a turma pendura bandeirinhas de papel, e uma delas é o bilhete da manhã, com o desenho do jogador.
 

@@ -492,6 +492,10 @@ func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, co
 		_plano.erase(es); _plano.append(["estrela", po[1], po[2] + 1, po[3] + 1, 0])
 	for d: Dictionary in e.pecas:
 		if not d.has("ini"): continue
+		if d.no is Bolo:
+			var g := _corte_do_bolo(d)
+			if g.is_empty(): continue
+			return g if g.has("desfaz") or not j.camera_anda() else {}
 		var fins: Array = _plano.filter(func(z: Array) -> bool: return z[0] == d.tipo and int(z[5]) == d.ini).map(func(z: Array) -> int: return int(z[6]))
 		if fins.is_empty() or fins[0] > d.fim: return {"desfaz": true} # dividiu no lugar errado
 		if fins[0] == d.fim: continue
@@ -520,6 +524,22 @@ func _perfeita() -> Dictionary: ## --perfeito: arruma do jeito que ela gosta, co
 		q.base = maxi(0, e.grade.testa(d.id, q.c, q.pos, q.pw, q.ph, d.alt, d.fragil)) # em cima de outra, mira mais alto
 		return {"no": d.no, "de": e.meio_de(d.no), "para": e.mundo(q) + Vector3(0, 0.2, 0), "gira": posmod(rot - int(d.rot), 4)}
 	return {"botao": true}
+func _corte_do_bolo(d: Dictionary) -> Dictionary: ## a proxima linha reta que separa os pedacos do plano sem passar por dentro de nenhum; vazio se este ja e um deles
+	var e := j.etapas
+	var ret := func(a: int, b: int) -> Rect2i: return Rect2i(Grade.canto(a), Grade.canto(b) - Grade.canto(a))
+	var este: Rect2i = ret.call(d.ini, d.fim)
+	var l: Array = _plano.filter(func(z: Array) -> bool: return z[0] == d.tipo).map(func(z: Array) -> Rect2i: return ret.call(int(z[5]), int(z[6])))
+	if l.any(func(r: Rect2i) -> bool: return r.intersects(este) and not este.encloses(r)): return {"desfaz": true} # dividiu no lugar errado
+	if este in l: return {}
+	l = l.filter(func(r: Rect2i) -> bool: return este.encloses(r))
+	var b: Bolo = d.no
+	for k: int in b.cortes(false) + b.cortes(true):
+		var x := k if Bolo.deitado(k) else k / 10
+		if l.any(func(r: Rect2i) -> bool: return (r.position.y < x and r.end.y > x) if Bolo.deitado(k) else (r.position.x < x and r.end.x > x)): continue
+		if e.faca == null: return {"no": b, "de": b.marca(k)}
+		var v := b.direcao(k)
+		return {"no": e.faca, "de": e.meio_de(e.faca), "para": b.marca(k), "gira": 1 if (absf(v.z) > absf(v.x)) != e._deitada else 0}
+	return {}
 var _tri := {}
 func _altura(nome: String, em: Vector3, p: Vector3) -> float: ## altura do desenho nesse ponto, olhando de cima; -99 fora dele
 	if not _tri.has(nome): _tri[nome] = Pecas.malha(nome).generate_triangle_mesh()

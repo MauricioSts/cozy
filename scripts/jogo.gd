@@ -6,6 +6,7 @@ const EST := {"abrir": [Vector3(0, 0, 0.2), 23.0], "bancada": [Vector3(-8.9, 0, 
 	"massa": [Vector3(-9.3, 0, 3.1), 18.5], "creme": [Vector3(-9.0, 0, -3.9), 15.0], "debulha": [Vector3(-8.3, 0, -0.4), 17.0], "kiwi": [Vector3(-13.0, 0, 1.3), 15.5], "cha": [Vector3(-15.0, 0, -1.2), 22.0],
 	"ovo": [Vector3(-13.2, 0, 1.2), 15.5], "suco": [Vector3(-14.8, 0, -1.0), 21.0],
 	"mel": [Vector3(-9.4, 0, 3.0), 18.5], "cenoura": [Vector3(-7.6, 0, -0.2), 16.5], "peneira": [Vector3(-14.9, 0, -1.0), 21.0],
+	"bolo": [Vector3(-10.0, 0, -2.2), 27.0], "neve": [Vector3(-11.0, 0, 0.2), 19.5], "fogareiro": [Vector3(-14.6, 0, -2.3), 24.0], "quentao": [Vector3(-15.2, 0, -1.5), 20.5],
 	"mochila": [Vector3(14.0, 0, -1.1), 30.0], "sobras": [Vector3(-2.2, 0, 0.3), 23.0], "pia": [Vector3(-36.6, 0, 0.2), 25.0], "escorre": [Vector3(-23.5, 0, -3.0), 26.0]}
 const ESC := Vector3(-23.5, 0, -4.4) ## escorredor: encostado na parede, deixa a frente do balcao livre para a lancheira passar
 const JANELA := Vector3(1.0, 9.0, -8.1)
@@ -295,10 +296,11 @@ func quica(n: Node3D, k := 0.16) -> void:
 ## a mao esta em cima deste objeto? devolve distancia ou -1
 func sobre(n: Node3D, folga := 0.12) -> float:
 	if not n.is_visible_in_tree(): return -1.0
-	var l := Pecas.limites(n).grow(folga)
-	var inv := n.global_transform.affine_inverse()
 	var o := cam.project_ray_origin(mao.pos)
 	var d := cam.project_ray_normal(mao.pos)
+	if n is Varal: return (n as Varal).sobre(o, d, folga) # fino e comprido: a caixa dele taparia a janela inteira
+	var l := Pecas.limites(n).grow(folga)
+	var inv := n.global_transform.affine_inverse()
 	var p: Variant = l.intersects_ray(inv * o, inv.basis * d)
 	return o.distance_to(n.global_transform * (p as Vector3)) if p != null else -1.0
 func escolhe(l: Array, folga := 0.12) -> Node3D:

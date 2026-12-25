@@ -1,7 +1,7 @@
 extends SceneTree
 ## godot --headless --path . -s testes/assa_vultos.gd
 ## O vulto do que vai embrulhado no guardanapo: a altura de um pano esticado por cima de cada objeto. O shader do pano le daqui para passar por cima dele.
-const QUAIS := ["colher", "meias", "elasticos", "luvas", "lupa"]
+const QUAIS := ["colher", "meias", "elasticos", "luvas", "lupa", "barbante"]
 const C := 80 ## 4.0 por 2.2, em quadradinhos de 0.05
 const L := 44
 const LADO := 0.05
