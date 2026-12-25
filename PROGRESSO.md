@@ -40,12 +40,13 @@
 | `--teto --etapa=2` | com a tampa já fechada, mede quanto sobra entre cada comida e o forro dela. `--teto=varre` não depende da arrumação: põe cada comida em cada lugar do chão da lancheira, nos quatro giros, e mede todos |
 | `--dedo` | no dia de frio: risca um coração no vidro embaçado, na abertura (com `--abertura`) ou enquanto ela está na escola |
 | `--clique` | clique de verdade nas travas, na abertura (sem `--etapa`): um que começa e acaba entre dois quadros, e um demorado e parado |
+| `--beira` | antes de cada gesto, pega o objeto pela beirada e o larga cinco vezes na borda da tela, depressa: nada pode parar onde a mão não alcança |
 | `--lugares --etapa=1` | confere que cada coisa da bancada cabe de volta onde estava |
 | `--atalho` | ensaboa tudo de uma vez, para chegar logo ao enxágue e à secagem |
 | `--tela=1920x1080` | proporção da tela nos testes sem janela (o padrão é 1280x800) |
 | `--diz` | conta no terminal cada dica e cada alvo que o robô vê |
 
-O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.
+O robô falha se um objeto entrar em outro (`SOBREPOE`), se uma peça alternar entre duas posições a cada quadro (`PISCA`: nenhuma foto mostra, porque cada uma pega só uma das duas), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.
 
 ### Refazer a arte (Blender 5.x)
 1. `blender -b -t 8 -P blender/fase01.py -- [peças]` e `blender/fase02.py` modelam, assam e exportam; `blender/fase03.py`, o dia de calor; `blender/fase04.py` e `blender/forno.py`, o dia de frio; `blender/fase05.py`, o dia de passeio; `blender/fase06.py`, o dia de festa. Sem nomes, refazem tudo. `blender/previa.py` monta uma foto rápida com as peças prontas. `blender/monte_pipoca.py` empilha as pipocas do saquinho e grava onde cada uma ficou em `data/monte_pipoca.json`.

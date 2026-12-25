@@ -21,7 +21,7 @@ func _ready() -> void:
 	_roda()
 	if j.arg.has("fotos"): _fotos()
 	if j.arg.has("perf"): _perf() # sem o fiscal: ele custa uns milissegundos a cada 12 quadros, e a medida tem de ser so do jogo
-	else: _vigia()
+	else: _vigia(); _ve_pisca()
 	if j.arg.has("atalho"): _atalho()
 	if j.arg.has("ate"): _ate(int(j.arg.ate))
 	if j.arg.has("toca"): _toca()
@@ -443,6 +443,25 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 		for x: String in j.fis.cruzados(0.14, sem_corpo):
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
 			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " modo=", j.fis.c[j.fis.quem].modo if j.fis.c.has(j.fis.quem) else -1, " dica=", j.hud._chave); if j.arg.has("diz"): _pecas()
+## uma peca que alterna entre duas posicoes a cada quadro pisca na tela, e nenhuma foto mostra: cada foto pega so uma das duas
+func _ve_pisca() -> void:
+	var antes := {} # no -> [como estava dois quadros atras, um quadro atras, quantas trocas seguidas]
+	while true:
+		await get_tree().process_frame
+		if not is_inside_tree(): return
+		if antes.size() > 3000: antes.clear()
+		for n: Node3D in j.find_children("*", "Node3D", false, false) + (j.cx.find_children("*", "Node3D", false, false) if is_instance_valid(j.cx) else []):
+			var g := n.global_transform if n.visible else Transform3D(Basis(), Vector3(0, 999, 0)) # sumir e voltar tambem e piscar
+			var l: Array = antes.get(n, [])
+			if l.is_empty(): antes[n] = [g, g, 0]; continue
+			if _longe(g, l[1]) > 0.35 and _longe(g, l[0]) < 0.12: l[2] += 1
+			else: l[2] = 0
+			l[0] = l[1]; l[1] = g
+			if l[2] < 4: continue
+			var k := "pisca %d %s" % [j.etapa + 1, n.name]
+			if not _visto.has(k): _visto[k] = 1; print("PISCA etapa ", j.etapa + 1, " ", n.name, " ", n.get_meta("tipo", n.get_class()), " em ", n.global_position.snappedf(0.1), " giro=", n.global_rotation.snappedf(0.01), " dica=", j.hud._chave)
+func _longe(a: Transform3D, b: Transform3D) -> float:
+	return maxf((a.origin - b.origin).length(), maxf((a.basis.x - b.basis.x).length(), maxf((a.basis.y - b.basis.y).length(), (a.basis.z - b.basis.z).length())))
 func _fotos() -> void:
 	var so := (j.arg.get("so", "") as String).split(",", false)
 	while true:
