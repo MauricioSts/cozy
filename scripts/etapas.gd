@@ -2210,7 +2210,7 @@ func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, po := {}) -> v
 	var canal: int = falta.call()
 	while canal >= 0: # esfregar: a espuma leva a mancha; o que secou pede mais algumas passadas
 		var alvo := me.global_transform * ma.maior(canal)
-		j.guia = {"no": esp, "de": meio_de(esp), "para": Vector3(alvo.x, topo, alvo.z), "esfrega": true}
+		j.guia = {"no": esp, "de": meio_de(esp), "para": Vector3(alvo.x, topo, alvo.z), "esfrega": true, "segue": true} # segue: a dica vai junto quando a esponja volta sozinha para casa
 		await pega([esp], 0.3)
 		if esp.has_meta("tw"): (esp.get_meta("tw") as Tween).kill() # pega no ar, a caminho de casa
 		Som.toca("espuma", 0.8)
