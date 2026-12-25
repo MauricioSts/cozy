@@ -81,6 +81,7 @@ func modo(n: Node3D, m: int) -> void:
 		b.global_transform = _reto(n)
 	else:
 		b.global_transform = _reto(n)
+		b.collision_layer = 1; b.collision_mask = 1 # escondido e parado ele nao esbarra em ninguem; solto assim, cairia pelo balcao
 		b.freeze = false
 		b.gravity_scale = 0.0 if m == MAO else G / 9.8
 		b.linear_velocity = b.linear_velocity.limit_length(9.0) if m == SOLTO else Vector3.ZERO

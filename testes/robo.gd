@@ -72,6 +72,7 @@ func _lugares() -> void: ## --lugares: cada coisa da bancada cabe de volta onde 
 	for n: Node3D in j.fis.c.keys():
 		if not Etapas.BALCAO.has_point(Vector2(n.global_position.x, n.global_position.z)): continue
 		if n.has_meta("chao") or n == j.etapas.mesa.get("faca") or n in j.etapas.mesa.get("fatias", []) or n.has_meta("tipo"): continue # estas nunca passam por aqui
+		if n.name in ["peneira", "panela", "panelinha"] and n.global_position.y > 0.1: print("  apoiado ", n.name, ": volta sozinho para cima do que o segura"); continue # no pires e no fogareiro
 		var q := j.fis.vaga(n, n.global_position, Etapas.BALCAO)
 		var d := Vector2(q.x - n.global_position.x, q.z - n.global_position.z).length()
 		print("  lugar ", n.name, " em ", n.global_position.snappedf(0.01), " tamanho ", j.fis.caixa(n).size.snappedf(0.01), " volta a ", snappedf(d, 0.01))
@@ -337,7 +338,55 @@ func _teto() -> void: ## --teto --etapa=2: com a tampa ja fechada, quanto sobra 
 						if q < menos: menos = q; onde = p - j.cx.global_position
 		print("  teto ", d.id, " folga ", snappedf(menos, 0.01), " em ", n, " pontos, base ", snappedf(no.global_position.y, 0.01), " no ponto ", onde.snappedf(0.01))
 		if menos < -0.02: ruim += 1; print("FALHA a tampa entra em ", d.id, " ", snappedf(-menos, 0.01))
+	if j.arg.teto == "varre": ruim += _varre_teto(forro)
 	print("ROBO TERMINOU teto: ", ruim, " esmagados"); get_tree().quit(1 if ruim > 0 else 0)
+func _pontos_altos(no: Node3D) -> PackedVector3Array: ## o contorno de cima da peca, em relacao a ela e sem o giro: o ponto mais alto de cada quadradinho
+	var alto := {}
+	var inv := Transform3D(Basis.IDENTITY, no.global_position).affine_inverse()
+	var ve := func(p: Vector3) -> void:
+		var k := Vector2i(roundi(p.x / 0.05), roundi(p.z / 0.05))
+		if not alto.has(k) or (alto[k] as Vector3).y < p.y: alto[k] = p
+	for m: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false) + ([no] if no is MeshInstance3D else []):
+		if not m.is_visible_in_tree(): continue
+		for k in m.mesh.get_surface_count():
+			for v: Vector3 in m.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+				if m.custom_aabb.has_volume(): v = v.clamp(m.custom_aabb.position, m.custom_aabb.end)
+				ve.call(inv * m.global_transform * v)
+	if no is SacoDePipoca: # cada flor conta. Sem janela o MultiMesh nao guarda nada: o lugar delas vem de quem as arrumou
+		var fl := (no as SacoDePipoca).flores
+		for i in fl.quantas:
+			for v: Vector3 in Pecas.malha("pipoca%d" % (i % 3)).surface_get_arrays(0)[Mesh.ARRAY_VERTEX]: ve.call(inv * fl.global_transform * fl._lugar[i] * v)
+	return PackedVector3Array(alto.values())
+func _varre_teto(forro: Array) -> int: ## --teto=varre: cada comida em cada lugar do fundo em que ela cabe, virada para os quatro lados
+	var ruim := 0
+	var visto := {}
+	for d: Dictionary in j.etapas.pecas:
+		var chave := "%s %dx%d" % [d.tipo, mini(d.w, d.h), maxi(d.w, d.h)]
+		if visto.has(chave) or not d.posta or d.base > 0: continue
+		visto[chave] = true
+		var pts := _pontos_altos(d.no)
+		var menos := 9.0
+		var onde := ""
+		for giro in 4:
+			var e := {"w": d.w, "h": d.h, "rot": (d.rot + giro) % 4}
+			var s := j.etapas.dims(e)
+			var b := Basis(Vector3.UP, -giro * PI / 2)
+			for c in (j.fase.compartimentos as Array).size():
+				var k: Dictionary = j.fase.compartimentos[c]
+				for x in int(k.colunas) - s.x + 1:
+					for z in int(k.linhas) - s.y + 1:
+						var meio := j.etapas.mundo({"c": c, "pos": Vector2i(x, z), "pw": s.x, "ph": s.y, "base": 0})
+						for v in pts:
+							var p := meio + b * v
+							for f: Array in forro:
+								var de: Vector3 = f[1] * Vector3(p.x, 0.2, p.z)
+								var h: Dictionary = f[0].intersect_ray(de, ((f[1] as Transform3D).basis * Vector3.UP).normalized())
+								if h.is_empty(): continue
+								var q := ((f[1] as Transform3D).affine_inverse() * (h.position as Vector3)).y - p.y
+								if q < menos: menos = q; onde = "vao %d casa %d,%d giro %d" % [c, x, z, giro]
+		print("  varre ", chave, " pontos ", pts.size(), " menor folga ", snappedf(menos, 0.01), " em ", onde)
+		if menos < -0.02: ruim += 1; print("FALHA a tampa entraria em ", chave, " ", snappedf(-menos, 0.01))
+	return ruim
 func _ate(n: int) -> void: ## --ate=N para o teste ao fim da etapa N
 	while j.etapa < n:
 		await get_tree().process_frame

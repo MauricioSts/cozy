@@ -20,7 +20,7 @@ func _init(cheia := false) -> void:
 	flores = Pipocas.new("panela", cheia)
 	flores.teto = _teto; flores.bateu = _na_tampa
 	add_child(flores)
-	oleo = Liquido.superficie(Color(0.95, 0.72, 0.22, 0.42), 0.0)
+	oleo = Liquido.superficie(Color(0.90, 0.58, 0.10, 0.15), 0.0) # uma pelicula: o esmalte do fundo aparece por baixo
 	oleo.position.y = 0.085; oleo.scale = Vector3(1.24, 0.25, 1.24); oleo.set_meta("sem_corpo", true)
 	add_child(oleo)
 	_g = MultiMesh.new()

@@ -382,11 +382,91 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Assentar | se a tampa fecha com vão, ainda se escutam duas batidas abafadas lá dentro |
 | Silêncio | nenhum texto explica o porquê |
 
+## Desenformar o bolo (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a forma descansa na tábua, com o bolo dentro |
+| Contato | a mão puxa para um lado, qualquer um, e a forma vai junto |
+| Resistir | ela dá a volta por cima de si mesma; solta antes da metade, volta como estava |
+| Soltar | três palmadas no fundo, e o som vai ficando oco porque o bolo se solta |
+| Assentar | a forma sobe inteira, e o vapor sai de baixo dela |
+| Silêncio | nenhum: já dá para pôr o molde |
+
+## Neve de açúcar (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o papel recortado se deita em cima do bolo; a peneirinha vem com o açúcar |
+| Contato | nada cai enquanto a mão está parada |
+| Resistir | a peneira treme com a mão, e o açúcar cai só onde ela passa, no papel e nos recortes |
+| Soltar | quando falta pouco, o resto se espalha sozinho |
+| Assentar | o papel solta por uma beirada, vem inteiro, e as bandeirinhas ficam |
+| Silêncio | duas notas |
+
+## Bolo cortado para os dois lados (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca procura a linha mais perto, do lado em que está virada; o botão de girar vira a faca |
+| Contato | encosta sem apertar |
+| Resistir | a lâmina serra, indo e voltando, porque o bolo é macio |
+| Soltar | os dois pedaços se afastam e caem uns farelos |
+| Assentar | cada pedaço pode ser cortado outra vez, para qualquer dos lados. Desfazer cola de novo |
+| Silêncio | uma nota curta |
+
+## Milho que estoura (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o copinho vira, e os grãos correm no fundo da panela; a tampa de vidro pousa; o botão do fogareiro gira e a serpentina avermelha |
+| Contato | a mão segura a panela pelo cabo |
+| Resistir | quanto mais ela sacode, mais depressa cozinha. Um grão estoura sozinho; depois vêm todos, batem na tampa, e o monte sobe. Parada, a panela também estoura, só que devagar: nada queima |
+| Soltar | os estouros rareiam |
+| Assentar | o último sempre atrasa |
+| Silêncio | um segundo inteiro antes dele |
+
+## Pipoca no saquinho (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a tampa sai sozinha, com uma nuvem de vapor |
+| Contato | a panela se inclina quando chega perto da boca do saquinho |
+| Resistir | as pipocas caem uma atrás da outra enquanto a mão fica ali |
+| Soltar | a panela vai embora |
+| Assentar | o saquinho dá um pulinho. Uma pipoca caiu fora, e dá para comê-la: ninguém viu |
+| Silêncio | nenhum |
+
+## Mexer o quentão (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a concha está esquecida na panelinha; laranja e canela caem e boiam |
+| Contato | a mão segura o cabo |
+| Resistir | em círculos: o redemoinho segue a mão, leva a rodela e o pau de canela, e a cor apura de roxo claro a quase preto |
+| Soltar | a mão para e o caldo ainda gira um pouco |
+| Assentar | a superfície se alisa |
+| Silêncio | uma nota |
+
+## Concha (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | ela desce na panelinha |
+| Contato | a borda afunda e ela enche de uma vez |
+| Resistir | sai por cima, atravessa sem pingar e tomba na boca da garrafinha; o fio afina no fim |
+| Soltar | solta no meio do caminho, volta para a panela |
+| Assentar | três conchas enchem a garrafinha, e a panelinha baixa um pouco a cada uma |
+| Silêncio | uma gota |
+
+## Mão de papel (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | está na bancada, com os dedos dobrados e um adesivo segurando |
+| Contato | um toque: ela chacoalha. Ninguém diz o que há dentro |
+| Resistir | vai para a lancheira como qualquer peça, e nada pousa em cima dela |
+| Soltar | se toda a comida entrou e ela ficou de fora, o papel se mexe uma vez, e só isso |
+| Assentar | com a tampa fechada, ainda se escuta alguma coisa lá dentro |
+| Silêncio | nenhum texto pede que ela vá |
+
 ## Trouxa do guardanapo (feito)
 | Tempo | O que acontece |
 |---|---|
 | Aproximar | o guardanapo se abre no ar e pousa |
-| Contato | a colher, as meias, os elásticos, as luvas ou a lupa vão para o meio do pano |
+| Contato | a colher, as meias, os elásticos, as luvas, a lupa ou o novelo de barbante vão para o meio do pano |
 | Resistir | cada dobra sobe por cima do que está embaixo e mostra o volume dele |
 | Soltar | a última dobra cai |
 | Assentar | a fita passa por cima do volume, e o laço e as pontas pousam nele |
@@ -421,6 +501,26 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Soltar | uma gota |
 | Assentar | o chá clareia e fica dourado; o vapor continua subindo |
 | Silêncio | duas notas baixas, e a cozinha fica quieta |
+
+## Mão de papel, na volta (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | se teve lugar, está na lancheira, amarrada com barbante. Se não teve, ela a pousa no balcão, amassada |
+| Contato | um toque: a mão de papel sobe até perto dos olhos |
+| Resistir | o laço se desfaz com um puxão; depois os dedos se desdobram com a mão, um de cada vez |
+| Soltar | solto antes da metade, o dedo volta a se dobrar |
+| Assentar | na palma há um endereço, com outra letra. Na que ficou amassada, o número da casa borrou |
+| Silêncio | o tempo é de quem joga: ela espera um toque e vai para a geladeira |
+
+## Varal de bandeirinhas (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o cordão está dobrado no balcão, embaixo da janela, já de noite |
+| Contato | a mão pega uma ponta |
+| Resistir | ele se desdobra atrás dela e balança com peso de verdade; o barbante tem o comprimento que tem |
+| Soltar | perto do varão a ponta se prende onde a mão quiser; longe dele, cai |
+| Assentar | a segunda ponta decide a barriga: esticado ou folgado, as duas formas valem |
+| Silêncio | as bandeirinhas se acendem uma por uma, da primeira à última letra, e o barbante cortado fica balançando |
 
 ## Tampa (feito)
 | Tempo | O que acontece |

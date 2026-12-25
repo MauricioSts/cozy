@@ -1092,7 +1092,7 @@ func antes_da_luz() -> void: ## ela pendura o que a filha trouxe: de onde quiser
 	j.hud.mostra("VARAL")
 	var x0 := await _prende_ponta(0, Vector2(-9.0, 6.5), -8.6)
 	j.hud.mostra("VARAL_ESTICA")
-	var x1 := await _prende_ponta(1, Vector2(x0 + 3.0, minf(11.0, x0 + Varal.COMP - 0.5)), minf(10.6, x0 + 10.5)) # com a dica, o que esta escrito fica do lado de ca da luminaria
+	var x1 := await _prende_ponta(1, Vector2(x0 + 3.0, minf(11.0, x0 + Varal.COMP - 0.5)), minf(10.6, x0 + 9.4)) # com a dica, o que esta escrito fica inteiro do lado de ca da luminaria
 	j.hud.mostra("")
 	Salvo.dados.varal = [snappedf(x0, 0.01), snappedf(x1, 0.01)]; Salvo.grava()
 	await espera(0.8)

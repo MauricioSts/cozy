@@ -1119,7 +1119,9 @@ func arranja() -> void:
 			volta(n, d.espera)
 			await espera(0.15)
 		else:
-			pousa(n, n.global_position, 0.35, 0.16)
+			var aqui := n.global_position
+			if not j.fis.livre(n, j.fis.vaga(n, aqui, AREA)): aqui = d.espera # mesa cheia: volta para onde estava, que continua sendo dele
+			pousa(n, aqui, 0.35, 0.16)
 			await espera(0.10)
 	h.desfaz.visible = false; h.gela.visible = false; h.pronto.visible = false
 	h.clicou = false
@@ -1331,9 +1333,23 @@ func cola() -> void: ## desfaz o ultimo corte
 	var e := nova(h[4], n, f.x, f.y, f.z, n.position)
 	e.ini = h[0]; e.fim = h[1]
 	e.id = h[3] # volta a ser o mesmo pedaco: o corte anterior ainda o conhece por este numero, e sem isto a banana se duplicava
-	n.position = j.fis.vaga(n, n.position, AREA)
-	j.fis.larga(n)
-	Som.toca("solta_casca", 0.8); j.quica(n)
+	var q := j.fis.vaga(n, casa_tira, AREA)
+	Som.toca("solta_casca", 0.8)
+	if Vector2(q.x - casa_tira.x, q.z - casa_tira.z).length() > 1.0: _abre_lugar(n); return
+	n.position = q
+	j.fis.larga(n); j.quica(n)
+## mesa cheia: quem estava no lugar da comida inteira pula para onde houver espaco, e so entao ela aparece
+func _abre_lugar(n: Node3D) -> void:
+	n.position = casa_tira
+	var ali := j.fis.caixa(n).grow(0.06)
+	ali.position.y = -1.0; ali.size.y = 9.0
+	for d in pecas:
+		if not d.posta and d.no != n and ali.intersects(j.fis.caixa(d.no)): pousa(d.no, (d.no as Node3D).global_position, 1.4, 0.26)
+	n.visible = false
+	await espera(0.42)
+	if not is_instance_valid(n) or not j.fis.tem(n): return # desfeito outra vez nesse meio tempo
+	n.visible = true; j.quica(n)
+	if j.fis.c[n].modo == Fisica.FIXO: j.fis.larga(n)
 # ---------------------------------------------------------------- 4. completar
 func miolo() -> Dictionary: ## o que vai dentro da trouxa, e o que sai do balcao antes dela
 	return {"no": "colher", "dica": "COLHER", "y": 0.14, "som": "pote", "tom": 1.5, "saem": ["cortador", "prato"]}

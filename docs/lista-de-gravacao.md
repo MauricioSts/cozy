@@ -49,3 +49,14 @@ Celular a 10 ou 15 cm do objeto, em modo avião, com um cobertor em volta para t
 | amora | amora ou framboesa | pousar no plástico | 0,2 s | 6 |
 | vidro | vidro de geleia, vazio e cheio, com tampa de metal | pousar na madeira; rosquear a tampa | 0,5 s | 6 |
 | abelhas | jardim ou caixa de abelhas sem ferrão, a uns 2 m | parado, sem voz por perto | 30 s | 2 |
+| bate_forma / desenforma | forma de alumínio com bolo morno | três palmadas no fundo; levantar a forma devagar | 0,3 s e 0,6 s | 6 |
+| corta_bolo / bolo | bolo de fubá, faca de serra e tábua | serrar de leve até a tábua; pousar um pedaço no plástico | 0,4 s | 8 |
+| milho / estouro | panela com tampa de vidro e milho de pipoca | sacudir a panela com os grãos crus; depois deixar estourar, de perto. **Fogo aceso: só com um adulto** | 6 s e 60 s | 3 |
+| pipoca / saco_pipoca / crocante | pipoca pronta e saquinho de papel | deixar cair uma a uma no papel; pousar o saquinho cheio; morder uma | 0,3 s | 8 |
+| mexe / concha | panela esmaltada, água e concha de metal | mexer em círculos sem parar; mergulhar a concha até encher | 7 s e 0,5 s | 4 |
+| mao_de_papel / chocalho | folha de caderno dobrada com umas miçangas dentro | pousar na madeira; chacoalhar de leve | 0,3 s | 8 |
+| fisalis | físalis com a casquinha seca | pousar, abrir e fechar a casquinha | 0,2 s | 8 |
+| pamonha | pamonha amarrada na palha | pousar na madeira | 0,3 s | 6 |
+| amarra / desamarra | barbante de algodão e um papel | dar um laço e apertar; puxar a ponta até soltar | 0,6 s | 6 |
+| sanfona | uma sanfona de verdade, ao ar livre, a uns 30 m | a melodia de `quadrilha()` em `audio/gera_audio2.py`, em dois por quatro | 20 s | 2 |
+| fogueira | fogueira ou lareira acesa, a uns 3 m | parado, sem voz por perto. **Fogo aceso: só com um adulto** | 30 s | 2 |

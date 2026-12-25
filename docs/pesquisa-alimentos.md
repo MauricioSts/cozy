@@ -71,4 +71,27 @@ Fontes consultadas em 24/12/2026 (lidas pelo resultado de busca, não os documen
 - Prefeitura de Jundiaí, abelhas jataí nas escolas: https://jundiai.sp.gov.br/noticias/2021/10/13/abelhas-jatai-enriquecem-a-vivencia-das-criancas-com-o-meio-ambiente-na-escola/
 - UFGD, roteiro de visita escolar a um meliponário, com prova de mel de abelha sem ferrão: https://ojs.ufgd.edu.br/realizacao/article/download/17053/10794/68634
 
-Fase 4 e fases 6 a 12: ainda não pesquisadas.
+## Fase 6: 9 anos
+| Alimento | Entra porque | Cuidado aplicado no jogo |
+|---|---|---|
+| Bolo de fubá | aparece em sugestão de cardápio de lancheira para 7 a 12 anos e em cartilha de prefeitura | caseiro, sem recheio e sem cobertura: só açúcar de peneira por cima |
+| Pipoca | é a comida da festa | a Sociedade Brasileira de Pediatria pede para evitar pipoca até pelo menos os quatro anos, por causa do engasgo. Por isso ela não apareceu nas primeiras fases, e aparece agora, aos nove. Os grãos que não estouram voltam no saquinho |
+| Pamonha | milho cozido, sem farinha | vai inteira na palha, que volta na lancheira |
+| Físalis | fruta que se come fresca | come-se a fruta, e não a casquinha: ela volta vazia. O gênero tem espécies tóxicas; a que se vende no mercado é a comestível |
+| Quentão de uva, sem álcool | bebida da festa em versão para criança | suco de uva com laranja, cravo e canela, sem cachaça e sem vinho; as especiarias ficam na panela. Vale o mesmo limite de suco da fase 3, e a garrafinha é pequena |
+
+Não há amendoim. Paçoca e pé de moleque são da mesma festa, mas amendoim está entre os alimentos que mais dão reação alérgica grave, e o lanche é dividido com a turma. O bolo tem ovo, leite e trigo, que também dão alergia: numa escola de verdade, vale combinar o cardápio com as famílias antes.
+
+O fogareiro e a panela quente ficam na mão da mãe, e a menina não está na cozinha.
+
+Fontes consultadas em 25/12/2026 (lidas pelo resultado de busca, não os documentos inteiros; vale a mesma conferência com nutricionista):
+- Sociedade Brasileira de Pediatria, aspiração de corpo estranho (pipoca só depois dos quatro anos): https://www.sbp.com.br/pediatria-para-familias/seguranca-e-prevencao/aspiracao-de-corpo-estranho/
+- Universidade Federal Fluminense, cuidado da criança com alergia alimentar no ambiente escolar (planejar com a família o cardápio de festas): https://educapes.capes.gov.br/bitstream/capes/597227/2/E-book%20Cuidado%20Seguro%20da%20crian%C3%A7a%20com%20alergia%20alimentar%20no%20ambiente%20escolar.pdf
+- Embrapa, aspectos técnicos da cultura da físalis: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/939551/1/Aspectos-tecnicos-da-cultura-da-fisalis.pdf
+- Prefeitura de Belo Horizonte, lanches saudáveis (pão de ló de fubá): https://prefeitura.pbh.gov.br/sites/default/files/estrutura-de-governo/seguranca-alimentar-nutricional/2026/lanches-saudaveis-digital.pdf
+- Bem Paraná, sugestão de cardápio para 7 a 12 anos com bolo de fubá: https://www.bemparana.com.br/publicacao/colunas/comporte-se/ideias-para-montar-a-lancheira-das-criancas/
+- Quentão sem álcool com suco de uva: https://vitat.com.br/quentao/ e https://www.receiteria.com.br/receita/quentao-sem-alcool/
+
+Não encontrei orientação sobre pamonha em lancheira. Ela é perecível e no jogo viaja sem gelo, numa manhã fria: um nutricionista deve dizer se passa.
+
+Fase 4 e fases 7 a 12: ainda não pesquisadas.
