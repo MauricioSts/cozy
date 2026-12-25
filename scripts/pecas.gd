@@ -22,7 +22,10 @@ const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.2
 	"pao_rasgo": Color(0.36, 0.27, 0.10), "massa": Color(0.34, 0.28, 0.14), "abobora0": Color(0.42, 0.18, 0.02), "abobora1": Color(0.42, 0.18, 0.02), "abobora2": Color(0.42, 0.18, 0.02), "grao_milho": Color(0.38, 0.26, 0.03), "sabugo": Color(0.26, 0.20, 0.08),
 	"kiwi_meia": Color(0.16, 0.28, 0.03), "kiwi_casca": Color(0.14, 0.24, 0.03), "queijo_branco": Color(0.28, 0.26, 0.20), "queijo_mordido": Color(0.28, 0.26, 0.20), "saquinho": Color(0.24, 0.19, 0.09), "luvas": Color(0.05, 0.06, 0.07),
 	"amora": Color(0.16, 0.02, 0.10), "pera_miolo": Color(0.26, 0.23, 0.10), "cenoura_mordida": Color(0.42, 0.17, 0.02), "palito_cenoura0": Color(0.42, 0.17, 0.02), "palito_cenoura1": Color(0.42, 0.17, 0.02),
-	"maracuja_meia": Color(0.36, 0.24, 0.03), "maracuja_vazio": Color(0.30, 0.24, 0.08), "maracuja_polpa": Color(0.46, 0.24, 0.01), "maracuja_sementes": Color(0.22, 0.10, 0.01)}
+	"maracuja_meia": Color(0.36, 0.24, 0.03), "maracuja_vazio": Color(0.30, 0.24, 0.08), "maracuja_polpa": Color(0.46, 0.24, 0.01), "maracuja_sementes": Color(0.22, 0.10, 0.01),
+	"pipoca0": Color(0.34, 0.30, 0.20), "pipoca1": Color(0.34, 0.30, 0.20), "pipoca2": Color(0.34, 0.30, 0.20), "pamonha": Color(0.26, 0.26, 0.09), "palha_da_pamonha": Color(0.28, 0.28, 0.10),
+	"fisalis": Color(0.42, 0.22, 0.05), "fisalis_aberta": Color(0.44, 0.20, 0.02), "casquinha_da_fisalis": Color(0.36, 0.20, 0.06), "laranja_rodela": Color(0.42, 0.18, 0.02),
+	"saco_pipoca": Color(0.24, 0.16, 0.11), "saco_amassado": Color(0.20, 0.13, 0.09), "camisa_xadrez": Color(0.12, 0.04, 0.03), "lenco": Color(0.04, 0.07, 0.13)}
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()

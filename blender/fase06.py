@@ -1,0 +1,6 @@
+# Modela, assa e exporta as pecas da fase 6.  uso: blender -b -t 8 -P blender/fase06.py -- [nome ...]
+import sys,os;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+SO=sys.argv[sys.argv.index('--')+1:]if '--' in sys.argv else[];sys.argv=sys.argv[:1]
+import forno,comida6
+forno.P={k:v for k,v in forno.P.items()if v[0].__module__=='comida6'}
+forno.roda(SO)
