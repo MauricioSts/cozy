@@ -1,11 +1,11 @@
 # Progresso
 
-**Estado (24/12/2026):** cinco fases jogáveis do começo ao fim, cada uma com 12 etapas, três lancheiras e nove estrelas: o primeiro dia de aula, um dia de chuva, um dia de calor, um dia de frio e um dia de passeio. Versão 0.6.0, Godot 4.8 estável.
+**Estado (25/12/2026):** seis fases jogáveis do começo ao fim, cada uma com 12 etapas, três lancheiras e nove estrelas: o primeiro dia de aula, um dia de chuva, um dia de calor, um dia de frio, um dia de passeio e um dia de festa. Versão 0.7.0, Godot 4.8 estável.
 
 ## Como rodar
 - Editor: abrir a pasta no Godot 4.8 e apertar F5. F1 a F12 pulam para cada etapa (só em debug). Os dias e as lancheiras vêm sozinhos, um depois do outro; para rever um deles, "Escolher o dia" no menu.
 - Testes sem janela:
-  - `godot --headless --path . -s testes/solucionador.gd` confere, nos cinco dias, que a comida cabe nas três lancheiras e que as três estrelas de cada uma são possíveis (`testes/perfeitas.json`).
+  - `godot --headless --path . -s testes/solucionador.gd` confere, nos seis dias, que a comida cabe nas três lancheiras e que as três estrelas de cada uma são possíveis (`testes/perfeitas.json`).
   - `godot --headless --path . --fixed-fps 240 -- --robo` joga a fase inteira. Repetir com 60 e 20: já houve defeito que só aparecia em 240.
 - Navegador: `python3 testes/navegador.py [etapa] [segundos] [lancheira]` (precisa da versão web exportada em `saida/web`).
 
@@ -34,10 +34,10 @@
 | `--fiscal=1` | confere os cruzamentos em todos os quadros da física, e não um a cada 24: demora mais e pega o toque de um instante só |
 | `--alto` | empilha alto demais (no primeiro dia, uma estrela em cima do potinho): a tampa bate, volta e deixa arrumar de novo |
 | `--abertura` `--visita` `--menu` | vê o cartão do começo; abre a geladeira no meio da fase; vai direto à noite, folheia os dias e segue para a manhã seguinte |
-| `--noites` | vira a noite 33 vezes e confere que dia e que lancheira vêm em cada manhã: as quinze primeiras diferentes, e nenhuma estrela esquecida depois |
+| `--noites` | vira a noite 39 vezes e confere que dia e que lancheira vêm em cada manhã: as dezoito primeiras diferentes, e nenhuma estrela esquecida depois |
 | `--peitoril --etapa=11` | nos dias 2 e 3: leva o barco, ou o vidro do feijão, por vários caminhos com o outro já no peitoril, e confere que um não entra no outro nem na laje |
 | `--tigela` | confere, ponto por ponto da malha, que nada do que caiu na composteira fura a parede dela |
-| `--teto --etapa=2` | com a tampa já fechada, mede quanto sobra entre cada comida e o forro dela |
+| `--teto --etapa=2` | com a tampa já fechada, mede quanto sobra entre cada comida e o forro dela. `--teto=varre` não depende da arrumação: põe cada comida em cada lugar do chão da lancheira, nos quatro giros, e mede todos |
 | `--dedo` | no dia de frio: risca um coração no vidro embaçado, na abertura (com `--abertura`) ou enquanto ela está na escola |
 | `--clique` | clique de verdade nas travas, na abertura (sem `--etapa`): um que começa e acaba entre dois quadros, e um demorado e parado |
 | `--lugares --etapa=1` | confere que cada coisa da bancada cabe de volta onde estava |
@@ -48,13 +48,13 @@
 O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcionar (`insistindo`) ou se a etapa travar. As travas são conferidas à parte, vértice por vértice, contra a malha desenhada do balcão, da cuba e do escorredor.
 
 ### Refazer a arte (Blender 5.x)
-1. `blender -b -t 8 -P blender/fase01.py -- [peças]` e `blender/fase02.py` modelam, assam e exportam; `blender/fase03.py`, o dia de calor; `blender/fase04.py` e `blender/forno.py`, o dia de frio; `blender/fase05.py`, o dia de passeio. Sem nomes, refazem tudo. `blender/previa.py` monta uma foto rápida com as peças prontas.
+1. `blender -b -t 8 -P blender/fase01.py -- [peças]` e `blender/fase02.py` modelam, assam e exportam; `blender/fase03.py`, o dia de calor; `blender/fase04.py` e `blender/forno.py`, o dia de frio; `blender/fase05.py`, o dia de passeio; `blender/fase06.py`, o dia de festa. Sem nomes, refazem tudo. `blender/previa.py` monta uma foto rápida com as peças prontas. `blender/monte_pipoca.py` empilha as pipocas do saquinho e grava onde cada uma ficou em `data/monte_pipoca.json`.
 2. `blender -b -P blender/superficies.py -- [madeira azulejo parede tecido]` para o que se repete.
 3. `blender -b -t 8 -P blender/paisagem.py` para a vista da janela.
 4. `python3 blender/cartoes.py [nomes]` e `python3 blender/desenhos.py [nomes]` para os cartões dela e os adesivos (precisam só de numpy e pycairo).
 5. Importar no Godot, rodar `python3 blender/ajusta_import.py` e importar de novo. Sem isso, o Godot troca as texturas para um formato que cria blocos.
 
-6. Se mudar a colher, as meias, os elásticos, as luvas ou a lupa: `godot --headless --path . -s testes/assa_vultos.gd`. Ele refaz o relevo que o guardanapo veste (`arte/vulto_*.res`).
+6. Se mudar a colher, as meias, os elásticos, as luvas, a lupa ou o rolo de barbante: `godot --headless --path . -s testes/assa_vultos.gd`. Ele refaz o relevo que o guardanapo veste (`arte/vulto_*.res`).
 
 `blender/madeira.py`, `blender/pos_bake.py` e `audio/gera_audio.py` são antigos. Os dois primeiros se recusam a rodar, porque estragariam as texturas novas.
 
@@ -69,7 +69,7 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 5. Regra de convivência (molhado longe do crocante) é da fase 2: na primeira, a mecânica nova é só descascar e cortar.
 6. Água de coco e talheres vão na mochila, fora da grade.
 7. Escala: 1 unidade = 3 cm, e não metro. Evita erro de sombra em objetos pequenos.
-8. Três lancheiras por fase (`data/lancheiras.json`), e **ninguém precisa escolher**: cada dia começa com a que melhor apresenta o gesto dele, e as outras vêm quando o dia volta. Quinze dias seguidos trazem quinze lancheiras diferentes; depois, vêm primeiro as que ainda têm estrela a ganhar. A noite mostra as estrelas do dia, "Até amanhã" e, se faltou estrela, "Este dia de novo". Os dias não têm tranca: "Escolher o dia", no menu, abre qualquer um. A ordem está em `data/fases/` e em `scripts/salvo.gd`; o solucionador testa todas.
+8. Três lancheiras por fase (`data/lancheiras.json`), e **ninguém precisa escolher**: cada dia começa com a que melhor apresenta o gesto dele, e as outras vêm quando o dia volta. Dezoito dias seguidos trazem dezoito lancheiras diferentes; depois, vêm primeiro as que ainda têm estrela a ganhar. A noite mostra as estrelas do dia, "Até amanhã" e, se faltou estrela, "Este dia de novo". Os dias não têm tranca: "Escolher o dia", no menu, abre qualquer um. A ordem está em `data/fases/` e em `scripts/salvo.gd`; o solucionador testa todas.
 9. Quem prepara a lancheira é a mãe. A menina não aparece: ela é conhecida pelos cartões de giz de cera que prende na geladeira, pelas frases que surgem ao tocar nas coisas da casa (`L_*` em `i18n/textos.csv`) e pelo bilhete da mãe, que volta grudado na mochila.
 10. **Três estrelas por lancheira, sem dizer a regra.** Uma vem por mandar a lancheira completa. As outras duas são gostos escondidos: o desenho do dia, na geladeira, mostra o que ela imagina (uma lua entre estrelas, um trem, um prédio) e o jogador descobre como montar aquilo com a comida. Quando acerta, as peças certas brilham uma vez. Na volta, ela cola as estrelas no cartão e conta do que gostou. Com as nove, aparece o último cartão. As regras estão em `gostos.gd`, e nenhum texto do jogo as entrega.
 11. **Ordem livre** onde a ordem não importa: o que preparar primeiro, onde pôr cada comida, quando dar a lancheira por pronta (botão "Pronto", ou um toque na trava) e qual peça lavar primeiro. A geladeira pode ser vista a qualquer momento durante essas escolhas. O jogo guarda a arrumação do jogador, e não uma pronta.
@@ -84,14 +84,19 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 20. **A regra da fase 5 é não deixar vão.** O ônibus balança, e a pera está madura: com uma casa vazia encostada nela, ela tomba e bate, toc, toc, toc. O jogo deixa mandar assim, mas ela volta inteira e machucada, e a estrela não vem. Na 2 a mão aprendeu a afastar; na 3, a encostar; na 4, a pôr em cima; na 5, a preencher.
 21. **Uma comida do tamanho que a mão quiser.** A barrinha de mel é uma placa só, e a faca corta em qualquer lugar. Inteira ela não cabe em lancheira nenhuma.
 22. **Pela primeira vez o presente é para quem prepara a lancheira.** O vidro de mel vai vazio, ocupa lugar como uma peça e volta cheio, com o bilhete da manhã transformado em rótulo. De noite a lupa lê as letrinhas de baixo, e o primeiro mel cai na caneca da mãe. O vidro fica na cozinha nos dias seguintes.
+23. **A regra da fase 6 é guardar lugar.** Ela deixou na bancada uma mão de papel, fechada, e pede um lugar para ela sem dizer por quê. A lancheira pode ir sem a mão, e o jogo não insiste: nenhuma dica fala dela. Com a mão, sobra menos espaço e o bolo precisa de outro corte. Na 2 a mão aprendeu a afastar; na 3, a encostar; na 4, a pôr em cima; na 5, a preencher; na 6, a deixar um lugar para o que não é comida.
+24. **O segredo é dela.** Dá para pegar, virar e chacoalhar a mão de papel, e alguma coisa faz barulho lá dentro. O jogo nunca conta o que era, nem depois. O que volta escrito na palma é outra coisa: o endereço da amiga que se muda.
+25. **Nada se perde por não adivinhar.** Sem lugar na lancheira, a mão vai assim mesmo, na mão da menina, e o suor borra o número da casa. A história chega ao mesmo ponto com um pedaço a menos. A estrela não vem.
+26. **Cortar para os dois lados.** O bolo é quadrado, a faca gira, e cada pedaço pode ser cortado de novo. "Desfazer corte" cola de volta o último.
+27. **Metade de um varal.** As bandeirinhas ficam penduradas onde a mão as prendeu, também nos outros dias. As três últimas dizem ATÉ, e a metade que diz LOGO está com a Bia. O cartão das nove estrelas é a primeira carta dela.
 
-O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/fase-2.md](docs/fase-2.md). Os das fases 3, 4 e 5, que são todos proposta, em [docs/fase-3.md](docs/fase-3.md), [docs/fase-4.md](docs/fase-4.md) e [docs/fase-5.md](docs/fase-5.md).
+O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/fase-2.md](docs/fase-2.md). Os das fases 3 a 6, que são todos proposta, em [docs/fase-3.md](docs/fase-3.md), [docs/fase-4.md](docs/fase-4.md), [docs/fase-5.md](docs/fase-5.md) e [docs/fase-6.md](docs/fase-6.md).
 
 ## Como o jogo está montado
 | Assunto | Onde |
 |---|---|
-| Etapas e gestos | `scripts/etapas.gd`; o que é só de um dia, em `scripts/etapas_chuva.gd`, `scripts/etapas_calor.gd`, `scripts/etapas_frio.gd` e `scripts/etapas_passeio.gd` |
-| O que cada dia tem: comidas, horário, janela, conquista, ordem das lancheiras | `data/fases/fase_01.json` a `fase_05.json` |
+| Etapas e gestos | `scripts/etapas.gd`; o que é só de um dia, em `scripts/etapas_chuva.gd`, `scripts/etapas_calor.gd`, `scripts/etapas_frio.gd`, `scripts/etapas_passeio.gd` e `scripts/etapas_festa.gd` |
+| O que cada dia tem: comidas, horário, janela, conquista, ordem das lancheiras | `data/fases/fase_01.json` a `fase_06.json` |
 | Que dia e que lancheira vêm amanhã; o que fica guardado | `salvo.gd` |
 | Noite, menu e álbum de dias | `hud.gd` |
 | Comida do dia de chuva: recheio, sanduíche, palitinho, mexerica | `recheio.gd`, `sanduiche.gd`, `palitinho.gd`, `mexerica.gd` |
@@ -101,6 +106,10 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 | Vidro embaçado e envelope da fada | `embacado.gd`, `embacado.gdshader`, `envelope.gd` |
 | Comida do dia de passeio: barrinha, cenoura | `barrinha.gd`, `cenoura.gd` (sombreadores em `aveia.gdshader` e `cenoura.gdshader`) |
 | Mel: o pegador, o fio que segue a mão com atraso, o vidro que se cava e se fecha | `pegador.gd`, `fio_mel.gd`, `vidro_mel.gd` |
+| Comida do dia de festa: bolo que se corta para os dois lados, açúcar que cai pelo molde, pipoca, saquinho | `bolo.gd`, `molde.gd`, `pipocas.gd`, `saco_de_pipoca.gd` (sombreadores em `bolo.gdshader`, `molde.gdshader`, `bandeirinhas.gdshaderinc`) |
+| Fogareiro, panela que chacoalha e tampa de vidro | `fogareiro.gd`, `panela_de_pipoca.gd`, `tampa_de_panela.gd` |
+| Mão de papel, que dobra dedo por dedo, e o endereço na palma | `mao_de_papel.gd`, `letra.gd`, `mao_papel.gdshader` |
+| Varal de bandeirinhas, que faz a barriga que a mão deixar | `varal.gd`, `varal.gdshader` |
 | Rótulo do vidro e lupa que lê a letra miúda | `rotulo.gd`, `letra.gd`, `lente.gd`, `lente.gdshader` |
 | Vento: ventilador e cortina | `ventilador.gd`, `cortina.gdshader` |
 | Quem molha, quem é crocante, quem precisa de gelo, quem precisa do vapor e quem não pode ter vão em volta; onde cada peça cabe e o que pode ficar em cima do quê | `grade.gd` |
@@ -126,6 +135,14 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 **Qualidade:** três níveis (leve, média, alta). O jogo mede a placa na tela de carga e desce de nível se precisar. "Modo leve" no menu força o primeiro. Trocar de nível com o jogo aberto recompila tudo e trava, por isso só acontece na carga.
 
 **Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
+
+## Medidas da versão 0.7.0, no dia de festa (vídeo integrado AMD, 1280 × 800, nível médio)
+- Média de 16,3 ms por quadro (60 quadros por segundo) nas doze etapas. De 14 mil quadros, nenhum passou de 25 ms. O pior foi de 22,8 ms, ao pendurar o varal.
+- Memória de placa: 1,15 GB, dos quais 0,95 GB são texturas. Carga: de 5,3 a 5,6 s.
+- Na última bateria completa (54 partidas: seis dias, três lancheiras, jogando do jeito comum, perfeito e desajeitado), 53 terminaram sem objeto atravessando outro. A que travou (dia 4, colunas, semente 31) foi a mão do robô saindo da tela, coisa que a mão de quem joga não faz; ela agora para na beira. **Depois dessa bateria** mudaram a esponja (volta para o lugar se for largada na beira da tela) e o giro da laranja e do maracujá (piscavam entre virados e em pé), conferidos só nos dias 3, 4 e 5. **Falta, antes de publicar a 0.7.0:** repetir a bateria completa, passar `--beira` nos seis dias, montar o pacote e testar o executável. As doze etapas do dia de festa podem ser fechadas e retomadas, e os progressos da 0.6.0 continuam de onde estavam.
+- Mesa cheia: ao desfazer um corte sem lugar na bancada, o bolo inteiro caía em cima do saquinho de pipoca. Agora quem está no lugar dele sai antes, e a comida solta onde não cabe volta para onde estava. Achado por dois robôs desajeitados em sete.
+- Um corpo escondido que voltava a se mexer ficava sem colisão e caía pelo balcão. Corrigido em `modo()`, de `fisica.gd`, para todos os dias.
+- Saquinho de pipoca: a quina do papel entrava 0,04 unidade na curva da tampa em alguns cantos, e só `--teto=varre` viu.
 
 ## Medidas da versão 0.6.0, no dia de passeio (vídeo integrado AMD, 1280 × 800, nível médio)
 - Média de 16,6 ms por quadro (60 quadros por segundo) nas doze etapas. De 18,2 mil quadros, só um passou de 25 ms: 48 ms na volta da escola, quando o rótulo do vidro era desenhado inteiro num quadro só. Agora ele é desenhado em partes. Medida de novo três vezes, a etapa não tem nenhum quadro acima de 25 ms, e o pior foi de 19 ms.
@@ -168,10 +185,11 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 - Dia de calor inteiro: não havia plano escrito para ele. Comidas, gestos, a regra do gelo, o feijão chamado João e os cartões são propostas; [docs/fase-3.md](docs/fase-3.md) conta o porquê de cada uma.
 - Dia de frio inteiro: também é todo proposta. Comidas, forno, a regra do vapor, o dente no envelope, a moeda da fada e os cartões; [docs/fase-4.md](docs/fase-4.md) conta o porquê de cada um.
 - Dia de passeio inteiro: só o gesto do mel estava anotado. O sítio das abelhas, a barrinha, a pera que não pode balançar, o vidro que volta cheio, a letra miúda e os cartões são propostas; [docs/fase-5.md](docs/fase-5.md) conta o porquê de cada um.
+- Dia de festa inteiro: não havia pista nenhuma. A festa junina, a mão de papel e a regra de guardar lugar, a Bia que se muda, o varal cortado ao meio e os cartões são propostas; [docs/fase-6.md](docs/fase-6.md) conta o porquê de cada um.
 - História: os cartões da geladeira, o que ela conta ao ganhar cada estrela (chaves `G_` em `i18n/textos.csv`) e as frases ditas ao tocar nas coisas da casa (chaves `L_`) são propostas. Revise, troque ou corte.
 
-## Falta nas cinco fases
-- Ouvir e ajustar todos os sons com gente de verdade; trocar os provisórios por gravações (`docs/lista-de-gravacao.md`). Os dos dias de chuva, de calor, de frio e de passeio foram feitos por código e só medidos.
+## Falta nas seis fases
+- Ouvir e ajustar todos os sons com gente de verdade; trocar os provisórios por gravações (`docs/lista-de-gravacao.md`). Os dos dias de chuva, de calor, de frio, de passeio e de festa, com a música da sanfona, foram feitos por código e só medidos.
 - Testar o jogo num Windows de verdade: até aqui, só pelo Wine. A versão web precisa ser exportada de novo.
 - Memória de textura na web: medir em celular e, se pesar, reduzir as peças grandes.
 - Testar com controle, em Steam Deck, Firefox, Safari e celular.
@@ -181,4 +199,4 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 - Personagem e final: só na fase 12.
 
 ## Próximo
-Fase 6. O caminho está aberto: um arquivo em `data/fases/`, uma classe que estende `Etapas` com o que é daquele dia, os cartões em `blender/cartoes.py` e as peças num novo arquivo ao lado de `blender/fase05.py`.
+Fase 7. O caminho está aberto: um arquivo em `data/fases/`, uma classe que estende `Etapas` com o que é daquele dia, os cartões em `blender/cartoes.py` e as peças num novo arquivo ao lado de `blender/fase06.py`.
