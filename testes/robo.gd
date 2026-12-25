@@ -326,6 +326,7 @@ func _teto() -> void: ## --teto --etapa=2: com a tampa ja fechada, quanto sobra 
 			if not m.is_visible_in_tree(): continue
 			for k in m.mesh.get_surface_count():
 				for v: Vector3 in m.mesh.surface_get_arrays(k)[Mesh.ARRAY_VERTEX]:
+					if m.custom_aabb.has_volume(): v = v.clamp(m.custom_aabb.position, m.custom_aabb.end) # o mel e o creme: a malha tem tamanho 1, e o sombreador a encolhe
 					var p := m.global_transform * v
 					n += 1
 					for f: Array in forro:

@@ -58,7 +58,7 @@ func poe(n: Node3D, som := "mole", massa := 1.0, livre := false, formas: Array =
 		b.add_child(s)
 	b.transform = _reto(n) # antes de entrar na cena: senao ele passa um instante na origem, dentro da lancheira
 	add_child(b)
-	c[n] = {"corpo": b, "modo": FIXO, "som": som, "livre": livre, "ant": b.global_transform, "atual": b.global_transform, "vel": 0.0, "bateu": 0.0, "lim": Pecas.limites(n)}
+	c[n] = {"corpo": b, "modo": FIXO, "som": som, "livre": livre, "ant": b.global_transform, "atual": b.global_transform, "vel": 0.0, "bateu": 0.0, "lim": Pecas.limites(n), "vai": null} # vai: onde vai pousar, enquanto volta pelo ar
 	b.set_meta("no", n)
 	b.body_entered.connect(_bateu.bind(b))
 func tira(n: Node3D) -> void:
@@ -73,7 +73,7 @@ func modo(n: Node3D, m: int) -> void:
 	if not c.has(n) or c[n].modo == m: return
 	var d: Dictionary = c[n]
 	var b: RigidBody3D = d.corpo
-	d.modo = m
+	d.modo = m; d.vai = null
 	# na mao ou no balcao so gira em pe; preso ao no, acompanha qualquer inclinacao
 	b.axis_lock_angular_x = m != FIXO and not d.livre; b.axis_lock_angular_z = m != FIXO and not d.livre
 	if m == FIXO:
@@ -204,7 +204,7 @@ func toca_em(n: Node3D, t: Transform3D, tol := 0.08) -> bool:
 		if not _dentro(get_world_3d().direct_space_state, q, tol).is_empty(): return true
 	return false
 func livre(n: Node3D, p: Vector3) -> bool: return _cabe(_vizinhos(n), p)
-## o que pode atrapalhar n: [centro x, centro z, meia largura somada, meio fundo somado, se e tabua ou prato, folga da borda (2), quanto pesa encostar nele]
+## o que pode atrapalhar n: [centro x, centro z, meia largura somada, meio fundo somado, se e tabua ou prato, folga da borda (2), quanto pesa encostar nele, se e so um lugar marcado]
 func _vizinhos(n: Node3D, area := Rect2(-1e4, -1e4, 2e4, 2e4)) -> Array:
 	var a := caixa(n)
 	var m := Vector2(a.size.x, a.size.z) * 0.5
@@ -213,9 +213,11 @@ func _vizinhos(n: Node3D, area := Rect2(-1e4, -1e4, 2e4, 2e4)) -> Array:
 	for o: Variant in c:
 		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree(): continue
 		var b := caixa(o)
+		var res: bool = c[o].vai != null # quem ainda esta no ar ja tem lugar marcado: conta la, e nao onde esta agora
+		if res: b.position += (c[o].vai as Vector3) - (o as Node3D).global_position
 		if not area.grow_individual(m.x, m.y, m.x, m.y).grow(0.5).intersects(Rect2(b.position.x, b.position.z, b.size.x, b.size.z)): continue
 		var k := b.get_center()
-		r.append([k.x - of.x, k.z - of.z, m.x + b.size.x * 0.5, m.y + b.size.z * 0.5, (o as Node).has_meta("chao"), b.size.x * 0.5 - m.x + 0.2, b.size.z * 0.5 - m.y + 0.2, 12.0 if c[o].modo == FIXO else 1.0])
+		r.append([k.x - of.x, k.z - of.z, m.x + b.size.x * 0.5, m.y + b.size.z * 0.5, (o as Node).has_meta("chao"), b.size.x * 0.5 - m.x + 0.2, b.size.z * 0.5 - m.y + 0.2, 12.0 if c[o].modo == FIXO else 1.0, res])
 	return r
 static func _na_borda(v: Array, p: Vector3) -> bool: ## tabua e prato: inteira em cima ou inteira fora, nunca atravessada na borda
 	if not v[4]: return false
@@ -242,7 +244,7 @@ func _aperto(l: Array, p: Vector3, teto: float) -> float: ## quanto n em p ficar
 func vaga(n: Node3D, p: Vector3, area: Rect2) -> Vector3:
 	var b := Vector3(clampf(p.x, area.position.x, area.end.x), 0, clampf(p.z, area.position.y, area.end.y))
 	var l := _vizinhos(n, area)
-	if not l.any(func(v: Array) -> bool: return _na_borda(v, b)): # com a forma de verdade cabe ali mesmo, entre os vizinhos?
+	if not l.any(func(v: Array) -> bool: return _na_borda(v, b) or (v[8] and absf(v[0] - b.x) < v[2] and absf(v[1] - b.z) < v[3])): # com a forma de verdade cabe ali mesmo, entre os vizinhos?
 		var ali := b + Vector3.UP * chao(b)
 		if not toca(n, ali + Vector3.UP * 0.04, 0.03): return ali
 	for i in 220:

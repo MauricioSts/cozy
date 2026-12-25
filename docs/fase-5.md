@@ -12,18 +12,18 @@ A escola vai de ônibus a um sítio de abelhas sem ferrão. O lanche é de viage
 
 | Comida | Peças | Espaço na lancheira | Gesto |
 |---|---|---|---|
-| Barrinha de aveia com mel | uma placa comprida | n × 2, altura 1, com n de 1 a 10 | **Mel**: o pegador de madeira sai do vidro carregado, inclina em cima da aveia, e o fio segue a mão com atraso, enrola ao cair e se corta em gota. Depois a colher mistura e a palma prensa na forma. É a comida que se divide: a faca corta em qualquer lugar, então dá para fazer o pedaço do tamanho do vão |
-| Pera | 1 | 4 × 2, altura 3 | madura, já vem lavada. Só é preciso descolar o selinho |
+| Barrinha de aveia com mel | uma placa comprida | n × 2, altura 1, com n de 1 a 10 | **Mel**: o pegador de madeira sai do vidro carregado, inclina em cima da aveia, e o fio segue a mão com atraso, enrola ao cair e se corta em gota. Depois a palma prensa a aveia na forma. É a comida que se divide: a faca corta em qualquer lugar, então dá para fazer o pedaço do tamanho do vão |
+| Pera | 1 | 4 × 2, altura 3 | madura e já lavada: não pede preparo, só cuidado |
 | Amoras | 6 | 2 × 2, altura 2 | prontas, na bancada |
 | Cenoura | 4 palitos | 4 × 1, altura 1 | **Descascar**: o descascador tira fitas que enrolam no ar. Depois a faca abre a cenoura em palitos |
 | Vidro de mel, vazio | 1 | 3 × 3, altura 3 | não é comida. O mel acabou, o vidro foi raspado, e ela quer levar: vai que acha alguma coisa |
-| Suco de maracujá | garrafinha | vai na mochila | **Peneirar**: a colher tira a polpa das duas metades, esfrega em círculos na peneira, e o suco escorre para a garrafinha. As sementes ficam |
+| Suco de maracujá | garrafinha | vai na mochila | **Peneirar**: cada metade vira de boca para baixo em cima da peneira e a mão aperta. As costas da colher esfregam a polpa em círculos, o suco pinga na jarrinha, e dela vai para a garrafinha. As sementes ficam |
 
 ## Regra: a pera só viaja abraçada
 
 Na fase 2 a mão aprendeu a afastar. Na 3, a encostar de lado. Na 4, a pôr em cima. Aqui ela aprende a não deixar vão. O ônibus balança o caminho todo, e a pera está madura: se houver uma casa vazia encostada nela, ela balança também. Parede segura, comida segura, vazio não.
 
-Com a pera bem presa ela se ajeita no lugar. Com tudo já dentro e algum vão em volta dela, a lancheira dá uma balançadinha e a pera bate: toc, toc. Dá para mandar assim mesmo: ela volta inteira e machucada, com manchas marrons, e a estrela não vem.
+Com a pera bem presa, ela se ajeita no lugar. Com tudo já dentro e algum vão em volta dela, ela tomba para o lado vazio e bate: toc, toc, toc. Fechada a tampa, ainda se escuta. Dá para mandar assim mesmo: ela volta inteira e machucada, com manchas marrons, e a estrela não vem.
 
 Neste dia nada fica pendurado: quem sobe precisa de comida da mesma altura embaixo dela inteira. Em cima da pera nada pousa.
 
@@ -62,3 +62,8 @@ Aos oito anos ela já repara nos outros.
 ## Onde fica cada coisa
 
 `data/fases/fase_05.json` descreve a fase; `scripts/etapas_passeio.gd` estende `Etapas` e troca só o que é deste dia; `Grade.soltas()` diz que casas em volta da pera estão vazias, e é a mesma conta que serve à estrela, ao toc-toc, à dica e ao que volta na lancheira; `Gostos` conta as estrelas. `--fase=5` abre direto neste dia.
+
+## O que este dia melhorou nos outros
+
+- **Trouxa.** Desde a fase 1 as dobras do guardanapo atravessavam o que estava embrulhado. Agora o pano sobe por cima da colher, das meias, dos elásticos, das luvas ou da lupa, e a fita e o laço pousam no volume. O relevo de cada objeto é calculado uma vez só, por `testes/assa_vultos.gd`.
+- **Mochila.** A garrafinha furava a lona da frente ao entrar. A lona agora cede em volta dela, com o zíper junto.

@@ -322,15 +322,105 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Assentar | a moeda desce para dentro e a aba fecha |
 | Silêncio | duas notas baixas, para não acordar ninguém |
 
-## Mel (falta: fase 5)
+## Mel (feito)
 | Tempo | O que acontece |
 |---|---|
-| Aproximar | colher inclina |
-| Contato | fio engrossa |
-| Resistir | fio segue a mão com atraso |
-| Soltar | corta em gota |
-| Assentar | espalha |
-| Silêncio | 300 ms |
+| Aproximar | o pegador de madeira descansa no vidro; em cima da boca ele mergulha sozinho |
+| Contato | a madeira afunda, e a superfície do mel afunda em volta dela e se fecha devagar |
+| Resistir | no caminho ele vai quase deitado e não pinga. Em cima da aveia tomba, e o fio vem atrás da mão: cada pedacinho cai do lugar de onde se soltou, gira ao chegar e deixa voltinhas |
+| Soltar | o fio afina, arrebenta, e uma última gota se junta na ponta e cai |
+| Assentar | o mel espalha e a aveia o bebe; o que faltava se completa sozinho |
+| Silêncio | uma nota e 500 ms |
+
+## Palma na aveia (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão paira sobre a forma |
+| Contato | os flocos cedem embaixo dela |
+| Resistir | só assenta onde a palma passa; o som segue a velocidade da mão |
+| Soltar | quando falta pouco, o resto se ajeita e a placa se descola das paredes |
+| Assentar | a barrinha sobe pelo papel, a forma sai de baixo, e o papel se abre no balcão |
+| Silêncio | uma nota |
+
+## Descascar a cenoura (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o descascador inclina e procura a ponta |
+| Contato | a lâmina encosta na casca |
+| Resistir | corre com a mão, até uma velocidade máxima; a fita sai enrolando no ar e o som segue o curso. Uma faixa vai, a outra volta |
+| Soltar | a fita afrouxa e se deita na frente da tábua |
+| Assentar | a cenoura rola sozinha e mostra a próxima faixa; cada uma tem uma nota mais alta |
+| Silêncio | depois da quinta faixa, uma nota final |
+
+## Cenoura em palitos (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca vira e procura a ponta mais próxima; depois, o comprimento |
+| Contato | encosta |
+| Resistir | nenhum: a cenoura é dura e quebra de uma vez |
+| Soltar | estala |
+| Assentar | as pontas rolam para a frente; o meio se abre em quatro palitos. Fitas e pontas vão para a composteira num punhado só |
+| Silêncio | uma nota |
+
+## Peneirar o maracujá (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a metade tomba de boca para baixo sobre a peneira |
+| Contato | a mão aperta, a polpa se solta inteira e cai com um ploc |
+| Resistir | as costas da colher esfregam em círculos: a polpa murcha, o suco pinga e sobe na jarrinha, as sementes aparecem |
+| Soltar | a peneira sai por cima, com as sementes |
+| Assentar | elas caem na composteira, e a jarrinha enche a garrafinha |
+| Silêncio | uma nota |
+
+## Pera abraçada (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | ela vem à mão como qualquer outra peça |
+| Contato | pousa macia |
+| Resistir | com tudo dentro e um vão encostado nela, ela tomba para o lado vazio e volta: toc, toc, toc, cada vez mais fraco |
+| Soltar | quando não sobra vão nenhum, ela dá um pulinho e se ajeita |
+| Assentar | se a tampa fecha com vão, ainda se escutam duas batidas abafadas lá dentro |
+| Silêncio | nenhum texto explica o porquê |
+
+## Trouxa do guardanapo (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o guardanapo se abre no ar e pousa |
+| Contato | a colher, as meias, os elásticos, as luvas ou a lupa vão para o meio do pano |
+| Resistir | cada dobra sobe por cima do que está embaixo e mostra o volume dele |
+| Soltar | a última dobra cai |
+| Assentar | a fita passa por cima do volume, e o laço e as pontas pousam nele |
+| Silêncio | a trouxa dá um pulinho e vai para o canto |
+
+## Vidro que voltou cheio (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | está na lancheira, no mesmo lugar em que foi vazio, com o rótulo deitado |
+| Contato | um toque: ele sobe até perto dos olhos |
+| Resistir | balança devagar, e o rótulo desce para a frente: o bilhete da manhã, com a letra dela por cima |
+| Soltar | outro toque: há uma linha miúda demais para ler |
+| Assentar | pousa no balcão, e fica lá até a noite |
+| Silêncio | o tempo é de quem joga: ele espera um toque |
+
+## Lupa (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | de noite, com a luz do fogão, a lupa se levanta de frente para quem lê |
+| Contato | o que está atrás do vidro cresce e entorta na beirada |
+| Resistir | segue a mão; a linha miúda só se lê com a lente em cima dela |
+| Soltar | uma nota, e a frase aparece. Enquanto a mão segura, dá para ler quantas vezes quiser |
+| Assentar | ela espera um toque e volta para o lugar |
+| Silêncio | nada mais acontece até o toque |
+
+## Mel no chá (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a tampa da abelha sai, e o pegador já está ao lado |
+| Contato | mergulha no vidro novo |
+| Resistir | o mesmo fio da manhã, agora na caneca da mãe |
+| Soltar | uma gota |
+| Assentar | o chá clareia e fica dourado; o vapor continua subindo |
+| Silêncio | duas notas baixas, e a cozinha fica quieta |
 
 ## Tampa (feito)
 | Tempo | O que acontece |

@@ -232,6 +232,7 @@ func _troca(n: Node3D, t: Tween) -> void: ## um movimento por vez em cada objeto
 	t.bind_node(n) # some junto com o objeto: desfazer o corte pode apagar um pedaco no ar
 	n.set_meta("tw", t)
 	j.fis.modo(n, Fisica.FIXO)
+	if j.fis.tem(n): j.fis.c[n].vai = null
 func some(n: Node3D, p: Vector3, s := 0.5) -> void: ## sai de cena de verdade, nao fica escondido no balcao
 	if n: anda(n, p, s).chain().tween_callback(n.queue_free)
 func pula(n: Node3D, p: Vector3, alto := 1.6, s := 0.45) -> Tween:
@@ -250,6 +251,7 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 	var vai: Array = []
 	var menos := 1 << 30
 	var passos := clampi(ceili(a.distance_to(q) / 0.45), 16, 30) # de longe, 16 pontos pulavam a quina da tampa
+	var onde_ve: Array = range(1, passos).map(func(i: int) -> float: return i / float(passos)) + [0.03, 0.87, 0.89, 0.91, 0.925, 0.94, 0.96, 0.975] # rente ao pouso, mais de perto: ali um passo inteiro pulava o vizinho
 	for k: Array in [
 			[0.0, 1.0, 0.0, 1.0, 1.0, 0.0], [0.0, 1.0, 0.0, 1.0, 1.7, 0.0], # reto; reto e mais alto
 			[0.0, 0.6, 0.4, 1.0, 1.0, 0.0], [0.4, 1.0, 0.0, 0.6, 1.0, 0.0], # primeiro x; primeiro z
@@ -260,8 +262,8 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 		if k.size() > 6:
 			for i in 7: k[6] = maxf(k[6], j.fis.topo(n, ponto.call(k, 0.2 + 0.1 * i)) + 0.30)
 		var bate := 0 # atravessar conta muito; raspar conta pouco, mas conta: quem voa empurra quem esta no balcao para dentro da tabua
-		for i in range(1, passos):
-			var q0: Vector3 = ponto.call(k, i / float(passos))
+		for x: float in onde_ve:
+			var q0: Vector3 = ponto.call(k, x)
 			if j.fis.toca(n, q0, 0.03): bate += 100 if j.fis.toca(n, q0) else 1
 		if bate < menos: menos = bate; vai = k
 		if bate == 0: break
@@ -273,6 +275,7 @@ func pousa(n: Node3D, p: Vector3, alto := 1.2, s := 0.4, area := AREA) -> Vector
 		if not espere: n.global_position = ir
 	t.tween_method(voa, 0.0, 1.0, s * (1.5 if vai[1] <= vai[2] else 1.0 if vai[3] == 1.0 and vai[1] == 1.0 else 1.3))
 	_troca(n, t)
+	if j.fis.tem(n): j.fis.c[n].vai = q
 	t.tween_callback(j.fis.larga.bind(n))
 	return q
 ## peca solta que foi empurrada para fora da tela volta sozinha para onde a mao alcanca: sem isto a fase ficaria sem saida

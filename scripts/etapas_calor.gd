@@ -549,7 +549,7 @@ func _dica_encaixe(fal: Array, falhou: bool) -> void:
 		_guia_peca(fal[0], r[fal[0].id]); return
 	var rolos: Array = fal.filter(func(d: Dictionary) -> bool: return d.tipo == "rolinho" and d.fim - d.ini > 1)
 	rolos.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.fim - a.ini > b.fim - b.ini)
-	for d: Dictionary in rolos: # onde passar a faca
+	for d: Dictionary in (rolos if faca else []): # onde passar a faca; ao fechar a tampa ela ja foi para a gaveta
 		var resto: Array = ps.filter(func(x: Dictionary) -> bool: return x.id != d.id)
 		var meio: int = (d.ini + d.fim) / 2
 		for k: int in [meio, meio - 1, meio + 1, meio - 2, meio + 2]:

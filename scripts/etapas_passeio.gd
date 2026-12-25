@@ -721,7 +721,7 @@ func _dica_encaixe(fal: Array, _falhou: bool) -> void:
 		for d: Dictionary in fal:
 			if r[d.id].base == 0: _guia_peca(d, r[d.id]); return # primeiro o fundo
 		_guia_peca(fal[0], r[fal[0].id]); return
-	for seco: bool in [true, false]: # onde cortar: de preferencia num tamanho que ainda feche os vaos da pera
+	for seco: bool in ([true, false] if faca else []): # onde cortar: de preferencia num tamanho que ainda feche os vaos da pera. Ao fechar a tampa, a faca ja foi para a gaveta
 		for d: Dictionary in tiras:
 			var resto: Array = ps.filter(func(x: Dictionary) -> bool: return x.id != d.id)
 			var meio: int = (d.ini + d.fim) / 2
