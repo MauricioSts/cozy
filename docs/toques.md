@@ -398,7 +398,7 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Aproximar | está na lancheira, no mesmo lugar em que foi vazio, com o rótulo deitado |
 | Contato | um toque: ele sobe até perto dos olhos |
 | Resistir | balança devagar, e o rótulo desce para a frente: o bilhete da manhã, com a letra dela por cima |
-| Soltar | outro toque: há uma linha miúda demais para ler |
+| Soltar | outro toque: há umas letrinhas miúdas demais para ler |
 | Assentar | pousa no balcão, e fica lá até a noite |
 | Silêncio | o tempo é de quem joga: ele espera um toque |
 
@@ -407,7 +407,7 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 |---|---|
 | Aproximar | de noite, com a luz do fogão, a lupa se levanta de frente para quem lê |
 | Contato | o que está atrás do vidro cresce e entorta na beirada |
-| Resistir | segue a mão; a linha miúda só se lê com a lente em cima dela |
+| Resistir | segue a mão; as letrinhas só se leem com a lente em cima delas, e cabem inteiras nela |
 | Soltar | uma nota, e a frase aparece. Enquanto a mão segura, dá para ler quantas vezes quiser |
 | Assentar | ela espera um toque e volta para o lugar |
 | Silêncio | nada mais acontece até o toque |

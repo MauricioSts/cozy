@@ -35,8 +35,8 @@ func fecha(t: Node3D = null) -> void: ## com a tampa que ja esta na mao, ou com 
 	if t: return
 	tampa.name = "tampinha"; tampa.position.y = TAMPA
 	add_child(tampa)
-func rotula(im: Image) -> void:
-	rotulo = Rotulo.new(im)
+func rotula(im: Image, calma := false) -> void:
+	rotulo = Rotulo.new(im, calma)
 	add_child(rotulo)
 func mexe(l: Vector3, quanto: float, dt: float) -> void: ## o pegador entra e sai, ou o fio cai: a superficie afunda, e o mel fecha devagar
 	_cava.x = l.x; _cava.y = l.z

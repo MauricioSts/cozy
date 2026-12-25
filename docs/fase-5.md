@@ -51,7 +51,7 @@ Setembro, manhã clara e com vento. O ônibus da escola sai cedo. No gancho há 
 
 O vidro de mel está no fim, e o último mel vai para a barrinha dela. O vidro raspado vai junto, vazio, e ocupa um lugar na lancheira como qualquer peça. Na trouxa vai uma lupa.
 
-De tarde o mesmo vidro volta, no mesmo lugar da lancheira, cheio. O bilhete da manhã virou o rótulo dele, com o desenho do jogador e, por cima, a letra dela: MEL DA MAMÃE. Embaixo há uma linha miúda demais para ler. De noite, com a cozinha quieta, a lupa mostra o que está escrito: **não é para guardar para mim**. A mão que joga obedece, e o primeiro mel do vidro novo cai na caneca da mãe. Em quatro dias de histórias o melhor de tudo foi sempre para a menina. Hoje é a primeira vez que alguém separa alguma coisa para quem prepara a lancheira.
+De tarde o mesmo vidro volta, no mesmo lugar da lancheira, cheio. O bilhete da manhã virou o rótulo dele, com o desenho do jogador e, por cima, a letra dela: MEL DA MAMÃE. Embaixo há umas letrinhas miúdas demais para ler. De noite, com a cozinha quieta, a lupa mostra o que está escrito: **não é para guardar para mim**. A mão que joga obedece, e o primeiro mel do vidro novo cai na caneca da mãe. Em quatro dias de histórias o melhor de tudo foi sempre para a menina. Hoje é a primeira vez que alguém separa alguma coisa para quem prepara a lancheira.
 
 Nos dias seguintes o vidro mora na cozinha, com o rótulo virado para a frente.
 

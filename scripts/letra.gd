@@ -42,3 +42,15 @@ static func escreve(im: Image, texto: String, o: Vector2, letra: Vector2, cor: C
 				var b := z + (Vector2(s[k + 1][0], s[k + 1][1]) * t).rotated(g)
 				var n := maxi(1, ceili(a.distance_to(b) / maxf(0.6, r * 0.45)))
 				for q in n + 1: im.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), Vector2i((a.lerp(b, float(q) / n) - m).round()))
+## letra pequena demais para ler: so o sobe e desce da mao, do tamanho de cada palavra
+static func rabisca(im: Image, texto: String, o: Vector2, letra: Vector2, cor: Color, r: float) -> void:
+	var p := _ponta(r, cor)
+	var m := Vector2(p.get_size()) * 0.5
+	var passos := ceili(letra.x * 8.0)
+	for i in texto.length():
+		if texto[i] == " ": continue
+		var alto: float = [0.62, 1.0, 0.70, 0.85, 0.55, 0.95, 0.66][i * 5 % 7]
+		var volta: float = [1.0, 1.5, 2.0][i * 7 % 3]
+		for q in passos:
+			var k := float(q) / passos
+			im.blend_rect(p, Rect2i(Vector2i.ZERO, p.get_size()), Vector2i((o + Vector2((i + k) * letra.x * 1.28, letra.y * (1.0 - alto * (0.5 - 0.5 * cos(TAU * volta * k)))) - m).round()))

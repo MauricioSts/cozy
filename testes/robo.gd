@@ -423,7 +423,7 @@ func _roda() -> void:
 			var z := "%s | %s | %s" % [j.hud._chave, g.get("no", g.keys()), j.vista]
 			if z != _dito: _dito = z; print("ROBO ve ", z)
 		if g.is_empty(): parado = 0.0; continue
-		if (j.arg.has("perfeito") or j.arg.has("alto")) and j.etapa in [2, 4] and not j.hud._chave in ["CARTOES", "TRAVA", "ALTO"]: g = _perfeita()
+		if (j.arg.has("perfeito") or j.arg.has("alto")) and j.etapa in [2, 4] and j.olhar[0] != Cartoes.VISTA[0] and not j.hud._chave in ["TRAVA", "ALTO"]: g = _perfeita()
 		if g.is_empty(): continue
 		parado += dt
 		if parado < 0.25 / v: continue

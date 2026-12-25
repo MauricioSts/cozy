@@ -34,7 +34,7 @@
 | `--fiscal=1` | confere os cruzamentos em todos os quadros da física, e não um a cada 24: demora mais e pega o toque de um instante só |
 | `--alto` | empilha alto demais (no primeiro dia, uma estrela em cima do potinho): a tampa bate, volta e deixa arrumar de novo |
 | `--abertura` `--visita` `--menu` | vê o cartão do começo; abre a geladeira no meio da fase; vai direto à noite, folheia os dias e segue para a manhã seguinte |
-| `--noites` | vira a noite 27 vezes e confere que dia e que lancheira vêm em cada manhã: as doze primeiras diferentes, e nenhuma estrela esquecida depois |
+| `--noites` | vira a noite 33 vezes e confere que dia e que lancheira vêm em cada manhã: as quinze primeiras diferentes, e nenhuma estrela esquecida depois |
 | `--peitoril --etapa=11` | nos dias 2 e 3: leva o barco, ou o vidro do feijão, por vários caminhos com o outro já no peitoril, e confere que um não entra no outro nem na laje |
 | `--tigela` | confere, ponto por ponto da malha, que nada do que caiu na composteira fura a parede dela |
 | `--teto --etapa=2` | com a tampa já fechada, mede quanto sobra entre cada comida e o forro dela |
@@ -83,7 +83,7 @@ O robô falha se um objeto entrar em outro (`SOBREPOE`), se um gesto não funcio
 19. **O tempo trabalha enquanto a mão faz outra coisa.** Os pães assam sozinhos, a galinha do relógio dá a volta e avisa. Nada queima e nada se perde por demora.
 20. **A regra da fase 5 é não deixar vão.** O ônibus balança, e a pera está madura: com uma casa vazia encostada nela, ela tomba e bate, toc, toc, toc. O jogo deixa mandar assim, mas ela volta inteira e machucada, e a estrela não vem. Na 2 a mão aprendeu a afastar; na 3, a encostar; na 4, a pôr em cima; na 5, a preencher.
 21. **Uma comida do tamanho que a mão quiser.** A barrinha de mel é uma placa só, e a faca corta em qualquer lugar. Inteira ela não cabe em lancheira nenhuma.
-22. **Pela primeira vez o presente é para quem prepara a lancheira.** O vidro de mel vai vazio, ocupa lugar como uma peça e volta cheio, com o bilhete da manhã transformado em rótulo. De noite a lupa lê a linha miúda, e o primeiro mel cai na caneca da mãe. O vidro fica na cozinha nos dias seguintes.
+22. **Pela primeira vez o presente é para quem prepara a lancheira.** O vidro de mel vai vazio, ocupa lugar como uma peça e volta cheio, com o bilhete da manhã transformado em rótulo. De noite a lupa lê as letrinhas de baixo, e o primeiro mel cai na caneca da mãe. O vidro fica na cozinha nos dias seguintes.
 
 O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/fase-2.md](docs/fase-2.md). Os das fases 3, 4 e 5, que são todos proposta, em [docs/fase-3.md](docs/fase-3.md), [docs/fase-4.md](docs/fase-4.md) e [docs/fase-5.md](docs/fase-5.md).
 
@@ -126,6 +126,13 @@ O desenho da fase 2, com o que é do plano e o que é proposta, está em [docs/f
 **Qualidade:** três níveis (leve, média, alta). O jogo mede a placa na tela de carga e desce de nível se precisar. "Modo leve" no menu força o primeiro. Trocar de nível com o jogo aberto recompila tudo e trava, por isso só acontece na carga.
 
 **Dois renderizadores:** computador em Forward+ e web em Compatibility. As cores saem diferentes, e vários sombreadores têm um ajuste para cada um (`OUTPUT_IS_SRGB`). Qualquer mudança de cor precisa ser vista nos dois.
+
+## Medidas da versão 0.6.0, no dia de passeio (vídeo integrado AMD, 1280 × 800, nível médio)
+- Média de 16,6 ms por quadro (60 quadros por segundo) nas doze etapas. De 18,2 mil quadros, só um passou de 25 ms: 48 ms na volta da escola, quando o rótulo do vidro era desenhado inteiro num quadro só. Agora ele é desenhado em partes. Medida de novo três vezes, a etapa não tem nenhum quadro acima de 25 ms, e o pior foi de 19 ms.
+- Memória de placa: 1,1 GB, dos quais 0,92 GB são texturas. Carga: de 4,6 a 4,9 s.
+- Peças que voltam para a bancada: duas escolhiam o mesmo lugar ao mesmo tempo, e o último trecho do caminho era conferido a passos largos demais. Agora quem está voltando tem o lugar marcado, e a chegada é conferida de perto. `--devolve` não acha cruzamento em nenhum dos cinco dias.
+- Etapa que podia parar: com a faca já guardada, a dica ainda sugeria cortar, e o jogo ficava esperando. Acontecia também no dia de calor, desde a 0.4.0. Achado por um robô desajeitado.
+- Rótulo do vidro: a frase que só a lupa devia mostrar dava para ler a olho nu na volta da escola. No papel ficou só o risco da mão, pequeno, e a letra legível aparece na lente (`de_perto` em `rotulo.gd`).
 
 ## Medidas da versão 0.5.0, no dia de frio (vídeo integrado AMD, 1280 × 800, nível médio)
 - Média de 16,7 ms por quadro (60 quadros por segundo) nas doze etapas. De 17,9 mil quadros, um passou de 25 ms (32,6 ms, enquanto o dia passa na janela).

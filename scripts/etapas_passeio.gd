@@ -794,7 +794,10 @@ func restos(calma: bool) -> Array: ## a pera que viajou abracada ela comeu ate o
 	j.cx.add_child(vidro)
 	vidro.name = "vidro_de_mel"; vidro.position = po.p; vidro.set_meta("sem_corpo", true)
 	if calma: await quadro
-	vidro.rotula(Salvo.le_imagem(nome_bilhete())); vidro.rotulo.deita(1.0)
+	var im := Salvo.le_imagem(nome_bilhete())
+	if calma: await quadro
+	vidro.rotula(im, calma); vidro.rotulo.deita(1.0)
+	if calma: await vidro.rotulo.escreve(func() -> void: await quadro)
 	if calma: await quadro
 	var pe: Dictionary = de.pera[0]
 	var pn := poe("pera" if solta_ else "pera_miolo", pe.p, -pe.rot * PI / 2, j.cx); s.append(pn)

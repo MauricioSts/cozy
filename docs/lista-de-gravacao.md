@@ -39,3 +39,13 @@ Celular a 10 ou 15 cm do objeto, em modo avião, com um cobertor em volta para t
 | dedo_vidro | janela ou espelho embaçado | arrastar o dedo devagar e depressa | 3 s | 4 |
 | vento | janela mal fechada num dia de vento | parado, sem voz por perto | 30 s | 2 |
 | dente / moeda | moeda e um grão de feijão | cair num balcão de madeira; escorregar para dentro de um papel | 0,4 s | 6 |
+| mel / mergulha_mel | mel e pegador de madeira (ou uma colher de pau) | mergulhar no vidro; deixar o fio cair de volta, sem parar | 0,5 s e 6 s | 4 |
+| palma / prensa | aveia com mel numa forma | apertar com a palma da mão; bater a forma na bancada | 4 s e 0,4 s | 4 |
+| barrinha | barrinha de cereal | pousar na madeira, quebrar ao meio | 0,3 s | 6 |
+| descascador / fita | cenoura e descascador | puxar a fita devagar e depressa; deixar a casca cair | 2 s | 8 |
+| corta_cenoura / cenoura | cenoura, faca e tábua | cortar de uma vez; deixar um palito cair na tábua | 0,4 s | 8 |
+| polpa / peneira | maracujá, peneira de metal e colher | virar a polpa na peneira; esfregar em círculos, sem parar | 0,6 s e 5 s | 4 |
+| pera / toc / aconchega | pera madura e um pote de plástico duro | pousar; balançar o pote com ela solta dentro; ajeitar com a mão | 0,4 s | 8 |
+| amora | amora ou framboesa | pousar no plástico | 0,2 s | 6 |
+| vidro | vidro de geleia, vazio e cheio, com tampa de metal | pousar na madeira; rosquear a tampa | 0,5 s | 6 |
+| abelhas | jardim ou caixa de abelhas sem ferrão, a uns 2 m | parado, sem voz por perto | 30 s | 2 |

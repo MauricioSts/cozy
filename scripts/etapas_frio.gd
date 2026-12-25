@@ -833,7 +833,7 @@ func parte(d: Dictionary, k: int, guarda := true) -> Array:
 	var l: Array = pecas.filter(func(x: Dictionary) -> bool: return x.id in r).map(func(x: Dictionary) -> Node3D: return x.no)
 	if guarda and l.size() == 2: _fio_de_queijo(l[0], l[1])
 	return r
-func _fio_de_queijo(a: Paes, b: Paes) -> void: ## o queijo ainda estica entre os dois e arrebenta
+func _fio_de_queijo(um: Paes, outro: Paes) -> void: ## o queijo ainda estica entre os dois e arrebenta
 	var fios: Array[MeshInstance3D] = []
 	for i in 4:
 		var x := MeshInstance3D.new()
@@ -842,8 +842,13 @@ func _fio_de_queijo(a: Paes, b: Paes) -> void: ## o queijo ainda estica entre os
 		x.mesh = c; x.material_override = Pecas.fosco(Color(1.0, 0.93, 0.70), 0.4); x.set_meta("sem_corpo", true)
 		j.add_child(x); fios.append(x)
 	var t := j.create_tween()
+	var dois: Array = [um, outro] # na lista, e nao soltos: outro corte logo depois pode apagar um deles
 	t.tween_method(func(q: float) -> void:
-		if not is_instance_valid(a) or not is_instance_valid(b): return
+		if not is_instance_valid(dois[0]) or not is_instance_valid(dois[1]):
+			for x in fios: x.visible = false
+			return
+		var a: Paes = dois[0]
+		var b: Paes = dois[1]
 		var pa := a.global_transform * Vector3((a.fim - a.ini) * Paes.PASSO * 0.5 - 0.08, 0, 0)
 		var pb := b.global_transform * Vector3(-(b.fim - b.ini) * Paes.PASSO * 0.5 + 0.08, 0, 0)
 		for i in 4:

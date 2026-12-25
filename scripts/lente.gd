@@ -20,7 +20,7 @@ func _init() -> void:
 func _le(r: Rotulo) -> void:
 	rotulo = r
 	_s.set_shader_parameter("tem", 1.0 if r else 0.0)
-	if r: _s.set_shader_parameter("rotulo", r.tex); _s.set_shader_parameter("tam", Rotulo.TAM); mira()
+	if r: _s.set_shader_parameter("rotulo", r.de_perto()); _s.set_shader_parameter("tam", Rotulo.TAM); mira()
 func mira() -> void: ## o vidro mudou de lugar: a lente precisa saber onde a folha esta
 	var t := rotulo.folha.global_transform
 	_s.set_shader_parameter("do_rotulo", t); _s.set_shader_parameter("para_rotulo", t.affine_inverse())
