@@ -65,6 +65,23 @@ func _onde(p: Vector3) -> Vector3: ## a mesma dobra do shader, para a mao saber 
 			var b := p - (d[1] as Vector3) * x
 			p = Vector3(b.x, 0, b.z) + (d[1] as Vector3) * x * cos(d[2] * PI) + Vector3.UP * x * sin(d[2] * PI)
 	return p
+const MEIO := -0.95 ## a linha do meio da trouxa, no pano
+var trouxa := {"w": 1.0, "alto": 0.40, "em": Vector3(0, 0.1, MEIO)} ## a largura dela, a altura por onde a fita passa e onde pousa o que vai dentro
+## o que vai no meio manda no tamanho da trouxa, e as dobras seguintes passam por cima dele. y = onde ele pousa; e = escala
+func embrulha(nome: String, y: float, e: float) -> void:
+	var t: ImageTexture = load("res://arte/vulto_%s.res" % nome)
+	var c: Vector3 = t.get_meta("centro") * e
+	trouxa = {"w": maxf(1.0, (t.get_meta("tam").z + 0.35 * t.get_meta("tam").y) * e + 0.15), "alto": y + t.get_meta("alto") * e + 0.08, "em": Vector3(-c.x, y, MEIO - c.z), "h": t.get_meta("h"), "e": e}
+	_s.set_shader_parameter("vulto", t); _s.set_shader_parameter("lugar", Vector4(0.0, MEIO, 2.0 * e, 1.1 * e)); _s.set_shader_parameter("alto", Vector2(e, y - 0.03))
+func altura(x: float, z: float) -> float: ## o alto da trouxa pronta neste ponto
+	if not trouxa.has("h"): return 0.20
+	var c := Vector2i((Vector2(x, z - MEIO) / (float(trouxa.e) * 0.05) + Vector2(40, 22)).floor())
+	if c.x < 0 or c.x > 79 or c.y < 0 or c.y > 43: return 0.20
+	var h: float = trouxa.h[c.y * 80 + c.x] * float(trouxa.e)
+	return 0.20 + h + 0.13 * smoothstep(0.0, 0.08, h)
+func vincos() -> Array: ## as tres dobras da trouxa: ao meio, a frente por cima e o fundo por cima
+	var w: float = trouxa.w
+	return [[Vector3(0, 0, maxf(0.25, 2.0 * w - 2.1)), Vector3(0, 0, 1), 1.0], [Vector3(0, 0, MEIO + w * 0.5), Vector3(0, 0, 1), 1.0], [Vector3(0, 0, MEIO - w * 0.5), Vector3(0, 0, -1), 1.0]]
 var _mapas := {}
 ## passa a vestir o relevo da peca
 func veste(ma: Mascara, me: Node3D) -> void:

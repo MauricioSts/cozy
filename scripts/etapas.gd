@@ -1341,20 +1341,25 @@ func completar() -> void:
 	Som.toca("pano", 0.8)
 	g.dobras.clear(); g.refaz()
 	j.vai("preparo", 0.8)
+	g.embrulha(mi.no, mi.y, mi.get("escala", 1.0))
+	var vi := g.vincos()
+	var z0: float = vi[0][0].z
+	var zf: float = vi[1][0].z
+	var zt: float = vi[2][0].z
 	j.hud.mostra("DOBRA")
-	await dobra(g, Vector3(0, 0, 0.25), Vector3(0, 0, 1), Vector3(0, 0, 2.2), Vector3(0, 0, -1.9))
+	await dobra(g, vi[0][0], vi[0][1], Vector3(0, 0, 2.2), Vector3(0, 0, 2.0 * z0 - 2.4))
 	j.hud.mostra(mi.dica)
-	await leva_ate([co], g.position + Vector3(0, 0, -0.9), 1.6, func(n: Node3D) -> void:
+	await leva_ate([co], g.position + Vector3(0, 0, PanoDobra.MEIO), 1.6, func(n: Node3D) -> void:
 		j.fis.tira(n)
 		n.reparent(g)
 		var t := j.create_tween().set_parallel()
-		t.tween_property(n, "position", Vector3(0.0, mi.y, -0.95), 0.15)
+		t.tween_property(n, "position", g.trouxa.em, 0.15)
 		t.tween_property(n, "rotation", Vector3.ZERO, 0.15)
 		await espera(0.15)
 		Som.toca("pano", 1.0); Som.toca(mi.som, 0.4, mi.tom))
 	j.hud.mostra("DOBRA")
-	await dobra(g, Vector3(0.0, 0, -0.45), Vector3(0, 0, 1), Vector3(0, 0, 0.1), Vector3(0, 0, -1.6))
-	await dobra(g, Vector3(0.0, 0, -1.45), Vector3(0, 0, -1), Vector3(0, 0, -1.9), Vector3(0, 0, -0.6))
+	await dobra(g, vi[1][0], vi[1][1], Vector3(0, 0, z0 - 0.15), Vector3(0, 0, 2.0 * zf - z0 - 0.45))
+	await dobra(g, vi[2][0], vi[2][1], Vector3(0, 0, zt * 0.5 - 1.15), Vector3(0, 0, zt * 1.5 + 1.55))
 	_laco(g)
 	Som.toca("alisa", 1.0)
 	trouxa = g
@@ -1364,18 +1369,30 @@ func completar() -> void:
 	j.hud.mostra("")
 	await espera(0.4)
 func _laco(g: PanoDobra) -> void: ## fita de cetim em volta da trouxa, com laco
+	const X := 0.2 # um pouco a direita do meio
 	var mt := StandardMaterial3D.new()
 	mt.albedo_color = Color(0.24, 0.55, 0.52); mt.roughness = 0.42
 	mt.rim_enabled = true; mt.rim = 0.55; mt.rim_tint = 0.6
-	var volta_ := [Vector3(0, 0.02, -0.95), Vector3(0, 0.03, -0.36), Vector3(0, 0.20, -0.28), Vector3(0, 0.36, -0.42), Vector3(0, 0.40, -0.95), Vector3(0, 0.36, -1.48), Vector3(0, 0.20, -1.62), Vector3(0, 0.03, -1.54), Vector3(0, 0.02, -0.95)]
-	var l: Array = [Pecas.fita(volta_, 0.34, 0.035, Vector3.RIGHT, 48), Pecas.fita([Vector3(-0.13, 0.42, -0.95), Vector3(0, 0.50, -0.95), Vector3(0.13, 0.42, -0.95)], 0.30, 0.10, Vector3.BACK, 10)]
+	var fr: float = PanoDobra.MEIO + g.trouxa.w * 0.5
+	var tr_: float = PanoDobra.MEIO - g.trouxa.w * 0.5
+	var ys: Array = range(9).map(func(i: int) -> float: # por cima ela estica de ponta a ponta: encosta onde o volume sobe e nao cai nos vaos
+		var z := lerpf(fr - 0.03, tr_ + 0.03, i / 8.0)
+		return maxf(maxf(g.altura(X - 0.15, z), g.altura(X + 0.15, z)), g.altura(X, z)) + 0.05)
+	for vez in 12: for i in range(1, 8): ys[i] = maxf(ys[i], (ys[i - 1] + ys[i + 1]) * 0.5)
+	var no: float = maxf(0.40, ys[4]) # onde fica o no
+	var volta_ := [Vector3(0, 0.02, PanoDobra.MEIO), Vector3(0, 0.03, fr + 0.05), Vector3(0, ys[0] * 0.55, fr + 0.10)]
+	for i in 9: volta_.append(Vector3(0, ys[i], lerpf(fr - 0.03, tr_ + 0.03, i / 8.0)))
+	volta_ += [Vector3(0, ys[8] * 0.55, tr_ - 0.10), Vector3(0, 0.03, tr_ - 0.05), Vector3(0, 0.02, PanoDobra.MEIO)]
+	var no_pano := func(l: Array, folga: float) -> Array: # as alcas e as pontas pousam no volume, sem entrar nele
+		return l.map(func(p: Vector3) -> Vector3: return Vector3(p.x, maxf(p.y + no - 0.40, g.altura(p.x + X, p.z) + folga), p.z))
+	var l: Array = [Pecas.fita(volta_, 0.34, 0.035, Vector3.RIGHT, 48), Pecas.fita(no_pano.call([Vector3(-0.13, 0.42, -0.95), Vector3(0, 0.50, -0.95), Vector3(0.13, 0.42, -0.95)], 0.0), 0.30, 0.10, Vector3.BACK, 10)]
 	for x: float in [-1.0, 1.0]:
-		l.append(Pecas.fita([Vector3(0, 0.43, -0.95), Vector3(0.28 * x, 0.66, -0.97), Vector3(0.70 * x, 0.72, -1.02), Vector3(0.86 * x, 0.54, -1.03), Vector3(0.55 * x, 0.43, -0.98), Vector3(0, 0.43, -0.95)], 0.30, 0.03, Vector3(0.0, 0.35, 1.0), 30))
-		l.append(Pecas.fita([Vector3(0, 0.43, -0.95), Vector3(0.16 * x, 0.46, -0.72), Vector3(0.36 * x, 0.41, -0.46), Vector3(0.52 * x, 0.22, -0.24)], 0.24, 0.025, Vector3(1.0, 0.0, -0.6 * x), 16))
+		l.append(Pecas.fita(no_pano.call([Vector3(0, 0.43, -0.95), Vector3(0.28 * x, 0.66, -0.97), Vector3(0.70 * x, 0.72, -1.02), Vector3(0.86 * x, 0.54, -1.03), Vector3(0.55 * x, 0.43, -0.98), Vector3(0, 0.43, -0.95)], 0.08), 0.30, 0.03, Vector3(0.0, 0.35, 1.0), 30))
+		l.append(Pecas.fita(no_pano.call([Vector3(0, 0.43, -0.95), Vector3(0.16 * x, 0.46, -0.72), Vector3(0.36 * x, 0.41, -0.46), Vector3(0.52 * x, 0.22, -0.24)], 0.07), 0.24, 0.025, Vector3(1.0, 0.0, -0.6 * x), 16))
 	for x: Mesh in l:
 		var o := MeshInstance3D.new()
 		o.mesh = x; o.material_override = mt
-		g.add_child(o); o.position.x = 0.2
+		g.add_child(o); o.position.x = X
 func dobra(g: PanoDobra, o: Vector3, n: Vector3, de: Vector3, para: Vector3) -> void:
 	g.dobras.append([o, n, 0.0])
 	var d: Array = g.dobras[-1]
@@ -1754,6 +1771,7 @@ func guarda(n: Node3D, qual: String) -> void:
 	_troca(n, t)
 	await espera(s + 0.03)
 	Som.toca_em("mochila", j.lado(fim), 0.7)
+	if qual == "garrafa": j.mochila.passa(n) # e mais larga do que a boca aberta: a lona cede
 	j.create_tween().tween_property(n, "global_position", fim, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await espera(0.40)
 	Som.toca_em("mochila", j.lado(fim), 1.0); m.treme(0.4, 0.08)
@@ -1835,6 +1853,7 @@ func _passeia() -> void: ## enquanto ela esta na escola, a mao pode mexer nas co
 		if m.apertou and not j.hud.ocupado() and not await no_vidro(): j.brinca()
 ## a mochila volta com o que ela viveu: a garrafinha vazia e o bilhete grudado na frente, com um adesivo de coracao
 func ela_volta() -> void:
+	j.mochila.passa(null)
 	for n: Variant in [j.mochila, j.cx, garrafa, trouxa]: # a trouxa ja se desfez: o guardanapo foi para a roupa suja
 		if is_instance_valid(n): (n as Node3D).visible = true
 	if is_instance_valid(garrafa): (garrafa.get_node("agua") as Agua).nivel = 0.07
@@ -2541,9 +2560,11 @@ func arruma(n: int) -> void:
 	if n == 3: return
 	j.fis.tira(tabua); tabua.queue_free()
 	var g := PanoDobra.new()
-	g.dobras = [[Vector3(0, 0, 0.25), Vector3(0, 0, 1), 1.0], [Vector3(0, 0, -0.45), Vector3(0, 0, 1), 1.0], [Vector3(0, 0, -1.45), Vector3(0, 0, -1), 1.0]]
+	var mi := miolo()
+	g.embrulha(mi.no, mi.y, mi.get("escala", 1.0))
+	g.dobras = g.vincos()
 	g.refaz(); j.add_child(g); g.position = Vector3(-7.4, 0, -4.0); trouxa = g
-	poe(miolo().no, Vector3(0.0, miolo().y, -0.95), 0.0, g); _laco(g)
+	poe(mi.no, g.trouxa.em, 0.0, g).scale = Vector3.ONE * mi.get("escala", 1.0); _laco(g)
 	if n >= 5:
 		for x: Node3D in [j.base, j.tampa_m]: j.fis.tira(x)
 		for d2 in pecas: j.fis.tira(d2.no)
@@ -2556,6 +2577,7 @@ func arruma(n: int) -> void:
 	if n >= 8:
 		for x: Array in [[garrafa, "garrafa"], [trouxa, "trouxa"], [j.cx, "lancheira"]]:
 			(x[0] as Node3D).position = j.mochila.position + (Mochila.LUGAR[x[1]][0] as Vector3); (x[0] as Node3D).rotation = Mochila.LUGAR[x[1]][1]
+		j.mochila.passa(garrafa)
 		j.mochila.ziper = 1.0; j.mochila.refaz()
 	if n >= 9: j.hora(0.76); ela_volta()
 	if n == 9: j.set_meta("sobras", await monta_sobras())

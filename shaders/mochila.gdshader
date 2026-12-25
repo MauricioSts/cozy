@@ -13,6 +13,8 @@ uniform vec4 linha : source_color = vec4(1.0, 0.93, 0.76, 1.0);
 uniform sampler2D t_cor : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D t_normal : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec3 tam = vec3(4.6, 6.8, 2.25);
+uniform vec3 passa = vec3(0.0); // o que esta passando pela boca: x, z e raio. A lona da frente cede em volta dele; raio 0 = nada
+uniform vec2 passa_y = vec2(0.0); // o fundo e o topo dele
 uniform float bolso = 0.0; // altura do ziper pintado no bolso
 varying vec2 tu; varying vec3 lp; varying float alto; varying vec2 liso; // liso = antes de enrugar, para as costuras sairem retas
 float boca(float x) { // meia abertura em x. O mesmo calculo esta em mochila.gd
@@ -28,6 +30,11 @@ vec3 forma(vec2 a, float v, float ruga) {
 	if (v > 0.75) {
 		float f = (v - 0.75) / 0.25 * 1.5708; float x = q.x * tam.x; float l = boca(x) * clamp(abs(q.y) * 4.0, 0.0, 1.0) * sign(q.y);
 		p.z = l + (p.z - l) * cos(f); p.y = tam.y - R + R * sin(f) - 0.70 * pow(abs(q.x), 4.0) * sin(f); p.x = mix(p.x, x * 0.985, sin(f));
+	}
+	if (passa.z > 0.0 && q.y > 0.0) { // o mesmo calculo esta em mochila.gd, para os dentes do ziper irem junto
+		float d = (p.x - passa.x) / (passa.z * 1.25); float alvo = passa.y + (passa.z + 0.10) * sqrt(max(0.0, 1.0 - d * d));
+		float h = clamp(0.5 + (alvo - p.z) / 0.6, 0.0, 1.0) * smoothstep(1.7, 0.9, abs(d)); float f = smoothstep(passa_y.x - 0.9, passa_y.x, p.y) * smoothstep(passa_y.y + 0.9, passa_y.y, p.y);
+		p.z += (mix(p.z, alvo, h) + 0.3 * h * (1.0 - h) - p.z) * f;
 	}
 	float sol = smoothstep(0.12, 0.35, v) * smoothstep(1.0, 0.78, v); // a lona cede e enruga no meio, a costura segura as pontas
 	vec2 u = vec2(q.x * 3.1 + q.y * 1.7, y * 0.62); float r = (n(u * vec2(1.3, 1.0) + 3.0) - 0.5) * 0.20 + (n(u * vec2(2.6, 3.4) + 11.0) - 0.5) * 0.09;

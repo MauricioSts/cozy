@@ -746,7 +746,7 @@ func _dica_encaixe(fal: Array, _falhou: bool) -> void:
 	j.hud.mostra("TROCA")
 	guia(esta.no, meio_de(esta.no), Vector3(-9.0, 0, 1.6))
 # ---------------------------------------------------------------- 4 a 8
-func miolo() -> Dictionary: return {"no": "lupa", "dica": "LUPA", "y": 0.12, "som": "toque_plastico", "tom": 1.2, "saem": ["prato", "papel"]}
+func miolo() -> Dictionary: return {"no": "lupa", "dica": "LUPA", "y": 0.12, "escala": Lente.ESC, "som": "toque_plastico", "tom": 1.2, "saem": ["prato", "papel"]}
 func cartela_de() -> Array: return ["ad_abelha", "ad_onibus", "ad_lupa", "ad_folha", "ad_flor", "ad_sol", "ad_coracao", "ad_estrela", "ad_bicicleta", "ad_gato", "bottom_a", "bottom_b", "bottom_c"]
 func carimbos() -> Array: return ["ad_coracao", "ad_abelha", "ad_flor", "ad_estrela"]
 func fechar() -> void:

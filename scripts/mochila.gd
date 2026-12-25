@@ -51,7 +51,7 @@ func _init() -> void:
 	add_child(al)
 	for l: float in [-1.0, 1.0]:
 		var t := MeshInstance3D.new()
-		t.mesh = Pecas.fita([Vector3(1.55 * l, ALT - 1.25, -2.24), Vector3(1.75 * l, ALT - 1.35, -2.9), Vector3(2.4 * l, 3.6, -3.55), Vector3(3.1 * l, 1.2, -3.5), Vector3(3.7 * l, 0.25, -2.75), Vector3(3.5 * l, 0.55, -2.3)], 1.05, 0.26)
+		t.mesh = Pecas.fita([Vector3(1.55 * l, ALT - 1.25, -2.38), Vector3(1.75 * l, ALT - 1.35, -2.95), Vector3(2.4 * l, 3.6, -3.55), Vector3(3.1 * l, 1.2, -3.5), Vector3(3.7 * l, 0.25, -2.75), Vector3(3.5 * l, 0.55, -2.3)], 1.05, 0.26)
 		t.material_override = _lona({"cor": Color(0.94, 0.68, 0.24)})
 		add_child(t)
 	refaz()
@@ -122,13 +122,43 @@ func abertura(x: float) -> float: ## meia largura da boca em x. O mesmo calculo 
 	var s := lerpf(-MX - 1.8, MX, (ziper + 1.0) * 0.5)
 	return 0.07 + 2.05 * c * smoothstep(0.0, 2.2, x - s)
 static func _labio(x: float) -> float: return ALT - 0.70 * pow(absf(x) / MX, 4.0)
+var _quem: Node3D ## o que esta passando pela boca
+var _raio := 0.0
+var _y := Vector2.ZERO
+var _onde := Vector3.INF
+func passa(n: Node3D) -> void: ## a lona da frente cede em volta dele, e continua cedendo enquanto ele estiver la dentro; null = saiu
+	_quem = n; _onde = Vector3.INF
+	if n:
+		var b := Pecas.limites(n)
+		_raio = b.size.x * 0.5; _y = Vector2(b.position.y, b.end.y)
+		_acompanha()
+	else:
+		_raio = 0.0
+		_mat.set_shader_parameter("passa", Vector3.ZERO); refaz()
+func _process(_dt: float) -> void: if _quem: _acompanha()
+func _acompanha() -> void:
+	if not is_instance_valid(_quem): _quem = null; passa(null); return
+	var p := to_local(_quem.global_position)
+	if p.is_equal_approx(_onde): return
+	_onde = p
+	_mat.set_shader_parameter("passa", Vector3(p.x, p.z, _raio)); _mat.set_shader_parameter("passa_y", _y + Vector2.ONE * p.y)
+	refaz()
+func _cede(x: float, z: float) -> float: ## na beira da boca
+	if _raio <= 0.0: return z
+	var y := _labio(x)
+	var d := (x - _onde.x) / (_raio * 1.25)
+	var alvo := _onde.z + (_raio + 0.10) * sqrt(maxf(0.0, 1.0 - d * d))
+	var h := clampf(0.5 + (alvo - z) / 0.6, 0.0, 1.0) * smoothstep(1.7, 0.9, absf(d))
+	return z + (lerpf(z, alvo, h) + 0.3 * h * (1.0 - h) - z) * smoothstep(_y.x + _onde.y - 0.9, _y.x + _onde.y, y) * smoothstep(_y.y + _onde.y + 0.9, _y.y + _onde.y, y)
 func refaz() -> void:
 	_mat.set_shader_parameter("ziper", ziper)
 	for k in 176:
 		var l := 1.0 if k % 2 == 0 else -1.0
 		var x := lerpf(-MX * 0.955, MX * 0.955, float(k) / 175.0)
 		var a := abertura(x)
-		var g := atan2(-l * (abertura(x + 0.05) - a), 0.05)
+		var a2 := abertura(x + 0.05)
+		if l > 0.0: a = _cede(x * 0.985, a); a2 = _cede((x + 0.05) * 0.985, a2)
+		var g := atan2(-l * (a2 - a), 0.05)
 		_dentes.multimesh.set_instance_transform(k, Transform3D(Basis(Vector3.UP, g) * Basis(Vector3.BACK, atan2(_labio(x + 0.05) - _labio(x), 0.05)), Vector3(x * 0.985, _labio(x) + 0.02, l * a)))
 	var px := lerpf(-MX, MX, (ziper + 1.0) * 0.5) * 0.95
 	puxador.position = Vector3(px, _labio(px) + 0.05, 0)

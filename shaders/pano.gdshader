@@ -14,16 +14,25 @@ uniform vec4 mapa = vec4(0.0, 0.0, 1.0, 1.0); // centro e meia largura do relevo
 uniform float espelha = 1.0;
 uniform float chao = 0.0;
 uniform float aperto = 0.0;
+uniform sampler2D vulto : hint_default_black, repeat_disable, filter_linear; // o que vai embrulhado: a altura do pano esticado por cima dele
+uniform vec4 lugar = vec4(0.0, 0.0, 1.0, 1.0); // centro e meia largura do vulto, no pano
+uniform vec2 alto = vec2(0.0); // escala da altura e onde ele pousa; escala 0 = nada embrulhado
 uniform sampler2D umido : hint_default_black, repeat_disable, filter_linear; // onde o pano bebeu agua
 uniform float peso = 0.0; // encharcado ele fica pesado: menos prega, mais colado
 vec3 forma(vec2 q, mat4 mo) {
 	vec3 p = vec3(q.x, 0.03, q.y); p.y += 0.022 * sin(p.x * 2.1 + p.z) * sin(p.z * 1.7);
+	float ar = -1.0; float corre = 0.0; float cam = 0.0; // a camada que ja passou por cima: quanto falta para ela pousar, a distancia ate o vinco e qual e
 	for (int k = 0; k < nd; k++) {
 		vec3 o = vec3(dob[k].x, 0.0, dob[k].y); vec3 m = vec3(dob[k].z, 0.0, dob[k].w); float x = dot(p - o, m);
 		if (x > 0.0 && qt[k] > 0.0) {
 			float a = qt[k] * PI; float y = p.y; vec3 b = p - m * x; float g = 0.05 * float(k + 1); float e = clamp(x / 0.12, 0.0, 1.0);
 			p = vec3(b.x, 0.0, b.z) + m * (x * cos(a) - y * sin(a)) + vec3(0.0, x * sin(a) + mix(y, g + 0.05 - y, (1.0 - cos(a)) * 0.5 * e), 0.0);
+			if (k > 0) { ar = max(ar, x * sin(a)); corre = x; cam = float(k - 1); }
 		}
+	}
+	if (alto.x > 0.0 && ar >= 0.0) { // a dobra desce ate encostar no que esta embrulhado, e fica com o volume dele
+		float h = textureLod(vulto, (p.xz - lugar.xy) / lugar.zw * 0.5 + 0.5, 0.0).r * alto.x;
+		p.y += max(0.0, h + (alto.y + 0.06 * cam) * smoothstep(0.0, 0.08, h) - ar) * smoothstep(0.0, 0.12, corre);
 	}
 	if (mole > 0.5) {
 		float r = length(q) / 2.3; p.xz *= 1.0 - 0.16 * aperto * (1.0 - r * 0.5);
