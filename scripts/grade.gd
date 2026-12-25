@@ -3,16 +3,19 @@ class_name Grade extends RefCounted
 var comps: Array = []
 var max_alt := 3
 var plana := false ## dia em que nada se empilha: toda comida e alta demais para ter outra em cima
+var apoia := false ## dia em que nada fica pendurado: quem sobe precisa de comida da mesma altura embaixo dela inteira
 var pecas := {} ## id -> {c, pos, w, h, alt, base, fragil}
 func _init(fase: Dictionary) -> void:
 	comps = fase.compartimentos
 	max_alt = int(fase.altura_max)
 	plana = not fase.get("empilha", true)
+	apoia = fase.get("apoia", false)
 static func forma_banana(n: int) -> Vector3i: ## colunas, linhas, altura
 	if n <= 1: return Vector3i(2, 2, 2)
 	return Vector3i(n, 2 if n <= 5 else 3, 2)
 static func forma_gomos(n: int) -> Vector3i: return Vector3i(n, 2, 2)
 static func forma_paes(n: int) -> Vector3i: return Vector3i(n * 2, 2, 1) ## paes de queijo que assaram grudados
+static func forma_barra(n: int) -> Vector3i: return Vector3i(n, 2, 1) ## a barrinha de aveia, cortada em qualquer casa
 static func forma_rolo(n: int) -> Vector3i: return Vector3i(n, 2, 3) if n > 1 else Vector3i(2, 2, 2) ## a fatia sozinha tomba e mostra o caracol
 ## o molhado estraga o crocante que encosta nele
 enum {SECO, MOLHADO, CROCANTE}
@@ -29,7 +32,7 @@ static func murchas(ps: Array) -> Array: ## as crocantes que encostam em algo mo
 	return ps.filter(func(d: Dictionary) -> bool: return d.get("classe", 0) == CROCANTE and ps.any(func(o: Dictionary) -> bool: return o.get("classe", 0) == MOLHADO and encosta(d, o)))
 static func quentes(ps: Array) -> Array: ## os meios ovos longe do gelo
 	return ps.filter(func(d: Dictionary) -> bool: return d.tipo == "ovo" and not ps.any(func(o: Dictionary) -> bool: return o.tipo == "pinguim" and encosta(d, o)))
-const ABERTAS := ["milho", "kiwi", "colherzinha"] ## nada pousa em cima delas
+const ABERTAS := ["milho", "kiwi", "colherzinha", "pera"] ## nada pousa em cima delas
 ## os pedacos de pao de queijo fora do vapor. So conta quem esta em cima do pote quente, e cada pao da tira precisa estar sobre ele
 static func frias(ps: Array) -> Array:
 	return ps.filter(func(d: Dictionary) -> bool: return d.tipo == "pao_de_queijo" and not ps.any(func(o: Dictionary) -> bool: return o.tipo == "creme_de_abobora" and _no_vapor(d, o)))
@@ -40,6 +43,26 @@ static func _no_vapor(d: Dictionary, o: Dictionary) -> bool:
 		var p: Vector2i = d.pos + (Vector2i(k * 2, 0) if deitada else Vector2i(0, k * 2))
 		if p.x >= o.pos.x + o.pw or o.pos.x >= p.x + 2 or p.y >= o.pos.y + o.ph or o.pos.y >= p.y + 2: return false
 	return true
+## as casas vazias encostadas na pera: por elas ela balanca no caminho. Parede tambem segura. [espaco, coluna, linha]
+static func soltas(ps: Array, espacos: Array) -> Array[Vector3i]:
+	var r: Array[Vector3i] = []
+	for p: Dictionary in ps:
+		if p.tipo != "pera": continue
+		for q in _em_torno(p.pos, p.pw, p.ph, int(espacos[p.c].colunas), int(espacos[p.c].linhas)):
+			if not ps.any(func(o: Dictionary) -> bool: return o.c == p.c and Rect2i(o.pos, Vector2i(o.pw, o.ph)).has_point(q)): r.append(Vector3i(p.c, q.x, q.y))
+	return r
+static func _em_torno(p: Vector2i, w: int, h: int, cols: int, lins: int) -> Array[Vector2i]: ## as casas com um lado em comum com a peca, dentro do espaco
+	var r: Array[Vector2i] = []
+	for x in w: r.append(p + Vector2i(x, -1)); r.append(p + Vector2i(x, h))
+	for y in h: r.append(p + Vector2i(-1, y)); r.append(p + Vector2i(w, y))
+	return r.filter(func(q: Vector2i) -> bool: return Rect2i(0, 0, cols, lins).has_point(q))
+func _exposta() -> Vector3i: ## a primeira casa por onde uma pera ja posta ainda balanca; x = -1 se nao ha
+	for id: Variant in pecas:
+		var a: Dictionary = pecas[id]
+		if a.tipo != "pera": continue
+		for q in _em_torno(a.pos, a.w, a.h, int(comps[a.c].colunas), int(comps[a.c].linhas)):
+			if not pecas.values().any(func(o: Dictionary) -> bool: return o.c == a.c and Rect2i(o.pos, Vector2i(o.w, o.h)).has_point(q)): return Vector3i(a.c, q.x, q.y)
+	return Vector3i(-1, 0, 0)
 func _esfriaria(d: Dictionary, c: int, p: Vector2i, w: int, h: int, base: int) -> bool: ## pao de queijo posto ali ficaria fora do vapor? O pote e a maior peca: quando chega a vez do pao, ele ja tem lugar
 	if d.get("tipo", "") != "pao_de_queijo": return false
 	var q := {"c": c, "pos": p, "pw": w, "ph": h, "base": base, "alt": d.alt}
@@ -69,7 +92,14 @@ func cabe(id: Variant, c: int, p: Vector2i, w: int, h: int, alt: int) -> int:
 			if a.fragil and not (pecas.has(id) and pecas[id].fragil) and not _novo_fragil: return -1
 			base = maxi(base, a.base + a.alt)
 	if base > 0 and base + alt > max_alt + 2: return -1
+	if apoia and base > 0 and _apoio(id, c, p, w, h, base) < w * h: return -1
 	return base
+func _apoio(id: Variant, c: int, p: Vector2i, w: int, h: int, base: int) -> int: ## quantas casas embaixo dela estao exatamente nessa altura
+	var n := 0
+	for k: Variant in pecas:
+		var a: Dictionary = pecas[k]
+		if k != id and a.base + a.alt == base and _toca(a, c, p, w, h): n += Rect2i(a.pos, Vector2i(a.w, a.h)).intersection(Rect2i(p, Vector2i(w, h))).get_area()
+	return n
 var _novo_fragil := false
 func poe(id: Variant, c: int, p: Vector2i, w: int, h: int, alt: int, fragil := false, classe := SECO, tipo := "") -> int:
 	_novo_fragil = fragil
@@ -91,7 +121,7 @@ func altos() -> Array: ## quem impede a tampa de fechar
 
 ## completa o que falta. ps: [{id, w, h, alt, fragil, classe}] -> {id: {c, pos, pw, ph, base, rot}} ou {} se nao achar
 ## limite = encaixes testados: cerca de 1 ms a cada mil. Sem ele, um caso ruim congelaria a tela por segundos
-## seco = so vale arrumacao que respeita a regra do dia: nada crocante encosta em nada molhado, e todo pao de queijo fica no vapor
+## seco = so vale arrumacao que respeita a regra do dia: nada crocante encosta em nada molhado, todo pao de queijo fica no vapor e a pera viaja abracada
 var _seco := false
 func resolve(ps: Array, limite := 6000, seco := false) -> Dictionary:
 	if plana:
@@ -116,6 +146,9 @@ func culpada(faltam: Array, postas: Array, seco := false) -> Variant:
 		if abre: return x.id
 	return null
 func _res(l: Array, i: int, r: Dictionary, lim: Array, desde: int) -> bool:
+	if _seco:
+		var v := _exposta()
+		if v.x >= 0: return _abraca(l, i, r, lim, v)
 	if i == l.size(): return true
 	var d: Dictionary = l[i]
 	var vagas: Array[int] = [] ## altura * 100000 + lugar: primeiro no fundo, depois empilhando
@@ -141,6 +174,29 @@ func _res(l: Array, i: int, r: Dictionary, lim: Array, desde: int) -> bool:
 		var igual: bool = i + 1 < l.size() and l[i + 1].w == d.w and l[i + 1].h == d.h and l[i + 1].alt == d.alt and l[i + 1].fragil == d.fragil
 		if _res(l, i + 1, r, lim, k if igual else 0): return true # pecas iguais em ordem: trocar uma pela outra nao e outra tentativa
 		tira(d.id); r.erase(d.id)
+	return false
+## a pera ja esta no lugar e a casa v, encostada nela, esta vazia: a proxima peca e uma que a cubra. Se nenhuma cobre, a pera nao podia estar ali
+func _abraca(l: Array, i: int, r: Dictionary, lim: Array, v: Vector3i) -> bool:
+	var vistas := {} # pecas iguais: basta tentar uma
+	for k in range(i, l.size()):
+		var d: Dictionary = l[k]
+		var tipo := [d.w, d.h, d.alt, d.fragil]
+		if vistas.has(tipo): continue
+		vistas[tipo] = true
+		for rot in 1 if d.w == d.h else 2:
+			var w: int = d.w if rot == 0 else d.h
+			var h: int = d.h if rot == 0 else d.w
+			for y in range(v.z - h + 1, v.z + 1):
+				for x in range(v.y - w + 1, v.y + 1):
+					lim[0] -= 1
+					if lim[0] < 0: return false
+					var p := Vector2i(x, y)
+					if testa(d.id, v.x, p, w, h, d.alt, d.fragil) != 0: continue
+					l[k] = l[i]; l[i] = d
+					r[d.id] = {"c": v.x, "pos": p, "pw": w, "ph": h, "base": poe(d.id, v.x, p, w, h, d.alt, d.fragil, d.get("classe", SECO), d.get("tipo", "")), "rot": rot}
+					if _res(l, i + 1, r, lim, 0): return true
+					tira(d.id); r.erase(d.id)
+					l[i] = l[k]; l[k] = d
 	return false
 # ---------------------------------------------------------------- dia em que nada se empilha
 ## Cada espaco vira um numero, uma casa por bit. A procura cobre sempre a primeira casa vazia: com uma peca ou com nada, enquanto ainda houver

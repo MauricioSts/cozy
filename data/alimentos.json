@@ -21,5 +21,11 @@
  "kiwi": {"nome": "Kiwi, em duas metades", "som": "kiwi", "celulas": [3, 3], "altura": 2, "fragil": false, "sobra": "casquinhas", "transforma": "torcer"},
  "queijo_branco": {"nome": "Queijo branco", "peca": "queijo_branco", "som": "queijo", "celulas": [2, 2], "altura": 2, "fragil": false, "sobra": "queijo_mordido"},
  "colherzinha": {"nome": "Colherzinha", "peca": "colherzinha", "som": "colherzinha", "celulas": [5, 1], "altura": 1, "fragil": false, "comida": false, "sobra": ""},
- "cha_de_maca": {"nome": "Chá de maçã com canela", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
+ "cha_de_maca": {"nome": "Chá de maçã com canela", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"},
+ "barrinha": {"nome": "Barrinha de aveia com mel", "som": "barrinha", "segmentos": 10, "altura": 1, "fragil": false, "sobra": "farelo_de_aveia", "transforma": "prensar"},
+ "pera": {"nome": "Pera", "peca": "pera", "som": "pera", "celulas": [4, 2], "altura": 3, "fragil": true, "sobra": "miolo_da_pera"},
+ "amora": {"nome": "Amora", "peca": "amora", "som": "amora", "celulas": [2, 2], "altura": 2, "fragil": true, "sobra": "amora_amassada"},
+ "cenoura": {"nome": "Cenoura em palitos", "som": "cenoura", "celulas": [4, 1], "altura": 1, "fragil": false, "sobra": "cenoura_mordida", "transforma": "descascar"},
+ "vidro_de_mel": {"nome": "Vidro de mel, raspado", "som": "vidro", "celulas": [3, 3], "altura": 3, "fragil": false, "comida": false, "sobra": ""},
+ "suco_de_maracuja": {"nome": "Suco de maracujá", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
 }

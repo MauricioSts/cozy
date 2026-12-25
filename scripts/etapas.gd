@@ -1126,7 +1126,7 @@ func molharia(_d: Dictionary, _q: Dictionary) -> bool: return false
 ## os gostos dela que a arrumacao de agora atende
 func agrada() -> Dictionary:
 	var ps := pecas.filter(func(d: Dictionary) -> bool: return d.posta)
-	return Gostos.conta(j.cartoes.qual(), ps, (j.fase.compartimentos as Array).size(), ps.size() == pecas.size())
+	return Gostos.conta(j.cartoes.qual(), ps, j.fase.compartimentos, ps.size() == pecas.size())
 var _agradou := {}
 func _brilha() -> void: ## acertou um gosto: sem uma palavra, as pecas que o formam pulam em ordem, com notas que sobem
 	var antes := _agradou

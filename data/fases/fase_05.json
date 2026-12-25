@@ -1,0 +1,11 @@
+{
+ "id": 5, "idade": 8, "titulo": "Dia de passeio", "roteiro": "etapas_passeio", "conquista": "DIA_DE_PASSEIO",
+ "altura_max": 3, "apoia": true,
+ "lancheiras": ["colunas", "quatro", "tres"],
+ "alimentos": [["barrinha", 1], ["pera", 1], ["amora", 6], ["cenoura", 4], ["vidro_de_mel", 1], ["suco_de_maracuja", 1]],
+ "transformacao_principal": "barrinha",
+ "precisa_dividir": ["tres", "quatro", "colunas"],
+ "volta": {"inesperado": "vidro_cheio_de_mel", "objeto": "cartao"},
+ "sujeira": "amora e mel", "janela": "dia_de_passeio",
+ "novidades": ["mel", "prensar e cortar no tamanho", "descascador", "peneira", "lupa", "nada solto"]
+}

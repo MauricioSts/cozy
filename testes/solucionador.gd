@@ -35,6 +35,7 @@ func forma(tipo: String, n := 0) -> Vector3i:
 	if tipo == "mexerica": return Grade.forma_gomos(n)
 	if tipo == "rolinho": return Grade.forma_rolo(n)
 	if tipo == "pao_de_queijo": return Grade.forma_paes(n)
+	if tipo == "barrinha": return Grade.forma_barra(n)
 	return Vector3i(al[tipo].celulas[0], al[tipo].celulas[1], al[tipo].altura)
 func peca(tipo: String, ini := 0, fim := 0) -> Dictionary:
 	var s := forma(tipo, fim - ini)
@@ -65,7 +66,7 @@ func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 	for d: Dictionary in ps: tem[d.tipo] = tem.get(d.tipo, 0) + (d.fim - d.ini if d.tipo == seg else 1)
 	for x: Array in f.alimentos:
 		if al[x[0]].altura > 0 and tem.get(x[0], 0) != (int(al[seg].segmentos) if x[0] == seg else int(x[1])): print("FALHA falta ", x[0], " em ", nl); return false
-	var n := g.comps.size()
+	var n := g.comps
 	var acha := Gostos.conta(nl, ps, n, true).keys()
 	var falta: Array = (Gostos.DE[nl] as Array).filter(func(k: String) -> bool: return k != "mandou" and not k in acha)
 	var frouxa := _frouxa(int(f.id), nl, ps, n)
@@ -87,7 +88,7 @@ func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 	if frouxa != "": print("FALHA regra frouxa em ", nl, ": ", frouxa)
 	return falta.is_empty() and frouxa == ""
 ## um gosto que continua valendo depois de estragado nao e gosto: devolve qual passou
-func _frouxa(f: int, nl: String, ps: Array, n: int) -> String:
+func _frouxa(f: int, nl: String, ps: Array, n: Array) -> String:
 	if not Gostos.conta(nl, [], n, false).is_empty(): return "vale sem nada"
 	var vale := func(q: Array, gs: Array) -> Array: return Gostos.conta(nl, q, n, true).keys().filter(func(k: String) -> bool: return k in gs)
 	var sem := func(tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo != tipo)
@@ -115,6 +116,19 @@ func _frouxa(f: int, nl: String, ps: Array, n: int) -> String:
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "pao_de_queijo" and d.fim == 5: d.pos.x -= 2), ["janelinha"]) # a janelinha fechou
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "queijo_branco" and d.pos.x == 0: d.pos.y = 0), ["amarelinha"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "kiwi" and d.pos.y > 0: d.c = 1), ["bicicleta"])
+	elif f == 5:
+		r += vale.call(sem.call("pera"), ["abracada"])
+		for d: Dictionary in Gostos.conta(nl, ps, n, true).get("abracada", []): # cada uma das que seguram faz falta
+			if d.tipo != "pera": r += vale.call(ps.filter(func(x: Dictionary) -> bool: return x != d), ["abracada"])
+		r += vale.call(sem.call("cenoura"), ["fila", "abelha"])
+		r += vale.call(sem.call("barrinha"), ["onibus", "abelha"])
+		r += vale.call(sem.call("amora"), ["onibus", "fila"])
+		var tres_rodas := ps.duplicate() # o onibus so tem duas rodas deste lado
+		tres_rodas.append(peca("amora")); tres_rodas[-1].merge({"c": 1, "pos": Vector2i(2, 2), "pw": 2, "ph": 2, "base": 0, "rot": 0})
+		r += vale.call(tres_rodas, ["onibus"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "amora" and d.pos.x == 3: d.pos.x = 2), ["fila"]) # o segundo par em cima do primeiro
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "cenoura" and d.ph == 4: d.pos.x += 9), ["fila"]) # a professora longe
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "barrinha" and d.ini == 4: d.pos.y += 1), ["abelha"]) # uma listra solta
 	else:
 		r += vale.call(sem.call("pinguim"), ["fresquinho", "ventiladores"]) # sem ele, o quarto dele tambem precisa de ventilador
 		r += vale.call(sem.call("rolinho"), ["caracois", "ventiladores", "picole"])

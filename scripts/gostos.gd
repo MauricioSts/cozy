@@ -5,13 +5,15 @@ class_name Gostos extends RefCounted
 const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas", "predio"], "colunas": ["mandou", "trem", "rosto"],
 	"2_tres": ["mandou", "crocou", "lagartas"], "2_quatro": ["mandou", "crocou", "metade"], "2_colunas": ["mandou", "crocou", "guarda_chuva"],
 	"3_tres": ["mandou", "fresquinho", "caracois"], "3_quatro": ["mandou", "fresquinho", "ventiladores"], "3_colunas": ["mandou", "fresquinho", "picole"],
-	"4_tres": ["mandou", "quentinho", "janelinha"], "4_quatro": ["mandou", "quentinho", "amarelinha"], "4_colunas": ["mandou", "quentinho", "bicicleta"]}
+	"4_tres": ["mandou", "quentinho", "janelinha"], "4_quatro": ["mandou", "quentinho", "amarelinha"], "4_colunas": ["mandou", "quentinho", "bicicleta"],
+	"5_tres": ["mandou", "abracada", "onibus"], "5_quatro": ["mandou", "abracada", "fila"], "5_colunas": ["mandou", "abracada", "abelha"]}
 const FILAS := [[0, 2], [1, 3]] ## na de quatro espacos, os do fundo e os da frente
 const PREDIO := {"estrela": 0, "banana": 1, "iogurte": 2, "polvilho": 3} ## a janela de cada um, como no desenho
 static func da_fase(f: int) -> Array: return DE.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) == str(f) if f > 1 else not "_" in k)
-## gostos atendidos agora -> as pecas que formam cada um, na ordem de brilhar. inteira = tudo ja esta dentro
-static func conta(l: String, ps: Array, comps: int, inteira: bool) -> Dictionary:
+## gostos atendidos agora -> as pecas que formam cada um, na ordem de brilhar. espacos = os compartimentos da lancheira; inteira = tudo ja esta dentro
+static func conta(l: String, ps: Array, espacos: Array, inteira: bool) -> Dictionary:
 	var r := {}
+	var comps := espacos.size()
 	for g: String in DE[l]:
 		var q: Array = []
 		match g:
@@ -33,6 +35,10 @@ static func conta(l: String, ps: Array, comps: int, inteira: bool) -> Dictionary
 			"janelinha": q = _janelinha(ps)
 			"amarelinha": q = _amarelinha(ps)
 			"bicicleta": q = _bicicleta(ps)
+			"abracada": if inteira: q = _abracada(ps, espacos)
+			"onibus": q = _onibus(ps)
+			"fila": q = _fila_dupla(ps)
+			"abelha": q = _abelha(ps)
 		if not q.is_empty(): r[g] = q
 	return r
 static func _de(ps: Array, tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == tipo and _a_vista(d, ps))
@@ -203,4 +209,49 @@ static func _bicicleta(ps: Array) -> Array:
 			var antes := ks.filter(func(k: Dictionary) -> bool: return perto.call(k) and m.pos[e] - k.pos[e] - 3 in [0, 1])
 			var depois := ks.filter(func(k: Dictionary) -> bool: return perto.call(k) and k.pos[e] - m.pos[e] - tm[e] in [0, 1])
 			if not antes.is_empty() and not depois.is_empty(): return [antes[0], m, depois[0]]
+	return []
+# ---------------------------------------------------------------- dia de passeio
+## a pera sem nenhum vao em volta: brilha com ela quem a segura
+static func _abracada(ps: Array, espacos: Array) -> Array:
+	var l := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "pera")
+	if l.is_empty() or not Grade.soltas(ps, espacos).is_empty(): return []
+	return l + ps.filter(func(d: Dictionary) -> bool: return d.base == 0 and Grade.encosta(l[0], d))
+## a barrinha deitada e, embaixo dela, duas amoras afastadas: o onibus e as rodas deste lado
+static func _onibus(ps: Array) -> Array:
+	for b: Dictionary in _de(ps, "barrinha"):
+		if b.pw < 4: continue
+		var rodas := _de(ps, "amora").filter(func(a: Dictionary) -> bool: return a.c == b.c and a.pos.y - b.pos.y - b.ph in [0, 1] and _cruza(a.pos.x, a.pw, b.pos.x, b.pw))
+		rodas.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.pos.x < y.pos.x)
+		if rodas.size() == 2 and rodas[1].pos.x - rodas[0].pos.x > 2 and rodas[0].pos.x >= b.pos.x and rodas[1].pos.x + 2 <= b.pos.x + b.pw: return [b] + rodas
+	return []
+## a professora na frente, em pe, e quatro amoras atras dela, de duas em duas. A fila pode ir para qualquer lado
+static func _fila_dupla(ps: Array) -> Array:
+	var am := _de(ps, "amora")
+	for t: Dictionary in _de(ps, "cenoura"):
+		if t.ph < 4: continue
+		for lado: int in [1, -1]:
+			var r: Array = [t]
+			var de: int = t.pos.x + (t.pw if lado > 0 else 0) # a beira de quem vai na frente
+			for par in 2:
+				var l := am.filter(func(a: Dictionary) -> bool: return a.c == t.c and (a.pos.x - de if lado > 0 else de - a.pos.x - a.pw) in [0, 1] and a.pos.y >= t.pos.y and a.pos.y + a.ph <= t.pos.y + t.ph)
+				if l.size() != 2 or l[0].pos.x != l[1].pos.x: break
+				l.sort_custom(func(x: Dictionary, y: Dictionary) -> bool: return x.pos.y < y.pos.y)
+				r += l
+				de = l[0].pos.x + (l[0].pw if lado > 0 else 0)
+			if r.size() == 5: return r
+	return []
+## quatro listras, uma clara e uma escura: palito de cenoura e pedaco de barrinha, do mesmo comprimento, um depois do outro
+static func _abelha(ps: Array) -> Array:
+	var l := (_de(ps, "cenoura") + _de(ps, "barrinha")).filter(func(d: Dictionary) -> bool: return maxi(d.pw, d.ph) == 4)
+	for e in 2: # ao longo de que lado as listras se seguem
+		var o := 1 - e
+		for a: Dictionary in l:
+			var r: Array = [a]
+			while r.size() < 4:
+				var u: Dictionary = r[-1]
+				if [u.pw, u.ph][o] != 4: break
+				var v := l.filter(func(d: Dictionary) -> bool: return d.c == u.c and d.tipo != u.tipo and [d.pw, d.ph][o] == 4 and d.pos[o] == u.pos[o] and d.pos[e] == u.pos[e] + [u.pw, u.ph][e])
+				if v.is_empty(): break
+				r.append(v[0])
+			if r.size() == 4: return r
 	return []

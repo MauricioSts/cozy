@@ -53,4 +53,22 @@ Fontes consultadas em 24/12/2026:
 
 Vale a mesma conferência com nutricionista. O serviço americano recomenda duas fontes de frio por lancheira; no jogo há uma.
 
-Fases 4 a 12: ainda não pesquisadas.
+## Fase 5: 8 anos
+| Alimento | Entra porque | Cuidado aplicado no jogo |
+|---|---|---|
+| Barrinha de aveia com mel | receitas sem forno juntam aveia, um pouco de gordura e mel como liga, prensam na forma e só cortam depois de firme | no jogo a massa é prensada antes de cortar, como nas receitas. O mel é pouco: o resto de um vidro |
+| Mel | é açúcar, mesmo sendo natural: entra como liga, não como bebida | mel não se dá a menores de um ano, por risco de botulismo, e há orientação de esperar até os dois. Ela tem oito |
+| Pera, amora e cenoura | duas frutas e um vegetal que se comem com a mão | a cenoura vai em palitos, não em rodelas |
+| Suco de maracujá | bebida natural | a polpa é passada na peneira com a colher, sem bater a semente. Vale o mesmo limite de suco da fase 3 |
+
+O passeio é a um sítio de abelhas sem ferrão (jataí): há relatos de escolas brasileiras que recebem ou visitam meliponários, com caminhada, conversa e prova de mel. Por isso ninguém no jogo é picado, e uma abelha pode pousar no dedo dela.
+
+Fontes consultadas em 24/12/2026 (lidas pelo resultado de busca, não os documentos inteiros; vale a mesma conferência com nutricionista):
+- Conselho Federal de Medicina, menores de um ano devem evitar o consumo de mel: https://portal.cfm.org.br/noticias/menores-de-um-ano-devem-evitar-o-consumo-de-mel/
+- Embrapa, S 138, sobre mel e botulismo infantil: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/69667/1/S-138-08.pdf
+- Barrinhas e barras de cereal caseiras: https://www.receiteria.com.br/receita/barrinhas-energeticas/ e https://www.tudogostoso.com.br/noticias/barra-de-cereal-caseira-11-receitas-para-uma-lanche-pratico-e-nutritivo-a7611.htm
+- Epagri, suco de maracujá coado na peneira sem quebrar as sementes: https://publicacoes.epagri.sc.gov.br/BD/article/download/1075/963/6494
+- Prefeitura de Jundiaí, abelhas jataí nas escolas: https://jundiai.sp.gov.br/noticias/2021/10/13/abelhas-jatai-enriquecem-a-vivencia-das-criancas-com-o-meio-ambiente-na-escola/
+- UFGD, roteiro de visita escolar a um meliponário, com prova de mel de abelha sem ferrão: https://ojs.ufgd.edu.br/realizacao/article/download/17053/10794/68634
+
+Fase 4 e fases 6 a 12: ainda não pesquisadas.
