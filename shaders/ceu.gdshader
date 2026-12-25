@@ -5,6 +5,7 @@ uniform float chuva = 0.0; // 0 seco, 1 chovendo: escurece la fora e o vidro se 
 uniform float arco = 0.0; // arco-iris
 uniform float calor = 0.0; // dia de calor: ceu limpo que desbota no horizonte, sol grande, ar tremendo e, de noite, vaga-lumes
 uniform float neblina = 0.0; // manha fria: o longe some no branco e o sol vira uma moeda palida
+uniform float festa = 0.0; // dia de festa junina: cordoes de bandeirinhas atravessam a rua, e no fim da tarde a fogueira acende na areia
 uniform float treme = 1.0; // 0 = quem pediu menos movimento: o ar fica parado e os vaga-lumes so acendem e apagam
 uniform sampler2D paisagem : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D luzes : source_color, filter_linear_mipmap, repeat_disable; // janelas e postes acesos, para somar de noite
@@ -25,8 +26,22 @@ vec3 gotas(vec2 p, float t) {
 	r += vec3(v * vec2(1.0, 4.0) * go, go) + vec3(v.x * ras, 0.0, ras * 0.6);
 	return vec3(r.xy, min(r.z, 1.0));
 }
+// um cordao de bandeirinhas de a ate b, em UV. rgb = o papel, a = quanto dele cobre; e = um ponto da tela
+vec4 cordao(vec2 u, vec2 a, vec2 b, float barriga, float tam, float sem, float e) {
+	float k = (u.x - a.x) / (b.x - a.x);
+	if (k <= 0.0 || k >= 1.0 || u.y < min(a.y, b.y) - 0.01 || u.y > max(a.y, b.y) + barriga + tam * 1.5) return vec4(0.0);
+	float ba = barriga * 4.0 * (1.0 + 0.05 * treme * sin(TIME * 0.5 + sem)); float y = mix(a.y, b.y, k) + ba * k * (1.0 - k);
+	vec4 r = vec4(vec3(0.42, 0.33, 0.22), smoothstep(e * 1.2, 0.0, abs(u.y - y)) * 0.75);
+	float np = max(1.0, floor((b.x - a.x) * 1.75 / (tam * 1.24))); float i = floor(k * np); float kc = (i + 0.5) / np;
+	vec2 v = (u - vec2(mix(a.x, b.x, kc), mix(a.y, b.y, kc) + ba * kc * (1.0 - kc))) * vec2(1.75, 1.0) / tam; // 1 = a altura da folha
+	v.x -= v.y * 0.17 * treme * sin(TIME * (1.2 + h(vec2(i, sem))) + i * 1.7 + sem);
+	float q = e / tam; float m = smoothstep(-q, q, 0.41 - abs(v.x)) * smoothstep(-q, q, v.y) * smoothstep(-q, q, 1.0 - 0.34 * (1.0 - abs(v.x) / 0.41) - v.y);
+	int g = int(mod(i * 5.0 + sem * 3.0, 6.0));
+	vec3 c = g == 0 ? vec3(0.76, 0.05, 0.03) : g == 1 ? vec3(0.92, 0.56, 0.04) : g == 2 ? vec3(0.04, 0.22, 0.62) : g == 3 ? vec3(0.07, 0.40, 0.13) : g == 4 ? vec3(0.86, 0.20, 0.36) : vec3(0.92, 0.27, 0.03);
+	return vec4(mix(r.rgb, c * (0.88 + 0.16 * sin(v.x * 3.4 + i)), m), max(m, r.a));
+}
 void fragment() {
-	vec2 u = UV; float t = hora;
+	vec2 u = UV; float t = hora; float ep = fwidth(UV.y);
 	vec3 go = chuva > 0.0 ? gotas(UV * vec2(1.75, 1.0), TIME) * smoothstep(0.0, 0.6, chuva) : vec3(0.0);
 	u = clamp(u - go.xy * vec2(0.17, 0.30), 0.0, 1.0); // cada gota e uma lente: mostra a paisagem virada
 	u.x += calor * treme * 0.0011 * (sin(u.y * 330.0 - TIME * 5.3) + 0.6 * sin(u.y * 191.0 - TIME * 3.7 + u.x * 30.0)) * smoothstep(0.50, 0.56, u.y) * smoothstep(0.80, 0.66, u.y) * smoothstep(0.90, 0.70, t); // o ar quente treme em cima da areia e do mar
@@ -65,6 +80,24 @@ void fragment() {
 		c = mix(vec3(dot(c, vec3(0.30, 0.59, 0.11))), c, 1.0 - 0.35 * neblina); c = mix(c, ne, clamp(fu * (0.76 + 0.40 * ba), 0.0, 1.0) * neblina * 0.96);
 		float ds = 1.0 - smoothstep(0.80, 0.94, t); c = mix(c, vec3(1.0, 0.97, 0.90), neblina * ds * (0.75 * smoothstep(0.050, 0.044, d) + 0.26 * exp(-d * 5.0)));
 		if (!OUTPUT_IS_SRGB) c = mix(c, pow(max(c, vec3(0.0)), vec3(1.35)) * vec3(0.93, 0.97, 1.02), neblina * 0.7); }
+	vec3 fogo = vec3(0.0);
+	if (festa > 0.0) {
+		vec3 el = r4(t, vec3(1.0, 0.95, 0.86), vec3(1.0), vec3(0.98, 0.66, 0.50), vec3(0.17, 0.15, 0.24)); float no = smoothstep(0.84, 1.0, t);
+		vec4 k[7] = { // do mais longe para o mais perto: o da escola, os dos postes, os das palmeiras
+			cordao(u, vec2(0.7700, 0.5120), vec2(0.8370, 0.5020), 0.010, 0.0100, 1.0, ep), cordao(u, vec2(0.8370, 0.5020), vec2(0.9010, 0.5120), 0.010, 0.0100, 2.0, ep),
+			cordao(u, vec2(0.4860, 0.6620), vec2(0.5780, 0.6880), 0.020, 0.0165, 3.0, ep), cordao(u, vec2(0.4430, 0.7080), vec2(0.5780, 0.6900), 0.030, 0.0210, 4.0, ep),
+			cordao(u, vec2(0.5930, 0.6350), vec2(0.6720, 0.6500), 0.020, 0.0230, 5.0, ep), cordao(u, vec2(0.2710, 0.6500), vec2(0.3530, 0.5600), 0.028, 0.0270, 6.0, ep),
+			cordao(u, vec2(0.3520, 0.5350), vec2(0.5990, 0.5700), 0.062, 0.0310, 7.0, ep) };
+		for (int i = 0; i < 7; i++) { vec3 b = k[i].rgb; if (OUTPUT_IS_SRGB) b = pow(b, vec3(0.4545)); c = mix(c, b * el * mix(1.0, 1.9, no * smoothstep(0.52, 0.72, u.y)), k[i].a); } // de noite, os postes acendem os que passam perto
+		vec2 fo = (u - vec2(0.4645, 0.7450)) * vec2(1.75, 1.0); // a fogueira, na areia onde a rua acaba
+		float ma = step(abs(fo.x), 0.0120 + 0.14 * min(0.0, fo.y + 0.005)) * step(-0.0230, fo.y) * step(fo.y, 0.0); c = mix(c, vec3(0.30, 0.17, 0.09) * el * (0.55 + 0.75 * step(0.4, fract(fo.y / 0.0058))), ma);
+		float ac = smoothstep(0.70, 0.84, t), ti = TIME * mix(0.25, 1.0, treme); float pu = 0.86 + 0.14 * sin(ti * 7.1) * sin(ti * 4.3 + 1.0);
+		float al = -(fo.y + 0.009) / 0.068; float bo = fo.x + 0.0060 * al * sin(ti * 5.0 + al * 7.0); float la = 0.0138 * (1.0 - al) * (0.62 + 0.62 * n(vec2(fo.x * 180.0, al * 4.0 - ti * 3.4)));
+		float ch = smoothstep(la, la * 0.35, abs(bo)) * step(0.0, al) * step(al, 1.0);
+		fogo = ac * (mix(vec3(1.5, 0.34, 0.04), vec3(2.2, 1.15, 0.28), ch * (1.0 - al)) * ch + vec3(1.0, 0.42, 0.10) * pu * (0.75 * exp(-length(fo * vec2(0.8, 1.2)) * 34.0) + 0.22 * exp(-length(fo) * 11.0)));
+		for (int i = 0; i < 9; i++) { float f = float(i); float fa_ = fract(ti * (0.16 + 0.10 * h(vec2(f, 2.0))) + h(vec2(f, 7.0))); // fagulhas
+			vec2 fp = vec2(0.010 * sin(f * 2.4 + fa_ * 6.0) + 0.012 * fa_ * sin(f * 5.1), -0.020 - 0.115 * fa_); fogo += ac * vec3(1.6, 0.62, 0.14) * smoothstep(0.0024, 0.0008, length(fo - fp)) * (1.0 - fa_) * step(0.05, fa_); }
+	}
 	vec2 fv = (u - vec2(0.4871, 0.4961)) * vec2(1.75, 1.0); float fr = length(fv); // o farol da ponta pisca de noite
 	float fa = smoothstep(0.82, 0.96, t) * pow(max(0.0, sin(TIME * 1.15)), 20.0);
 	vec3 farol = vec3(1.0, 0.86, 0.56) * fa * (1.6 * exp(-fr * 300.0) + 0.42 * exp(-fr * 46.0) + 0.30 * exp(-abs(fv.y) * 330.0 - abs(fv.x) * 14.0));
@@ -74,5 +107,5 @@ void fragment() {
 			vec2 o = vec2(a.x, 0.66 + 0.29 * a.y) + treme * vec2(0.020 * sin(TIME * 0.31 * ri + i * 2.1), 0.014 * sin(TIME * 0.43 * ri + i * 4.7));
 			float ac = pow(max(0.0, sin(TIME * ri + i * 1.9)), 3.0); float dv = length((UV - o) * vec2(1.75, 1.0)) / mix(0.7, 1.25, a.y);
 			farol += vec3(0.84, 1.0, 0.34) * ac * no * (1.8 * smoothstep(0.0062, 0.0024, dv) + 0.62 * exp(-dv * 62.0)); } }
-	ALBEDO = farol + c * mix(1.42, 0.62, smoothstep(0.84, 1.0, t)) + texture(luzes, u).rgb * smoothstep(0.80, 1.0, t) * 1.1; // compensa a exposicao da cena
+	ALBEDO = farol + fogo + c * mix(1.42, 0.62, smoothstep(0.84, 1.0, t)) + texture(luzes, u).rgb * smoothstep(0.80, 1.0, t) * 1.1; // compensa a exposicao da cena
 }

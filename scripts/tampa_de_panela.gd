@@ -20,7 +20,7 @@ func _init() -> void:
 	_vidro.rim_enabled = true; _vidro.rim = 0.5; _vidro.rim_tint = 0.1; _vidro.cull_mode = BaseMaterial3D.CULL_DISABLED
 	v.material_override = _vidro; v.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; v.name = "vidro"; v.set_meta("sem_corpo", true)
 	add_child(v)
-func embaca(k: float) -> void: _vidro.albedo_color.a = lerpf(0.13, 0.42, k); _vidro.roughness = lerpf(0.04, 0.5, k)
+func embaca(k: float) -> void: _vidro.albedo_color.a = lerpf(0.13, 0.27, k); _vidro.roughness = lerpf(0.04, 0.45, k)
 func salta(forca: float) -> void: _vs = maxf(_vs, forca * 14.0)
 func _process(dt: float) -> void: ## as pipocas batem por baixo e ela pula no aro
 	if _vs == 0.0 and _salto == 0.0: return

@@ -6,7 +6,7 @@ const EST := {"abrir": [Vector3(0, 0, 0.2), 23.0], "bancada": [Vector3(-8.9, 0, 
 	"massa": [Vector3(-9.3, 0, 3.1), 18.5], "creme": [Vector3(-9.0, 0, -3.9), 15.0], "debulha": [Vector3(-8.3, 0, -0.4), 17.0], "kiwi": [Vector3(-13.0, 0, 1.3), 15.5], "cha": [Vector3(-15.0, 0, -1.2), 22.0],
 	"ovo": [Vector3(-13.2, 0, 1.2), 15.5], "suco": [Vector3(-14.8, 0, -1.0), 21.0],
 	"mel": [Vector3(-9.4, 0, 3.0), 18.5], "cenoura": [Vector3(-7.6, 0, -0.2), 16.5], "peneira": [Vector3(-14.9, 0, -1.0), 21.0],
-	"bolo": [Vector3(-10.0, 0, -2.2), 27.0], "neve": [Vector3(-11.0, 0, 0.2), 19.5], "fogareiro": [Vector3(-14.6, 0, -2.3), 24.0], "quentao": [Vector3(-15.2, 0, -1.5), 20.5],
+	"bolo": [Vector3(-10.0, 0, -2.2), 27.0], "neve": [Vector3(-10.5, 0, 0.3), 20.5], "fogareiro": [Vector3(-14.6, 0, -2.3), 24.0], "quentao": [Vector3(-15.2, 0, -1.5), 20.5],
 	"mochila": [Vector3(14.0, 0, -1.1), 30.0], "sobras": [Vector3(-2.2, 0, 0.3), 23.0], "pia": [Vector3(-36.6, 0, 0.2), 25.0], "escorre": [Vector3(-23.5, 0, -3.0), 26.0]}
 const ESC := Vector3(-23.5, 0, -4.4) ## escorredor: encostado na parede, deixa a frente do balcao livre para a lancheira passar
 const JANELA := Vector3(1.0, 9.0, -8.1)
@@ -180,7 +180,7 @@ func hora(h: float) -> void:
 	ceu.set_shader_parameter("chuva", ch); ceu.set_shader_parameter("arco", arco_iris(h))
 	ceu.set_shader_parameter("calor", 1.0 if fase.janela == "dia_de_calor" else 0.0); ceu.set_shader_parameter("treme", 0.0 if Salvo.op("reduzir") else 1.0)
 	var ne := neblina(h)
-	ceu.set_shader_parameter("neblina", ne)
+	ceu.set_shader_parameter("neblina", ne); ceu.set_shader_parameter("festa", 1.0 if fase.janela == "dia_de_festa" else 0.0)
 	casa.hora(h); Som.chove = ch
 	sol.rotation = Vector3(lerpf(-0.95, -0.62, clampf(h, 0, 1)), lerpf(-0.62, 0.85, h), 0)
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))

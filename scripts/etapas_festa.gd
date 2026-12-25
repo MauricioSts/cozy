@@ -17,8 +17,8 @@ const GARRAFINHA := Vector3(-17.2, 0, -0.35)
 const TIGELA := Vector3(-13.45, 0, 3.2)
 const NAPA := Vector3(-16.15, 0, 4.85)
 const NOVELO := Vector3(-17.3, 0.13, 3.7)
-const UVA := Color(0.56, 0.11, 0.30, 0.95) ## antes de apurar
-const QUENTAO := Color(0.33, 0.03, 0.14, 0.97)
+const UVA := Color(0.43, 0.06, 0.20, 0.95) ## antes de apurar
+const QUENTAO := Color(0.25, 0.015, 0.08, 0.97)
 const FORA := Vector3(-26.0, 0.4, 2.0)
 var varal: Varal
 func _init(jogo: Jogo) -> void:
@@ -1089,9 +1089,9 @@ func antes_da_luz() -> void: ## ela pendura o que a filha trouxe: de onde quiser
 	if not is_instance_valid(varal): return
 	varal.acorda()
 	j.hud.mostra("VARAL")
-	var x0 := await _prende_ponta(0, Vector2(-9.0, 6.5), -7.4)
+	var x0 := await _prende_ponta(0, Vector2(-9.0, 6.5), -8.6)
 	j.hud.mostra("VARAL_ESTICA")
-	var x1 := await _prende_ponta(1, Vector2(x0 + 3.0, minf(11.0, x0 + Varal.COMP - 0.5)), minf(10.6, x0 + 12.4))
+	var x1 := await _prende_ponta(1, Vector2(x0 + 3.0, minf(11.0, x0 + Varal.COMP - 0.5)), minf(10.6, x0 + 10.5)) # com a dica, o que esta escrito fica do lado de ca da luminaria
 	j.hud.mostra("")
 	Salvo.dados.varal = [snappedf(x0, 0.01), snappedf(x1, 0.01)]; Salvo.grava()
 	await espera(0.8)

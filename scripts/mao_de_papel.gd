@@ -138,23 +138,24 @@ func amarra() -> void: ## de volta, vem com um pedaco do barbante das bandeirinh
 	no_.mesh = e; no_.material_override = mt; no_.position = Vector3(0.12, 0.41, 0.0); no_.set_meta("sem_corpo", true)
 	laco.add_child(no_)
 # ---------------------------------------------------------------- o que a Bia escreveu
-const PAPEL := Vector2i(512, 440)
+const PAPEL := Vector2i(512, 350) ## a palma, da raiz dos dedos ate o punho: 1,92 de largura
 func escreve(borrada: bool) -> void: ## na palma, com outra caneta e outra letra. borrada = o suor levou o numero
 	var im := Image.create_empty(PAPEL.x, PAPEL.y, false, Image.FORMAT_RGBA8)
 	im.fill(Color(0.42, 0.16, 0.52, 0.0))
 	var cor := Color(0.42, 0.16, 0.52)
-	var l: Array = tr("ENDERECO").split("/")
-	var alto := float(PAPEL.y) / (l.size() + 0.4)
+	var l: Array = tr("ENDERECO").to_upper().replace("J", "Ĵ").split("/")
+	var alto := float(PAPEL.y) / (l.size() + 0.3)
 	for i in l.size():
 		var tx: String = l[i]
-		var w := minf(38.0, 470.0 / (tx.length() * 1.28))
-		var o := Vector2(PAPEL.x * 0.5 - Letra.largura(tx, Vector2(w, 0)) * 0.5, alto * (i + 0.28))
+		var z := alto * (i + 0.28)
+		var w := minf(38.0, lerpf(462.0, 356.0, clampf((z - 190.0) / 120.0, 0.0, 1.0)) / (tx.length() * 1.28)) # a palma afina perto do punho
+		var o := Vector2(PAPEL.x * 0.5 - Letra.largura(tx, Vector2(w, 0)) * 0.5 + w * 0.14, z)
 		Letra.escreve(im, tx, o, Vector2(w, minf(alto * 0.62, w * 1.7)), cor, 3.0, 0.45)
 		if borrada and tx.is_valid_int(): _borra(im, Rect2(o - Vector2(26, 16), Vector2(Letra.largura(tx, Vector2(w, 0)) + 50, alto + 12)), cor)
 	im.generate_mipmaps()
 	if carta: carta.queue_free()
 	carta = Pecas.placa(ImageTexture.create_from_image(im), Vector2(1.92, 1.92 * PAPEL.y / PAPEL.x))
-	carta.position = Vector3(0.0, 0.020, 0.06); carta.set_meta("sem_corpo", true)
+	carta.position = Vector3(0.0, 0.020, 0.21); carta.set_meta("sem_corpo", true)
 	carta.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(carta); move_child(carta, 1)
 static func _borra(im: Image, r: Rect2, cor: Color) -> void: ## a tinta desceu com o suor: uma mancha, e nenhum numero

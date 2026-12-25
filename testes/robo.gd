@@ -395,9 +395,12 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
 			if not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " ", x, " em ", j.fis.onde.snappedf(0.1), " outro=", j.fis.outro.snappedf(0.1), " no=", j.fis.quem.global_position.snappedf(0.1), " rot=", j.fis.quem.global_rotation.snappedf(0.01), " modo=", j.fis.c[j.fis.quem].modo if j.fis.c.has(j.fis.quem) else -1, " dica=", j.hud._chave); if j.arg.has("diz"): _pecas()
 func _fotos() -> void:
+	var so := (j.arg.get("so", "") as String).split(",", false)
 	while true:
 		await get_tree().create_timer(float(j.arg.get("passo", "2.5"))).timeout
-		if j.arg.has("so") and not j.hud._chave in (j.arg.so as String).split(","): continue ## --so=VIRA,ENXAGUA fotografa so estas dicas
+		if not so.is_empty(): ## --so=VIRA,ENXAGUA fotografa so estas dicas (NADA = sem dica na tela), e longe delas nada se desenha: o jogo corre direto ate la
+			RenderingServer.render_loop_enabled = (j.hud._chave if j.hud._chave else "NADA") in so
+			if not RenderingServer.render_loop_enabled: continue
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s/e%02d_%03d.jpg" % [j.arg.fotos, j.etapa + 1, _n], 0.85)
 		_n += 1

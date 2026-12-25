@@ -2,7 +2,7 @@ class_name Varal extends MeshInstance3D
 ## O cordao de bandeirinhas da festa. Um pedaco so de barbante, com peso: puxado por uma ponta, ele se desenrola sozinho; preso nas duas, faz a barriga que o comprimento pedir.
 ## A do meio e recortada do bilhete da manha. As tres ultimas tem letras, e depois delas o barbante foi cortado: a outra metade foi com a Bia.
 const N := 42
-const COMP := 14.6
+const COMP := 13.4
 const QUANTAS := 9
 const BILHETE := 4 ## qual delas e o bilhete
 const TAM := Vector2(1.25, 1.60)

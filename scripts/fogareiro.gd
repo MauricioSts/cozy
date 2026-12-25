@@ -29,7 +29,7 @@ func _init() -> void:
 		m.mesh = _espiral; m.position = BOCAS[i] + Vector3(0, 0.02, 0); m.set_meta("sem_corpo", true)
 		var s := StandardMaterial3D.new()
 		s.albedo_color = Color(0.13, 0.12, 0.12); s.roughness = 0.55; s.metallic = 0.4
-		s.emission_enabled = true; s.emission = Color(1.0, 0.20, 0.04); s.emission_energy_multiplier = 0.0
+		s.emission_enabled = true; s.emission = Color(1.0, 0.13, 0.02); s.emission_energy_multiplier = 0.0
 		m.material_override = s
 		add_child(m); _brasa.append(s)
 		var o := OmniLight3D.new()
@@ -56,6 +56,6 @@ func _process(dt: float) -> void:
 		if is_equal_approx(calor[i], alvo): continue
 		calor[i] = move_toward(calor[i], alvo, dt / (1.3 if ligada[i] else 3.0))
 		var k := smoothstep(0.1, 1.0, calor[i] as float)
-		_brasa[i].emission_energy_multiplier = 3.4 * k
+		_brasa[i].emission_energy_multiplier = 1.7 * k
 		_luz[i].visible = k > 0.01; _luz[i].light_energy = (1.5 if Jogo.rico() else 0.8) * k
 func formas() -> Array: return [[Jogo._cx(6.4, 0.55, 3.3), Transform3D(Basis.IDENTITY, Vector3(0, 0.275, 0))]]
