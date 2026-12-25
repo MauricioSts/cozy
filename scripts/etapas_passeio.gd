@@ -241,9 +241,9 @@ func _prensa(b: Barrinha) -> void: ## a palma assenta os flocos soltos ate virar
 				l.x = clampf(l.x, -Barrinha.MEIA + 0.2, Barrinha.MEIA - 0.2); l.z = clampf(l.z, -0.30, 0.30)
 				b.aperta(l, 0.66, minf(0.5, dt * 5.2 * entra))
 			vel = lerpf(vel, q.distance_to(ant) / maxf(dt, 0.0001) if em else 0.0, 1.0 - exp(-dt * 9.0)); ant = q
-			Som.laco("prensa", clampf(0.12 + vel * 0.07, 0.0, 0.8) if em else 0.0, -1.0, clampf(0.88 + vel * 0.02, 0.88, 1.15))
+			Som.laco("palma", clampf(0.12 + vel * 0.07, 0.0, 0.8) if em else 0.0, -1.0, clampf(0.88 + vel * 0.02, 0.88, 1.15))
 			segue_(b.to_global(b.falta(l, 2)))
-		Som.laco("prensa", 0.0)
+		Som.laco("palma", 0.0)
 	j.guia = {}
 	j.create_tween().tween_method(func(x: float) -> void: b.completa(2, x); b.completa(1, x), 0.1, 1.0, 0.35)
 	j.create_tween().tween_method(b.desgruda, 0.0, 1.0, 0.5)
@@ -318,7 +318,7 @@ func cenoura() -> void:
 		await pega([f])
 		j.fis.tira(f)
 		await leva(f, 1.9, func(dt: float) -> bool: return _corre_lamina(c, f, est, eixo, dt))
-		Som.laco("descasca", 0.0)
+		Som.laco("descascador", 0.0)
 		if est[0] < Cenoura.N:
 			anda(f, f.global_position + Vector3(0, 0.9, 0.2), 0.14); await espera(0.15)
 			f.quaternion = f.quaternion.normalized()
@@ -352,7 +352,7 @@ func _corre_lamina(c: Cenoura, f: Node3D, est: Array, eixo: Vector3, dt: float) 
 		var antes: float = est[3]
 		est[3] = move_toward(antes, maxf(antes, quer), dt * 1.35)
 		var v: float = (est[3] - antes) / maxf(dt, 0.0001)
-		Som.laco("descasca", clampf(v * 0.85, 0.0, 0.9), -1.0, 0.92 + 0.14 * clampf(v, 0.0, 1.35))
+		Som.laco("descascador", clampf(v * 0.85, 0.0, 0.9), -1.0, 0.92 + 0.14 * clampf(v, 0.0, 1.35))
 		x = Cenoura.frente(est[0], est[3])
 		c.descasca(est[0], est[3])
 		var fita: MeshInstance3D = est[4]
@@ -362,10 +362,10 @@ func _corre_lamina(c: Cenoura, f: Node3D, est: Array, eixo: Vector3, dt: float) 
 			c.descasca(est[0], 1.0)
 			_solta_fita(fita, est[0])
 			est[0] += 1; est[3] = 0.0; est[4] = null
-			Som.laco("descasca", 0.0); Som.nota(est[0] - 1, 0.4); m.treme(0.12, 0.03)
+			Som.laco("descascador", 0.0); Som.nota(est[0] - 1, 0.4); m.treme(0.12, 0.03)
 			if est[0] < Cenoura.N: est[2] = 1.0; Som.toca("rolinho", 0.35, 1.25)
 			else: m.larga(); j.guia = {}; return true
-	else: Som.laco("descasca", 0.0)
+	else: Som.laco("descascador", 0.0)
 	segue_(eixo + Vector3(clampf(x + lado * 1.0, -2.4, 2.4), 0.45, 0))
 	if perto_ or est[2] > 0.0:
 		var alto := lerpf(0.85, 0.0, est[1])

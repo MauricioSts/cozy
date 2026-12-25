@@ -181,6 +181,32 @@ def _(q):
     for d in(-1,1):
         for(a,b)in(((0,-.30),(d*.46,-.20)),((0,-.12),(d*.58,.10)),((0,.10),(d*.44,.34))):q.f([a,b],None,'#f6b26a',.04,False)
     q.rosto(0,.06,.95)
+# ---------------------------------------------------------------- os do dia de passeio
+@ad('abelha')
+def _(q):
+    q.c.rotate(.10);q.c.scale(.90,.90)
+    for x,a,b,r in((-.06,.24,.42,.42),(.26,.22,.40,-.10)):q.f(el(x,.50,a,b,r=r),'#dceff8','#9cc6de',.045)
+    for u,v,w in((-.74,.60,-.50),(-.46,.74,-.30)):q.f([((1-k)**2*-.44+2*k*(1-k)*w+k*k*u,(1-k)**2*.26+2*k*(1-k)*(v+.04)+k*k*v)for k in[i/14 for i in range(15)]],None,'#4a2c18',.055,False);q.f(el(u,v,.06,.06),'#4a2c18')
+    p=el(0,-.14,.80,.50);q.c.save();q.c.new_path();[q.c.line_to(*k)for k in p];q.c.close_path();q.c.clip();q.f(p,'#f8cb4a')
+    for x in(.04,.36,.68):q.f([(x+.11*math.cos((y+.14)*2.2),y)for y in[-.70+i/20*1.12 for i in range(21)]]+[(x+.17+.11*math.cos((y+.14)*2.2),y)for y in[.42-i/20*1.12 for i in range(21)]],'#5a3a20')
+    q.c.restore();q.c.save();q.c.translate(-.40,-.12);q.rosto(0,.04,1.0);q.c.restore()
+@ad('onibus')
+def _(q):
+    q.c.scale(.94,.94);q.c.translate(0,.04)
+    q.f([(-.78,-.46),(-.78,.46),(-.66,.62),(.60,.62),(.74,.50),(.82,.10),(.82,-.46)],'#f8cb4a','#f8cb4a',.10);q.f([(-.66,.68),(.58,.68)],None,'#e2513f',.13,False)
+    for a,b in((-.68,-.30),(-.20,.18),(.28,.68)):q.f([(a,.10),(b,.10),(b,.44),(a,.44)],'#dceff8','#dceff8',.06)
+    for x,c,h in((-.49,'#e2aa80','#3e2417'),(-.01,'#a5714c','#221611'),(.46,'#e2aa80','#8a5a2b')):q.f(el(x,.24,.13,.14,a0=0,a1=6.2832),h);q.f(el(x,.19,.115,.115),c);[q.f(el(x+d*.045,.20,.016,.020),'#4a2c18')for d in(-1,1)];q.f(el(x,.155,.045,.035,a0=3.3,a1=6.1),None,'#c9402a',.022,False)
+    q.f([(-.80,-.06),(.82,-.06)],None,'#e2513f',.07,False);q.f(el(.78,-.24,.055,.07),'#fff6d8');q.f([(-.10,-.20),(.12,-.20)],None,'#d99a14',.05,False)
+    for x in(-.44,.44):q.f(el(x,-.50,.25,.25),'#3a3a44');q.f(el(x,-.50,.11,.11),'#d9dee4')
+@ad('lupa')
+def _(q):
+    q.c.scale(.92,.92);q.c.rotate(-.78);q.f([(0,-.30),(0,-.46)],None,'#c3cad2',.20,False);q.f([(0,-.56),(0,-.92)],None,'#c98f4e',.24,False);q.f([(-.045,-.58),(-.045,-.88)],None,'#e3b67c',.05,False)
+    q.f(el(0,.22,.58,.58),'#e2513f');q.f(el(0,.22,.45,.45),'#dceff8');q.c.save();q.c.translate(0,.20);q.c.rotate(.78)
+    for x in(-.12,.02,.15):
+        for d in(-1,1):q.f([(x*.6,0),(x*1.25,d*.10),(x*1.7,d*.20)],None,'#5a3a20',.030,False)
+    for x,r in((-.23,.105),(-.04,.070),(.17,.125)):q.f(el(x,0,r*1.12,r),'#5a3a20')
+    for d in(-1,1):q.f([(-.30,.05),(-.36,.07+d*.075+.03)],None,'#5a3a20',.026,False)
+    q.f(el(-.27,.03,.016,.018),'#ffffff');q.c.restore();q.f(el(0,.22,.36,.36,a0=1.9,a1=2.9),None,'#ffffff',.06,False)
 SO=sys.argv[1:]
 for n,f in AD.items():
     if not SO or n in SO:q=Q();f(q);q.salva('ad_'+n)

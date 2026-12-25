@@ -511,10 +511,11 @@ G_FILA,"As amoras foram em fila, igual à gente!","The blackberries went two by 
 G_ABELHA,Tinha uma abelha na minha lancheira!,There was a bee in my lunchbox!
 SOM_MEL,o fio de mel cai devagar,honey trailing down
 SOM_MERGULHA_MEL,a madeira afunda no mel,wood sinks into honey
-SOM_PRENSA,a palma aperta a aveia,a palm presses the oats
+SOM_PRENSA,a aveia assenta,the oats settle
+SOM_PALMA,a palma aperta a aveia,a palm presses the oats
 SOM_BARRINHA,a barrinha pousa,the bar is set down
 SOM_VIDRO,vidro na madeira,glass on wood
-SOM_DESCASCA,o descascador puxa uma fita,the peeler pulls a ribbon
+SOM_DESCASCADOR,o descascador puxa uma fita,the peeler pulls a ribbon
 SOM_FITA,uma fita de casca cai,a curl of peel drops
 SOM_CORTA_CENOURA,a cenoura estala,the carrot snaps
 SOM_CENOURA,um palito de cenoura,a carrot stick

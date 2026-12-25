@@ -539,6 +539,199 @@ def tudo_4():# a nuvem quente sai da lancheira aberta, e o gato ja achou o lugar
     mae(-1.62,.10,1.04,((-2.20,-.12),(-.84,-.52)));m_=-1.62;cachecol(m_,.10,1.04,None,('#A93427','#E0543E'));ela_frio(1.64,-.22,.86,((1.00,-.62),(2.16,-.04)))
     for u,v in((-1.02,1.46),(1.32,1.40),(2.12,1.10)):estrela(u,v,.15,giro=random.uniform(-.2,.2),larg=.045)
     flor(2.26,-1.42,'#E0527A')
+# ---------------------------------------------------------------- dia de passeio, oito anos: o que esta longe fica pequeno e la em cima, e o caminho afina ate sumir
+ROXO=('#3E1B4A','#7B3A86');PERA=('#7E9A2C','#C9D65A');BONE=('#23566C','#3B86A6')
+def amora(x,y,r,cara=False,folha=True):# gominhos redondos, um encostado no outro
+    pinta(el(x,y,r*.92,r*.92,28),ROXO[1],.6,.05,.12,.92)
+    for n,q in((1,0),(6,.42),(11,.80)):
+        for i in range(n):a=i*TAU/n+q;traco(torto(el(x+q*r*math.cos(a),y+q*r*math.sin(a),r*.20,r*.20,12),.004),ROXO[0],.042*max(1,r/.36),.88,1);traco([(x+(q*math.cos(a)-.05)*r,y+(q*math.sin(a)+.07)*r),(x+(q*math.cos(a)-.03)*r,y+(q*math.sin(a)+.08)*r)],'#C58BCB',.035,.85,1,.001)
+    if folha:
+        for a in(.9,1.57,2.24):traco(reta((x,y+r*.92),(x+r*.42*math.cos(a),y+r*(.92+.42*math.sin(a))),4),'#4F9440',.075,.92,2,.004)
+    if cara:carinha_clara(x,y,r)
+def carinha_clara(x,y,r):# olhos e sorriso por cima de fruta escura
+    c=el(x,y-.02*r,r*.60,r*.46,24);pinta(c,'#C58BCB',.4,.045,.10,.92)
+    for d in(-1,1):traco(el(x+d*.24*r,y+.10*r,.018,.026,8),'#2A1B14',.055,.97,2,.002);pinta(el(x+d*.42*r,y-.12*r,.045,.035,10),'#F0826E',.3,.04,.05,.8)
+    traco([(x+.22*r*math.cos(k),y-.08*r+.18*r*math.sin(k))for k in[math.pi*1.08+i/10*math.pi*.84 for i in range(11)]],'#2A1B14',.042,.95,2,.002)
+def flocos(P,n,solta=random):# aveia e sementinha
+    xs=[p[0]for p in P];ys=[p[1]for p in P];x0,x1,y0,y1=min(xs)+.06,max(xs)-.06,min(ys)+.05,max(ys)-.05
+    for i in range(n):
+        u,v,a=random.uniform(x0,x1),random.uniform(y0,y1),random.random()*3
+        traco([(u-.030*math.cos(a),v-.030*math.sin(a)),(u+.030*math.cos(a),v+.030*math.sin(a))],'#F8E9C0'if i%4 else'#6B4425',.062 if i%4 else .036,.95,1,.002)
+def bojudo(x,y,a,b,k):return[(x-a+.03,y-b),(x+a-.03,y-b),(x+a+k,y-b*.4),(x+a+k,y+b*.4),(x+a-.03,y+b),(x-a+.03,y+b),(x-a-k,y+b*.4),(x-a-k,y-b*.4)]
+def barrinha(x,y,a,b,n=0,k=0):P=bojudo(x,y,a,b,k)if k else ret(x,y,a,b);pinta(P,'#D9A24E',.3,.055,.13,.90);flocos(P,n or int(a*b*170));traco(torto(poli(P),.008),'#A06A28',.075,.90,2)
+def palito(x,y,a,b,k=0):# cenoura: lisa, com o miolo mais claro
+    P=bojudo(x,y,a,b,k)if k else ret(x,y,a,b);pinta(P,'#F0862A',.2 if a>b else 1.4,.05,.12,.92);e=a>b
+    for k in(-.25,.25):traco(torto(reta((x-a*.86,y+k*b),(x+a*.86,y+k*b),9)if e else reta((x+k*a,y-b*.86),(x+k*a,y+b*.86),9),.006),'#FBB866',.045,.85,1)
+    traco(torto(poli(P),.008),'#CC5C14',.075,.90,2)
+def pera(x,y,s,cara=True):# y = meio da barriga
+    c=curva([(x,y+.62*s),(x+.14*s,y+.54*s),(x+.17*s,y+.32*s),(x+.33*s,y+.05*s),(x+.31*s,y-.22*s),(x,y-.36*s),(x-.31*s,y-.22*s),(x-.33*s,y+.05*s),(x-.17*s,y+.32*s),(x-.14*s,y+.54*s),(x,y+.62*s)],6)
+    pinta(c,PERA[1],.5,.055,.13,.94);pinta(el(x+.14*s,y-.02*s,.12*s,.16*s,14),'#F2B65C',.4,.05,.10,.55);traco(torto(c,.006),PERA[0],.075,.90,2);traco(reta((x,y+.62*s),(x+.05*s,y+.80*s),4),'#6B4425',.065,.94,2,.003)
+    c=el(x+.17*s,y+.76*s,.12*s,.055*s,14);pinta(c,'#6FAE4A',.3,.04,.08,.9);traco(c,'#4F9440',.04,.9,1,.003)
+    if cara:
+        for d in(-1,1):traco([(x+d*.13*s+.055*s*math.cos(k),y+.06*s+.045*s*math.sin(k))for k in[i/8*math.pi for i in range(9)]],'#2A1B14',.042,.95,1,.002);pinta(el(x+d*.21*s,y-.07*s,.055*s,.042*s,10),'#F0826E',.3,.04,.055,.82)
+        traco([(x+.09*s*math.cos(k),y-.05*s+.07*s*math.sin(k))for k in[math.pi*1.05+i/10*math.pi*.9 for i in range(11)]],'#D8432F',.046,.94,2,.002)
+def abraco(x,y,s=1.,banco=True):# a pera apertada no meio, sem vao nenhum: a amora de um lado, a cenoura do outro, e os bracos das duas por cima
+    if banco:forma(ret(x,y-.40*s,1.02*s,.07*s),'#7B4A2A','#C98F55',.06,.1,.88,.05);[traco(reta((x+d*.80*s,y-.46*s),(x+d*.80*s,y-.78*s),4),'#7B4A2A',.095,.92,2,.004)for d in(-1,1)]
+    amora(x-.60*s,y+.02*s,.33*s,True);palito(x+.52*s,y+.12*s,.17*s,.44*s)
+    for d in(-1,1):traco(el(x+.52*s+d*.065*s,y+.32*s,.014,.022,8),'#2A1B14',.045,.96,1,.002)
+    traco([(x+.52*s+.07*s*math.cos(k),y+.21*s+.05*s*math.sin(k))for k in[math.pi+i/8*math.pi for i in range(9)]],'#2A1B14',.038,.95,1,.002)
+    pera(x,y,s*.98)
+    for a,b,m,c in((-.36,.10,-.16,ROXO[0]),(.40,.10,-.15,'#CC5C14')):P=torto(curva([(x+a*s,y+(b-.10)*s),(x+a*.62*s,y+m*s),(x+a*.05*s,y+(m-.03)*s)],7),.004);traco(P,c,.085*s,.94,2)
+    traco(torto(reta((x-.10*s,y-.185*s),(x+.10*s,y-.185*s),3),.003),'#F0826E',.055*s,.9,1)
+def abelha(x,y,s=1.,d=1,rastro=None):# d = para que lado voa; sem ferrao
+    if rastro:
+        for i,(u,v)in enumerate(curva(rastro,7)):
+            if i%2==0:traco([(u,v),(u+.012,v+.004)],'#8A7A60',.034,.85,1,.001)
+    for k in(-.04,.12):c=el(x-d*k*s,y+.19*s,.085*s,.14*s,16);pinta(c,'#DCEEF8',.4,.04,.08,.9);traco(c,'#7FA9C4',.034,.88,1,.003)
+    c=el(x,y,.20*s,.135*s,22);pinta(c,'#F6C233',.4,.045,.10,.95)
+    for k in(-.07,.05):traco(reta((x-d*k*s,y+.12*s),(x-d*k*s,y-.12*s),4),'#33261A',.055*s+.01,.94,2,.002)
+    traco(torto(c,.004),'#8A5A12',.042,.9,2);traco(el(x+d*.135*s,y+.025*s,.010,.014,6),'#2A1B14',.034,.96,1,.001)
+    for k in(.10,.17):traco(curva([(x+d*k*s,y+.11*s),(x+d*(k+.03)*s,y+.19*s),(x+d*(k+.07)*s,y+.21*s)],4),'#33261A',.026,.92,1,.002)
+def colmeia(x,y,s=1.):# caixinha de madeira com telhado, em cima de um pe; y = o chao
+    traco(reta((x,y),(x,y+.36*s),4),'#7B4A2A',.10*s,.92,2);forma(ret(x,y+.60*s,.30*s,.24*s),'#8E5A2E','#E0AE6C',.06*max(s,.8),.1,.88,.05);traco(reta((x-.29*s,y+.60*s),(x+.29*s,y+.60*s),5),'#8E5A2E',.035,.85,1)
+    forma([(x-.40*s,y+.84*s),(x+.40*s,y+.84*s),(x,y+1.10*s)],'#A93427','#E0543E',.06*max(s,.8),.2,.9,.05);traco(el(x,y+.46*s,.035*s,.030*s,8),'#33261A',.05*s,.95,2,.002)
+def morros(y=.10,cores=('#7DB05A','#A9CC7E')):# dois morros ao longe
+    for a,b,h,c,m in((-2.45,.70,.62,*cores),(-.30,2.45,.48,*cores)):P=[(a+(b-a)*i/20,y+h*math.sin(i/20*math.pi)**.8)for i in range(21)];pinta(P,m,.35,.075,.13,.62);traco(torto(P,.010),c,.08,.82,2)
+def campo(y=.10):# o pasto daqui ate os morros
+    pinta(ret(0,(y-1.86)/2,2.44,(y+1.86)/2),'#CFE3A6',.08,.10,.14,.50)
+def tufos(P,cor='#5A9E43'):
+    for x,y in P:[traco(reta((x+d*.05,y),(x+d*.10,y+random.uniform(.12,.18)),3),cor,.045,.85,1,.003)for d in(-1,0,1)]
+def bone(x,y,s,cores=BONE,aba='#E9A834',d=1):# enterrado ate as sobrancelhas; d = para onde aponta a aba
+    y+=.085*s;P=[(x+.36*s*math.cos(t),y+.13*s+.31*s*math.sin(t))for t in[i/16*math.pi for i in range(17)]];forma(P,*cores,.075*max(s,.72),.9,.90,.05)
+    traco(torto(curva([(x-d*.05*s,y+.44*s),(x+d*.03*s,y+.30*s),(x+d*.04*s,y+.13*s)],5),.003),cores[0],.034,.85,1)
+    c=curva([(x-d*.10*s,y+.15*s),(x+d*.30*s,y+.17*s),(x+d*.62*s,y+.06*s),(x+d*.60*s,y+.0*s),(x+d*.30*s,y+.06*s),(x-d*.10*s,y+.07*s),(x-d*.10*s,y+.15*s)],5);pinta(c,aba,.2,.04,.09,.96);traco(torto(c,.003),'#B97A12',.045*max(s,.8),.9,2);traco(el(x,y+.45*s,.02*s,.016*s,8),aba,.055*s,.95,1,.002)
+def cracha(x,y,s):# pendurado no pescoco; y = meio da cabeca
+    for d in(-1,1):traco(reta((x+d*.13*s,y-.36*s),(x+.02*s,y-.60*s),5),'#D8452F',.045*max(s,.8),.94,1,.003)
+    forma(ret(x+.02*s,y-.70*s,.095*s,.115*s),'#8A93A0','#FFFFFF',.034,.3,.97,.04);traco(el(x+.02*s,y-.665*s,.022*s,.022*s,8),'#B5714A',.045*s,.92,1,.002);traco(reta((x-.03*s,y-.765*s),(x+.07*s,y-.765*s),3),'#3E4C78',.024,.9,1,.001)
+def passeio(x,y,s,d=1,cores=BONE):cracha(x,y,s);bone(x,y,s,cores,d=d)
+def ela_p(x,y,s,maos=(None,None),d=1):ela(x,y,s,maos);passeio(x,y,s,d)
+def bia_p(x,y,s,maos=(None,None),d=1):bia(x,y,s,maos);passeio(x,y,s,d,('#A93427','#E0543E'))
+def estrada(y=-1.50,b=.27):# asfalto com a faixa no meio
+    pinta(ret(0,y,2.44,b),'#A9AEB8',.05,.075,.14,.78)
+    for d in(-1,1):traco(torto(reta((-2.44,y+d*b),(2.44,y+d*b),40),.008),'#7C828E',.07,.85,2)
+    for i in range(8):x=-2.2+i*.63;traco(torto(reta((x,y),(x+.34,y),4),.003),'#FFFBEA',.075,.95,2)
+def vento(P):# riscos que passam
+    for x,y,k in P:traco(torto(curva([(x,y),(x+.26*k,y+.05),(x+.52*k,y),(x+.60*k,y+.08),(x+.52*k,y+.13),(x+.46*k,y+.08)],6),.004),'#9CC3DE',.045,.80,1)
+def pedido_5_tres():# o onibus e uma barrinha, com duas amoras de roda; na janela do meio, a pera abracada
+    campo(.02);morros(.0);sol(2.0,1.46,.24);nuvem(-1.75,1.48,.7);vento(((-.55,1.62,1.),(.70,1.34,.8)));colmeia(-2.02,.16,.44);colmeia(-1.62,.10,.36);estrada()
+    x0,x1=-1.98,1.86;A_M,A_m='#D08A12','#F7C53A'
+    P=[(x0,-.30),(x1,-.30),(x1,.42),(x1-.16,1.02),(x0+.10,1.02),(x0,.90)];pinta(P,A_m,.12,.06,.13,.95);traco(torto(poli(P),.008),A_M,.09,.9,2)
+    traco(torto(reta((x0+.05,1.10),(x1-.22,1.10),18),.006),'#C8452F',.12,.9,2)
+    for a,b in((-1.80,-1.04),(-.90,.86),(1.02,1.68)):pinta(ret((a+b)/2,.36,(b-a)/2,.50),'#DDF0F8',.4,.05,.13,.97)
+    s=.80;x,y=-1.42,.28
+    for f,u in((ela,-1.42),(bia,1.35)):# so da cintura para cima: o resto a barrinha tapa
+        f(u,.34,.70,(None,None))
+    bone(-1.42,.34,.70);bone(1.35,.34,.70,('#A93427','#E0543E'));abraco(-.02,.26,.86,False)
+    for a,b in((-1.80,-1.04),(-.90,.86),(1.02,1.68)):traco(torto(poli(ret((a+b)/2,.36,(b-a)/2,.50)),.006),A_M,.075,.9,2)
+    barrinha(-.06,-.62,1.96,.38);traco(el(1.80,-.52,.05,.06,10),'#FFF3B8',.09,.97,2,.002);traco(torto(reta((-2.10,-.96),(1.98,-.96),20),.005),'#6B7C8C',.07,.88,2)
+    for u in(-1.22,1.10):amora(u,-1.12,.42,False,False);traco(el(u,-1.12,.06,.06,10),'#EADCEE',.07,.95,2,.002)
+    for k in range(3):traco(reta((-2.16-.02*k,-.52-k*.17),(-2.42,-.52-k*.17),4),'#A9B7C6',.05,.85,1)
+def pedido_5_quatro():# a professora e um palito em pe; atras dela, as amoras de duas em duas, de maos dadas
+    campo(.28);morros(.26);sol(-2.02,1.48,.22);nuvem(.95,1.52,.6);vento(((-1.05,1.50,.9),))
+    P=[(-2.44,-1.62),(-2.44,-.98),(-.6,-.44),(.92,.12),(1.30,.30),(1.44,.30),(1.40,.10),(1.12,-.50),(1.18,-1.20),(1.30,-1.86),(-2.44,-1.86)];pinta(P,'#EAD3A2',.12,.08,.14,.86)
+    traco(torto(curva([(-2.44,-.98),(-.6,-.44),(.92,.12),(1.30,.30)],10),.008),'#C9A46A',.06,.85,2);traco(torto(curva([(1.44,.30),(1.40,.10),(1.12,-.50),(1.18,-1.20),(1.32,-1.86)],10),.008),'#C9A46A',.06,.85,2)
+    c=ret(1.72,.52,.34,.17);pinta(c,'#F7C53A',.2,.05,.11,.95);traco(torto(poli(c),.005),'#D08A12',.05,.9,2);[pinta(ret(u,.58,.055,.06),'#DDF0F8',.2,.04,.07,.95)for u in(1.50,1.67,1.84)];[traco(el(u,.33,.05,.05,10),'#33261A',.05,.92,2,.002)for u in(1.52,1.92)]
+    colmeia(-2.02,-.62,.74);abelha(-1.62,.42,.62,-1,[(-1.50,.46),(-1.20,.62),(-1.05,.44),(-1.22,.34)])
+    x,y=-1.14,-.28;palito(x,y,.21,.96)
+    traco(torto(reta((x-.10,y-.96),(x-.12,y-1.18),3),.003),'#CC5C14',.075,.92,2);traco(torto(reta((x+.10,y-.96),(x+.12,y-1.18),3),.003),'#CC5C14',.075,.92,2)
+    for d in(-1,1):traco(torto(el(x+d*.085,y+.60,.075,.07,14),.003),'#3A3A44',.036,.95,2);traco(el(x+d*.085,y+.60,.012,.016,8),'#2A1B14',.042,.97,1,.001);pinta(el(x+d*.13,y+.46,.045,.035,10),'#F0826E',.3,.04,.055,.85);traco(reta((x+d*.06,y+.96),(x+d*.16,y+1.16),4),'#4F9440',.075,.92,2,.004)
+    traco(reta((x,y+.96),(x,y+1.22),4),'#4F9440',.08,.92,2,.004);traco([(x+.09*math.cos(k),y+.44+.07*math.sin(k))for k in[math.pi*1.05+i/10*math.pi*.9 for i in range(11)]],'#A93427',.046,.94,2,.002)
+    traco(torto(curva([(x-.20,y+.10),(x-.42,y+.22),(x-.60,y+.52)],6),.004),'#CC5C14',.075,.92,2);traco(reta((x-.60,y+.44),(x-.62,y+.98),5),'#7B4A2A',.055,.92,2);forma([(x-.62,y+.98),(x-.96,y+.86),(x-.62,y+.72)],'#A93427','#E0543E',.05,.2,.92,.045)
+    for i,u in enumerate((-.43,.50)):
+        for v in(.18,-.80):
+            for d in(-1,1):traco(torto(reta((u+d*.13,v-.34),(u+d*.14,v-.52),3),.003),ROXO[0],.065,.92,2)
+        amora(u,.18,.40,True);amora(u,-.80,.40,True)
+        traco(torto(curva([(u-.33,.02),(u-.45,-.30),(u-.33,-.62)],6),.004),ROXO[0],.085,.94,2);traco(el(u-.445,-.30,.03,.03,8),'#C58BCB',.06,.95,1,.002)
+    abraco(1.76,-.92,.70);tufos(((-2.2,-.30),(1.95,.02),(2.2,-.36),(-1.72,-.88)));flor(2.24,-1.72,'#E0527A')
+def pedido_5_colunas():# vista de cima, subindo: quatro listras do mesmo tamanho, cenoura, barrinha, cenoura, barrinha
+    campo(-.86);sol(2.02,1.46,.24);nuvem(-2.0,1.50,.6);vento(((.62,1.54,.9),))
+    x,y=-.86,.10;a=.70
+    for d in(-1,1):
+        for u,v,p,q,r in((.98,.50,.62,.30,.42),(.90,-.02,.46,.20,-.20)):
+            c=[(x+d*(u+p*math.cos(t)*math.cos(r)-q*math.sin(t)*math.sin(r)),y+v+p*math.cos(t)*math.sin(r)+q*math.sin(t)*math.cos(r))for t in[i/36*TAU for i in range(38)]];pinta(c,'#DCEEF8',.5,.06,.13,.95);traco(torto(c,.008),'#6FA0C0',.065,.9,2)
+        for k in range(3):o=y+.20-k*.42;traco(torto(curva([(x+d*a,o),(x+d*(a+.16),o-.08),(x+d*(a+.20),o-.24)],5),.004),'#33261A',.06,.92,2)
+    t=y-1.13;c=[(x-a*.72,t+.20),(x+a*.72,t+.20),(x+a*.42,t-.10),(x,t-.24),(x-a*.42,t-.10)];pinta(c,'#6B4425',.2,.05,.12,.92);traco(torto(poli(c),.006),'#33261A',.07,.9,2)
+    v=y+.70
+    for i,h in enumerate((.135,.27,.135,.27)):
+        v-=h;(palito if i%2==0 else barrinha)(x,v,a,h,k=.07);v-=h
+    c=el(x,y+1.08,.46,.40,32);pinta(c,'#F6C233',.4,.055,.13,.95);traco(torto(c,.008),'#33261A',.075,.9,2)
+    for d in(-1,1):
+        traco(el(x+d*.17,y+1.12,.035,.05,10),'#2A1B14',.085,.97,2,.002);traco(el(x+d*.17+.015,y+1.145,.008,.008,6),'#FFFDF4',.030,.98,1,.001);pinta(el(x+d*.31,y+.98,.07,.055,12),'#F0826E',.3,.045,.07,.85)
+        traco(torto(curva([(x+d*.14,y+1.46),(x+d*.22,y+1.62),(x+d*.40,y+1.66)],6),.004),'#33261A',.05,.92,2);traco(el(x+d*.41,y+1.66,.025,.025,8),'#33261A',.075,.95,1,.002)
+    traco([(x+.15*math.cos(k),y+1.0+.10*math.sin(k))for k in[math.pi*1.05+i/12*math.pi*.9 for i in range(13)]],'#A93427',.06,.94,2,.003)
+    abraco(1.52,-.62,.92);flor(.42,-1.52,'#8E63C0');flor(.74,-1.62,'#E0527A');flor(-2.10,-1.58,'#E0527A');flor(-1.72,-1.68,'#F3B22F');abelha(1.30,.70,.62,1,[(.30,.40),(.62,.70),(.92,.56),(1.10,.66)]);tufos(((-.1,-1.58),(2.24,-1.50),(1.16,-1.62)))
+def nota(x,y,s=1.,cor='#3E4C78'):# de musica
+    pinta(el(x,y,.055*s,.042*s,12),cor,.3,.035,.06,.96);traco(reta((x+.05*s,y),(x+.06*s,y+.26*s),4),cor,.040,.94,2,.002);traco(torto(curva([(x+.06*s,y+.26*s),(x+.13*s,y+.20*s),(x+.15*s,y+.12*s)],5),.002),cor,.040,.94,2)
+def tapa_boca(x,y,s):# a pele por cima do sorriso, para desenhar outra boca
+    for g in(.3,1.5):pinta(el(x,y-.12*s,.18*s,.10*s,18),COURO[1],g,.035,.08,.96)
+def canta(x,y,s):# aberta, cantando
+    tapa_boca(x,y,s);c=[(x+.115*s*math.cos(t),y-.085*s+(.155 if math.sin(t)<0 else .012)*s*math.sin(t))for t in[i/28*TAU for i in range(30)]];pinta(c,'#7A1F1A',.4,.03,.06,.97);pinta(el(x,y-.195*s,.055*s,.028*s,10),'#F0826E',.2,.03,.05,.95);traco(c,'#C23A2A',.032*max(s,.8),.93,2,.003)
+def boquinha(x,y,s):# em forma de o
+    tapa_boca(x,y,s);c=el(x,y-.15*s,.045*s,.055*s,14);pinta(c,'#7A1F1A',.4,.03,.055,.97);traco(c,'#C23A2A',.028*max(s,.8),.93,2,.003)
+def dorme(x,y,s):# olhos fechados
+    for d in(-1,1):pinta(el(x+d*.125*s,y+.05*s,.075*s,.075*s,14),COURO[1],.3,.035,.07,.97);traco([(x+d*.125*s+.065*s*math.cos(k),y+.055*s+.045*s*math.sin(k))for k in[math.pi+i/8*math.pi for i in range(9)]],'#2A1B14',.045,.95,2,.002)
+def volta_5_tres():# a volta, com o sol se pondo: ela canta, e a Bia dormiu no ombro dela
+    global COURO
+    for i,c in enumerate(('#F7C9A0','#F9B98C','#F6A48C','#EFA0A8')):
+        for k in range(2):traco(torto(reta((-2.44,1.80-i*.26-k*.13),(2.44,1.80-i*.26-k*.13),30),.012),c,.15,.62,1)
+    pinta(el(-1.70,1.12,.26,.25,22),'#F2852F',.4,.055,.12,.9)
+    x0,x1=-1.42,2.30;A_M,A_m='#D08A12','#F7C53A';P=[(x0,-1.16),(x1,-1.16),(x1,1.18),(x0+.24,1.18),(x0,.72)];pinta(P,A_m,.12,.065,.13,.95);traco(torto(poli(P),.008),A_M,.09,.9,2);traco(torto(reta((x0+.20,1.27),(x1-.05,1.27),18),.006),'#C8452F',.13,.9,2)
+    J=ret(.12,.30,1.12,.66);pinta(J,'#FBE9BE',.3,.055,.13,.97);K=ret(1.80,.30,.36,.66);pinta(K,'#FBE9BE',.3,.055,.13,.97)
+    s=1.16;ela(-.34,.24,s);cracha(-.34,.24,s);bone(-.34,.24,s,d=-1);canta(-.34,.24,s)
+    COURO=['#6E4128','#A5714C'];bia(.56,.02,1.02);COURO=['#6E4128','#A5714C'];dorme(.56,.02,1.02);COURO=[PELE,FUNDO];cracha(.56,.02,1.02);sono(.86,.50,1.05)
+    menino(1.80,.14,.86);canta(1.80,.14,.86)
+    for g in(1.4,.12):pinta(ret(.44,-.79,1.84,.37),A_m,g,.05,.13,.98)
+    pinta(ret(.44,-1.48,1.9,.30),'#FBF4E3',.1,.05,.14,.99);estrada(-1.52,.26);traco(torto(reta((x0,-1.16),(x1,-1.16),20),.005),A_M,.09,.9,2);traco(torto(reta((x0+.04,-.42),(x1-.04,-.42),20),.005),A_M,.08,.9,2);traco(torto(reta((x0+.04,-.80),(x1-.04,-.80),20),.005),'#C8452F',.10,.9,2)
+    for Q in(J,K):traco(torto(poli(Q),.006),A_M,.08,.9,2)
+    traco(el(x0+.08,-.62,.05,.07,10),'#FFF3B8',.10,.97,2,.002)
+    for u in(-.72,1.62):c=el(u,-1.24,.32,.32,28);pinta(c,'#4A4A54',.4,.05,.12,.94);traco(torto(c,.006),'#2A2A30',.07,.92,2);pinta(el(u,-1.24,.13,.13,14),'#D9DEE4',.3,.04,.09,.95)
+    for u,v,k in((-1.20,1.52,1.1),(-.62,1.62,1.),(.10,1.55,1.2),(1.44,1.60,1.)):nota(u,v,k)
+    estrela(2.16,1.62,.10,larg=.035);lancheira()
+def espirra(x,y,s,d):# olhos apertados, boca aberta, e o espirro indo para o lado d
+    pinta(el(x,y-.02*s,.26*s,.21*s,22),COURO[1],.3,.045,.10,.97)
+    for e in(-1,1):traco([(x+e*.19*s,y+.10*s),(x+e*.09*s,y+.05*s),(x+e*.19*s,y+.0*s)],'#2A1B14',.048,.95,2,.002);pinta(el(x+e*.20*s,y-.10*s,.055*s,.045*s,12),'#F0826E',.3,.045,.06,.75)
+    boquinha(x+d*.02*s,y,s)
+    for k in range(5):a=-.10+(k-2)*.24;traco(reta((x+d*(.50+.05*(k%2))*s*math.cos(a),y+(-.12+.50*math.sin(a))*s),(x+d*(.74+.10*(k%2))*s*math.cos(a),y+(-.12+.78*math.sin(a))*s),4),'#6FA9D8',.05,.9,1,.003)
+    for k in range(6):traco(el(x+d*(.86+.14*(k%3))*s,y+(-.34+.13*k)*s,.012,.012,6),'#6FA9D8',.045,.9,1,.001)
+def volta_5_quatro():# o passeio inteiro de maos dadas, menos um segundo
+    campo(.02);morros(.0);sol(2.06,1.48,.22);nuvem(-1.90,1.50,.6)
+    for u,v,s in((-1.50,-.06,.50),(-1.02,.04,.42),(-.62,.10,.36)):colmeia(u,v,s)
+    abelha(-1.80,.86,.5,-1);abelha(-.30,.98,.45,1);grama(-1.44)
+    ela_p(-.02,.06,1.0,((-.44,-.10),(.44,-.42)),-1);espirra(-.02,.06,1.0,-1);bone(-.02,.06,1.0,d=-1)
+    bia_p(1.36,-.02,.96,((.84,-.44),(1.90,-.60)),1)
+    for a in(.6,1.57,2.5):traco(reta((.64+.12*math.cos(a),-.34+.12*math.sin(a)),(.64+.24*math.cos(a),-.34+.24*math.sin(a)),3),'#F0A21F',.045,.92,1,.002)
+    for u,c in((-1.30,'#E0527A'),(-1.02,'#8E63C0'),(2.16,'#E0527A'),(1.92,'#F3B22F')):flor(u,-1.42,c)
+    lancheira()
+def volta_5_colunas():# virou estatua: num pedestal, com a abelha no dedo e um passarinho no bone
+    global COURO
+    campo(-.10);morros(-.12);sol(-2.04,1.48,.22);nuvem(1.80,1.50,.6);colmeia(-1.28,-.16,.48);colmeia(-.86,-.10,.40);grama(-1.46)
+    x,y=.22,.42;s=.86
+    forma([(x-.42,-1.44),(x+.42,-1.44),(x+.36,-1.06),(x-.36,-1.06)],'#7C828E','#C3C8D0',.07,.2,.9,.055);forma(ret(x,-.98,.48,.08),'#7C828E','#D9DDE3',.065,.1,.9,.05);[traco(reta((x-.20+k*.2,-1.34),(x-.16+k*.2,-1.22),3),'#9AA1AC',.035,.85,1,.002)for k in range(3)]
+    ela_p(x,y,s,((x-.46,y-.70),(x+.80,y+.02)),1);traco(reta((x+.80,y+.02),(x+.86,y+.12),3),PELE,.06,.92,2,.002);abelha(x+.92,y+.24,.72,-1)
+    c=el(x-.06,y+.62,.13,.10,16);pinta(c,'#8DBBE6',.4,.04,.09,.95);traco(torto(c,.004),'#3F7FC0',.045,.9,2);c=el(x-.18,y+.72,.075,.07,12);pinta(c,'#8DBBE6',.4,.035,.07,.95);traco(c,'#3F7FC0',.04,.9,1,.003);traco(el(x-.20,y+.735,.008,.010,6),'#2A1B14',.030,.96,1,.001);traco([(x-.25,y+.71),(x-.32,y+.70)],'#F0A21F',.05,.95,1,.001);traco(reta((x+.06,y+.62),(x+.20,y+.68),3),'#3F7FC0',.055,.92,1,.002)
+    bia_p(1.78,-.16,.80,((1.62,-.30),(1.94,-.30)),-1);COURO=['#6E4128','#A5714C'];boquinha(1.78,-.16,.80);COURO=[PELE,FUNDO]
+    for u,v in((-.52,.92),(-.60,.60),(1.36,1.10)):estrela(u,v,.075,larg=.03)
+    for u,c in((-1.36,'#E0527A'),(1.08,'#8E63C0'),(2.24,'#F3B22F')):flor(u,-1.44,c)
+    lancheira()
+def moca(x,y,s):# a moca das abelhas: chapeu de tela e roupa branca
+    corpo(x,y,s,'#9AA1AC','#FBFBF6',.44);braco(x,y,s,-1,(x-.42*s,y-.62*s));braco(x,y,s,1,(x+.46*s,y-.30*s));rosto(x,y,s);c=el(x,y-.04*s,.40*s,.42*s,26);traco(torto(c,.004),'#8A93A0',.04,.75,1)
+    for k in(-.2,0,.2):traco(reta((x+k*s,y+.26*s),(x+k*1.1*s,y-.40*s),5),'#B7BEC8',.022,.6,1,.002)
+    traco(torto(reta((x-.52*s,y+.24*s),(x+.52*s,y+.24*s),9),.004),'#C98F45',.12*s,.92,2);forma([(x-.26*s,y+.28*s),(x+.26*s,y+.28*s),(x+.20*s,y+.52*s),(x-.20*s,y+.52*s)],'#C98F45','#EBCB8C',.05,.2,.9,.045)
+def vidro(x,y,s=1.,cheio=True):# de mel, com a tampa amarela; y = o fundo
+    P=[(x-.20*s,y),(x+.20*s,y),(x+.23*s,y+.10*s),(x+.23*s,y+.34*s),(x+.16*s,y+.42*s),(x-.16*s,y+.42*s),(x-.23*s,y+.34*s),(x-.23*s,y+.10*s)];pinta(P,'#F0981F',.4,.045,.11,.95);traco(torto(poli(P,4),.004),'#B96A0C',.055,.9,2);traco(reta((x-.12*s,y+.12*s),(x-.12*s,y+.30*s),3),'#FCD98A',.05,.92,1,.002);forma(ret(x,y+.48*s,.21*s,.06*s),'#B98A12','#F6D046',.05,.1,.95,.04)
+def tudo_5():# a mae de asas e listras, entregando a lancheira; ao longe, a moca e as caixinhas
+    campo(.0);morros(-.02);sol(2.04,1.48,.22);x,y,s=-.98,.22,1.14
+    colmeia(1.74,.0,.50);colmeia(2.20,-.06,.42);moca(1.22,.62,.40);abelha(1.96,.92,.42,1);abelha(1.52,1.14,.36,-1);grama(-1.50)
+    for d in(-1,1):
+        for u,v,p,q,r in((.74,-.10,.56,.30,.50),(.70,-.56,.42,.22,-.12)):
+            c=[(x+d*(u+p*math.cos(t)*math.cos(r)-q*math.sin(t)*math.sin(r)),y+v+p*math.cos(t)*math.sin(r)+q*math.sin(t)*math.cos(r))for t in[i/36*TAU for i in range(38)]];pinta(c,'#DCEEF8',.5,.06,.13,.95);traco(torto(c,.008),'#6FA0C0',.06,.9,2)
+    cabelao(x,y,s);corpo(x,y,s,'#8A5A12','#F6C233',.56);L_=lambda k:.24+(k-.62)/.54*.32
+    for k in(.72,.90,1.08):w=L_(k)*s-.04;traco(torto(reta((x-w,y-k*s),(x+w,y-k*s),9),.004),'#33261A',.095,.92,2)
+    braco(x,y,s,-1,(x-.62,y-.86));braco(x,y,s,1,(.12,-.62));rosto(x,y,s,True);franja(x,y,s)
+    for d in(-1,1):traco(el(x+d*.345*s,y-.13*s,.02*s,.02*s,8),'#F0B21F',.075*s,.97,2,.003);traco(torto(curva([(x+d*.10*s,y+.40*s),(x+d*.16*s,y+.60*s),(x+d*.32*s,y+.66*s)],6),.004),'#33261A',.05,.93,2);traco(el(x+d*.33*s,y+.66*s,.028,.028,8),'#33261A',.08,.95,1,.002)
+    V='#23786E';forma(ret(.44,-.78,.36,.22),V,'#5DBBAA',.075,.1,.9);[traco(reta((u,-.90),(u,-1.0),3),'#E2503A',.09,.95,2,.003)for u in(.28,.60)];traco(torto(reta((.09,-.72),(.79,-.72),8),.004),V,.055,.9,2);vidro(.44,-.55,.86)
+    ela_p(1.62,-.36,.86,((.86,-.66),(2.12,.0)),-1);coracao(.44,.42,.19)
+    for u,c in((-2.22,'#E0527A'),(-1.86,'#8E63C0'),(.98,'#F3B22F'),(2.30,'#E0527A')):flor(u,-1.48,c)
 def miudezas():# estrela que ainda falta, a lapis, e o icone do botao da geladeira
     n=160;s=cairo.ImageSurface(cairo.FORMAT_ARGB32,n,n);c=cairo.Context(s);c.set_line_cap(1);c.set_line_join(1)
     for v in range(3):
@@ -550,7 +743,7 @@ def miudezas():# estrela que ainda falta, a lapis, e o icone do botao da geladei
     caixa(21,7,54,82,11);c.set_source_rgb(1,.985,.93);c.fill_preserve();c.set_source_rgb(.29,.17,.09);c.set_line_width(5.5);c.stroke();c.move_to(30,26);c.line_to(30,44);c.set_line_width(5.5);c.stroke()
     c.save();c.translate(52,40);c.rotate(-.12);c.rectangle(-14,-11,28,22);c.set_source_rgb(.99,.86,.46);c.fill_preserve();c.set_line_width(3.2);c.set_source_rgb(.29,.17,.09);c.stroke();c.restore()
     c.set_source_rgb(.86,.30,.24);c.move_to(52,46);c.curve_to(40,37,46,29,52,35);c.curve_to(58,29,64,37,52,46);c.fill();c.arc(51,26,4,0,TAU);c.set_source_rgb(.18,.56,.52);c.fill();c.move_to(30,89);c.line_to(30,92);c.move_to(66,89);c.line_to(66,92);c.set_source_rgb(.29,.17,.09);c.set_line_width(5.5);c.stroke();s.write_to_png(A+'/icone_geladeira.png')
-TODOS=[pedido_tres,pedido_quatro,pedido_colunas,volta_tres,volta_quatro,volta_colunas,tudo,pedido_2_tres,pedido_2_quatro,pedido_2_colunas,volta_2_tres,volta_2_quatro,volta_2_colunas,tudo_2,pedido_3_tres,pedido_3_quatro,pedido_3_colunas,volta_3_tres,volta_3_quatro,volta_3_colunas,tudo_3,pedido_4_tres,pedido_4_quatro,pedido_4_colunas,volta_4_tres,volta_4_quatro,volta_4_colunas,tudo_4,miudezas]
+TODOS=[pedido_tres,pedido_quatro,pedido_colunas,volta_tres,volta_quatro,volta_colunas,tudo,pedido_2_tres,pedido_2_quatro,pedido_2_colunas,volta_2_tres,volta_2_quatro,volta_2_colunas,tudo_2,pedido_3_tres,pedido_3_quatro,pedido_3_colunas,volta_3_tres,volta_3_quatro,volta_3_colunas,tudo_3,pedido_4_tres,pedido_4_quatro,pedido_4_colunas,volta_4_tres,volta_4_quatro,volta_4_colunas,tudo_4,pedido_5_tres,pedido_5_quatro,pedido_5_colunas,volta_5_tres,volta_5_quatro,volta_5_colunas,tudo_5,miudezas]
 def faz(n):
     comeca(n);globals()[n]()
     if n=='miudezas':return n
