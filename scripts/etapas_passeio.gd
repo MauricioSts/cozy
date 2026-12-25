@@ -512,17 +512,17 @@ func maracuja() -> void:
 			var x := await pega(l)
 			j.fis.tira(x); j.brinq.erase(x)
 			var em := [false, 0.0]
+			var y := _giro_de_pe(x)
 			await leva(x, 1.9, func(dt: float) -> bool:
 				var q := m.plano(1.4)
 				em[0] = Vector2(q.x - pe.position.x, q.z - pe.position.z).length() < 1.7
 				em[1] = lerpf(em[1], 1.0 if em[0] else 0.0, 1.0 - exp(-dt * 11.0))
-				x.rotation.x = 2.7 * em[1] # tomba a face para baixo
+				tomba(x, y, 2.7 * em[1]) # a face para baixo
 				if em[0]: ima(x, pe.position + Vector3(0, 1.75, 0), 1.0 - exp(-dt * 18.0))
 				return em[0])
 			if em[0]: n = x
 			else:
-				anda_giro(x, Vector3(0, x.rotation.y, 0), 0.2)
-				arco(x, x.get_meta("casa"), 0.4, null, 0.5)
+				arco(x, x.get_meta("casa"), 0.4, Vector3(0, y, 0), 0.5)
 				await espera(0.42); j.fis.poe(x, "mole", 0.6); j.brinq.append(x)
 		await _cai_polpa(n, pe, polpa)
 		if polpa == null: polpa = pe.get_node("polpa")

@@ -78,7 +78,7 @@ func fim_quadro() -> void:
 	gira = 0; desfaz = false
 var _dedo := false
 func forca(p: Vector2, b: bool) -> void: ## o robo. Em "clicar para pegar e soltar" ele tambem clica duas vezes
-	pos = p
+	pos = p.clamp(Vector2.ZERO, cam.get_viewport().get_visible_rect().size) # como a de gente, a mao dele nao sai da tela
 	if not Salvo.op("clicar"): _p = b
 	elif b != _dedo and (b or _p): _aciona(true)
 	_dedo = b

@@ -145,6 +145,9 @@ func poe(nome: String, p: Vector3, ry := 0.0, pai: Node3D = null) -> MeshInstanc
 	(pai if pai else j).add_child(o)
 	o.position = p; o.rotation.y = ry
 	return o
+func _na_tela(n: Node3D) -> bool: ## o meio dele esta onde a mao alcanca com folga?
+	var q := j.na_tela(meio_de(n)) / j.get_viewport().get_visible_rect().size
+	return q.x > 0.03 and q.x < 0.97 and q.y > 0.04 and q.y < 0.96
 func meio_de(n: Node3D) -> Vector3: return n.global_transform * Pecas.limites(n).get_center()
 func espera(s: float) -> void: await j.get_tree().create_timer(s).timeout
 func anda(n: Node3D, p: Vector3, s := 0.35, r: Variant = null) -> Tween:
@@ -1812,6 +1815,11 @@ func guarda(n: Node3D, qual: String) -> void:
 	await espera(0.40)
 	Som.toca_em("mochila", j.lado(fim), 1.0); m.treme(0.4, 0.08)
 	j.quica(j.mochila, 0.03)
+## vira a peca de frente para tras sem mexer no giro dela em pe. Passando de um quarto de volta, rotation.x sozinho pisca: a cada quadro o motor le o mesmo giro de outro jeito
+func tomba(n: Node3D, y: float, a: float) -> void: n.basis = (Basis(Vector3.UP, y) * Basis(Vector3.RIGHT, a)).scaled_local(n.scale)
+func _giro_de_pe(n: Node3D) -> float: ## para onde aponta a peca, mesmo pega no ar e ainda tombada
+	var f := n.global_basis.x
+	return atan2(-f.z, f.x)
 func anda_giro(n: Node3D, r: Vector3, s: float) -> void:
 	var q0 := n.quaternion
 	var q1 := Quaternion.from_euler(r)
@@ -2061,6 +2069,7 @@ func lancheira_volta() -> void:
 func achou() -> void: pass ## o que mais veio na lancheira, alem do cartao e das sobras
 # ---------------------------------------------------------------- 11. lavar
 var esp: Node3D
+const CASA_ESPONJA := Vector3(-43.4, 0, 2.0)
 var bolhas: Bolhas
 var pia: Pia
 func lavar() -> void:
@@ -2081,7 +2090,7 @@ func lavar() -> void:
 	leva_tigela(Vector3(-10.6, 0, -4.9), 0.8)
 	esp = Node3D.new(); j.add_child(esp)
 	bolhas = Bolhas.new(); j.add_child(bolhas)
-	esp.add_child(Pecas.criar("esponja")); esp.position = Vector3(-43.4, 0, 2.0)
+	esp.add_child(Pecas.criar("esponja")); esp.position = CASA_ESPONJA
 	var esb := espuma(46, 0.62)
 	esb.name = "sabao"; esb.position.y = 0.66; esb.scale = Vector3.ZERO; esp.add_child(esb)
 	var det := poe("detergente", Vector3(-43.6, 0, -2.0))
@@ -2136,7 +2145,7 @@ func lavar() -> void:
 		await espera(0.25 + i * 0.14)
 		pia.paredes.solta_pingo(pia.ponta + Vector3(0, -0.1, 0), 0.10 - i * 0.02)
 	await espera(0.4)
-	arco(esp, Vector3(-43.4, 0, 2.0), 0.5)
+	arco(esp, CASA_ESPONJA, 0.5)
 func lavadas() -> Array: return [j.base, j.tampa_m] + ([pote.get_child(0)] if pote else []) ## as pecas que vao para a pia
 func ensaboa(det: Node3D) -> void: ## o detergente na esponja, uma vez so
 	var esb: Node3D = esp.get_node("sabao")
@@ -2203,6 +2212,7 @@ func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, po := {}) -> v
 		var alvo := me.global_transform * ma.maior(canal)
 		j.guia = {"no": esp, "de": meio_de(esp), "para": Vector3(alvo.x, topo, alvo.z), "esfrega": true}
 		await pega([esp], 0.3)
+		if esp.has_meta("tw"): (esp.get_meta("tw") as Tween).kill() # pega no ar, a caminho de casa
 		Som.toca("espuma", 0.8)
 		var dif := esp.global_position - m.plano(topo); dif.y = 0
 		var vy := 0.0
@@ -2249,12 +2259,13 @@ func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, po := {}) -> v
 					s.set_shader_parameter("mostra", (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.006)) if ma.soma(canal) < (total if canal == 0 else casca) * 0.25 else 0.0)
 		Som.laco("esfrega", 0.0)
 		esp.scale = Vector3.ONE
+		if canal >= 0 and not _na_tela(esp): arco(esp, CASA_ESPONJA, 0.45, Vector3.ZERO) # largada na beira, some aos poucos para fora: volta para o lugar dela
 	s.set_shader_parameter("mostra", 0.0)
 	j.guia = {}
 	Som.toca("espuma", 1.0)
 	for i in 9: ma.desvanece(0, 0.7); ma.desvanece(3, 0.7); ma.manda(); await quadro
 	ma.tudo(0, 0.0); ma.tudo(3, 0.0); ma.manda()
-	arco(esp, Vector3(-43.4, 0, 2.0), 0.5, Vector3.ZERO) # por cima da borda da pia
+	arco(esp, CASA_ESPONJA, 0.5, Vector3.ZERO) # por cima da borda da pia
 	while m.segura: await quadro
 	j.hud.mostra("ENXAGUA")
 	total = maxf(ma.soma(1), 1.0)

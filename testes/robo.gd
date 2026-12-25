@@ -489,6 +489,9 @@ func _roda() -> void:
 		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas, " dica=", j.hud._chave, " de=", (g.de as Vector3).snappedf(0.1), " tela=", j.na_tela(g.de).round() if g.has("de") else Vector2.ZERO, " de ", get_viewport().get_visible_rect().size, " vista=", j.vista, " anda=", j.camera_anda(), " mao=", j.mao.segura)
 		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1, " guia ", g); _pecas(); get_tree().quit(1); return
 		if j.arg.has("desajeitado") and j.hud.desfaz.visible and randf() < 0.12: j.etapas.pediu_desfazer = true; continue # cola a banana de volta
+		if j.arg.has("beira") and g.get("no") is Node3D and is_instance_valid(g.no):
+			var qual_ := "%s %d %s" % [g.no, j.etapa, j.hud._chave]
+			if not _beiras.has(qual_): _beiras[qual_] = true; await _beira(g.no); tentativas = 0; ult = {}; continue
 		if j.arg.has("desajeitado") and randf() < 0.35: # agarra qualquer coisa da tela e larga em qualquer lugar
 			var tela := get_viewport().get_visible_rect().size
 			var la := Vector2(randf_range(0.05, 0.95), randf_range(0.12, 0.95)) * tela
@@ -530,6 +533,28 @@ func _roda() -> void:
 			s += await q() * minf(v, 1.0); nq += 1
 		j.mao.forca(j.mao.pos, false)
 		await q()
+var _beiras := {}
+func _beira(n: Node3D) -> void: ## --beira: antes de cada gesto, pega o objeto pela beirada e o larga na borda da tela, varias vezes. Ninguem pode parar onde a mao nao alcanca
+	for k in 5:
+		if not is_instance_valid(n) or not n.is_inside_tree(): return
+		var t := get_viewport().get_visible_rect().size
+		var l := Pecas.limites(n)
+		var r := Rect2(j.na_tela(n.global_transform * l.get_endpoint(0)), Vector2.ZERO)
+		for i in range(1, 8): r = r.expand(j.na_tela(n.global_transform * l.get_endpoint(i)))
+		var a := r.intersection(Rect2(Vector2.ZERO, t))
+		if a.size.x < 6.0 or a.size.y < 6.0: return
+		var c := a.get_center()
+		var d := [c.x, t.x - c.x, c.y, t.y - c.y]
+		var i: int = d.find(d.min())
+		var de: Vector2 = [Vector2(a.end.x - 4, c.y), Vector2(a.position.x + 4, c.y), Vector2(c.x, a.end.y - 4), Vector2(c.x, a.position.y + 4)][i]
+		var para: Vector2 = [Vector2(0, de.y), Vector2(t.x, de.y), Vector2(de.x, 0), Vector2(de.x, t.y)][i]
+		await move(func() -> Vector2: return de, 0.10, false)
+		j.mao.forca(de, false); await q()
+		j.mao.forca(de, true); await q(); await q()
+		await move(func() -> Vector2: return para, 0.08, true)
+		j.mao.forca(para, false)
+		for x in 24: await q()
+	if is_instance_valid(n) and n.is_inside_tree() and j.arg.has("diz"): print("ROBO beira ", n.name, " em ", j.na_tela(j.etapas.meio_de(n)).round())
 func _pecas() -> void: ## onde esta cada alimento, para entender um robo preso
 	for d: Dictionary in j.etapas.pecas: print("  peca ", d.tipo, " ", d.id, " posta=", d.posta, " c=", d.get("c", -1), " pos=", d.get("pos"), " rot=", d.rot, " base=", d.get("base"), " fatia=", d.get("ini"), "-", d.get("fim"), " em ", (d.no as Node3D).global_position.snappedf(0.1), " modo=", j.fis.c[d.no].modo if j.fis.tem(d.no) else -1)
 var _dito := ""
