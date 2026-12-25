@@ -3,7 +3,7 @@ class_name Cartoes extends Node3D
 ## o jeito de que ela gosta, e uma resposta, onde ela cola as estrelas. O ultimo cartao so vem com todas elas.
 const Z := -6.735 ## face da porta
 const FOLHA := Vector2(5.0, 3.8)
-const VISTA := [Vector3(-13.3, 9.9, 6.0), Vector3(-13.3, 9.55, -8.0), 40.0]
+const VISTA := [Vector3(-13.3, 9.5, 6.0), Vector3(-13.3, 9.15, -8.0), 40.0]
 const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima
 	"pedido_tres": [Vector2(-15.9, 12.15), 0.045, 0.50, "ad_caju"],
 	"pedido_quatro": [Vector2(-13.25, 12.30), -0.030, 0.50, "ad_peixe"],
@@ -13,7 +13,7 @@ const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima
 	"volta_colunas": [Vector2(-10.65, 9.68), -0.020, 0.50, "ad_flor"],
 	"tudo": [Vector2(-12.05, 6.90), 0.030, 0.66, "ad_coracao"]}
 const PILHA := [Vector2(-10.15, 7.35), 0.31] ## os cartoes dos outros dias, um sobre o outro num ima so
-const MAO := [Vector2(-12.95, 4.62), -0.07, 0.42] ## embaixo de tudo, a mao de papel aberta: desde o dia da festa
+const MAO := [Vector2(-10.15, 5.35), 0.05, 0.46] ## embaixo da pilha, a mao de papel aberta: desde o dia da festa
 const VAGA := [-0.75, 0.35, 1.45] ## onde ficam as tres estrelas, no pe da folha
 var j: Jogo
 var no := {} ## nome -> folha. O nome leva o dia: pedido_tres no primeiro, pedido_2_tres no segundo
@@ -114,7 +114,8 @@ func _casa_da_mao() -> Transform3D: return Transform3D(Basis(Vector3.BACK, MAO[1
 func _ima_da_mao(ma: MaoDePapel) -> void:
 	var i := Pecas.placa(load("res://arte/bottom_b.png"), Vector2(0.46, 0.46))
 	add_child(i)
-	i.rotation.x = PI / 2; i.position = Vector3(MAO[0].x, MAO[0].y - 0.62 * (MAO[2] as float), Z + 0.09)
+	var p: Vector2 = MAO[0] + (Vector2(0.40, 1.74) * (MAO[2] as float)).rotated(MAO[1]) # na ponta do dedo do meio: a palma tem o endereco
+	i.rotation.x = PI / 2; i.position = Vector3(p.x, p.y, Z + 0.09)
 	i.set_meta("som", "iman"); i.set_meta("lembra", "L_IMA")
 	ma.set_meta("som", "papel"); ma.set_meta("lembra", "L_MAO_ABERTA" if int(Salvo.dados.mao) == 1 else "L_MAO_BORRADA"); ma.set_meta("parado", true)
 	j.brinq.append(i); j.brinq.append(ma)

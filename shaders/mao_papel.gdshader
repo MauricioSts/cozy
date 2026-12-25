@@ -5,7 +5,7 @@ render_mode cull_disabled;
 uniform float amassada = 0.0;
 varying vec2 q;
 float ruga(vec2 p) { return abs(n(p * 2.3 + 3.0) - 0.5) + 0.6 * abs(n(p * 5.1 + 9.0) - 0.5); }
-void vertex() { q = UV; VERTEX.y += amassada * 0.10 * (ruga(q) - 0.25); }
+void vertex() { q = UV; float a = ruga(q) - 0.25; VERTEX.y += amassada * a * (a > 0.0 ? 0.02 : 0.10); } // amassa para baixo: um calombo alto cobria a letra da palma
 void fragment() {
 	vec3 c = OUTPUT_IS_SRGB ? vec3(0.95, 0.94, 0.90) : vec3(0.80, 0.78, 0.71);
 	float f = fbm(q * vec2(9.0, 26.0)) * 0.6 + n(q * 46.0) * 0.4;

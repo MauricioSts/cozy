@@ -161,7 +161,7 @@ func _bancada() -> void:
 	if Salvo.dados.get("fada", false) and int(j.fase.id) != 4: # a moeda da fada, colada na geladeira com fita: ela nao quis gastar
 		var mo := Node3D.new()
 		add_child(mo)
-		mo.position = Vector3(-10.1, 5.74, Cartoes.Z + 0.03); mo.rotation = Vector3(PI / 2, 0, 0.12) # embaixo da pilha de desenhos, longe do puxador
+		mo.position = Vector3(-12.1, 5.06, Cartoes.Z + 0.03); mo.rotation = Vector3(PI / 2, 0, 0.12) # embaixo do cartao grande: o canto da direita e da mao de papel
 		mo.add_child(Pecas.criar("moeda"))
 		var ft := Papelaria.folha(Vector2(1.15, 0.34), null, {"cor": Color(0.97, 0.93, 0.78), "pontas": Vector4(0.02, 0.0, 0.03, 0.01), "brilho": 0.5}, 0.01)
 		ft.position = Vector3(0.02, 0.09, -0.30); ft.rotation.y = -0.16 # segura pela beirada de cima, e deixa ver o rosto da moeda

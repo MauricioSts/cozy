@@ -158,17 +158,26 @@ func escreve(borrada: bool) -> void: ## na palma, com outra caneta e outra letra
 	carta.position = Vector3(0.0, 0.020, 0.21); carta.set_meta("sem_corpo", true)
 	carta.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(carta); move_child(carta, 1)
-static func _borra(im: Image, r: Rect2, cor: Color) -> void: ## a tinta desceu com o suor: uma mancha, e nenhum numero
-	var a := im.get_region(Rect2i(r))
+const FOLHA := Color(0.943, 0.936, 0.910) ## o tom do papel, visto pelo material da letra
+static func _borra(im: Image, r: Rect2, cor: Color) -> void: ## o suor desmanchou a tinta: uma mancha seca, mais escura na beira, e nenhum numero
 	im.fill_rect(Rect2i(r), Color(cor, 0.0))
-	var g := RandomNumberGenerator.new()
-	g.seed = 27
-	for k in 46:
-		var p := r.position + Vector2(g.randf_range(0.18, 0.82), g.randf_range(0.12, 0.9)) * r.size
-		var q := g.randf_range(7.0, 20.0)
-		var pt := Letra._ponta(q, Color(cor, g.randf_range(0.05, 0.15)))
-		im.blend_rect(pt, Rect2i(Vector2i.ZERO, pt.get_size()), Vector2i(p - Vector2(pt.get_size()) * 0.5))
-	for y in range(0, a.get_height(), 1): # e um resto de risco, puxado de lado
-		for x in range(0, a.get_width(), 1): a.set_pixel(x, y, Color(cor, a.get_pixel(x, y).a * 0.16))
-	for d: Vector2i in [Vector2i(0, 0), Vector2i(7, 3), Vector2i(14, 5), Vector2i(20, 9)]: im.blend_rect(a, Rect2i(Vector2i.ZERO, a.get_size()), Vector2i(r.position) + d)
+	var g := FastNoiseLite.new()
+	g.seed = 27; g.frequency = 0.042; g.fractal_octaves = 3
+	var c := r.get_center()
+	var m := r.size * Vector2(0.60, 0.52)
+	var o := Vector2i(c - m * 1.45)
+	var t := Vector2i(m * 1.45) # metade do tamanho: o dobro depois, sem pesar no quadro em que ela aparece
+	var a := Image.create_empty(t.x, t.y, false, Image.FORMAT_RGBA8)
+	for y in t.y:
+		for x in t.x:
+			var q := (Vector2(o) + Vector2(x, y) * 2.0 - c) / m
+			var n := g.get_noise_2d(x, y)
+			var d := q.length() + n * 0.62
+			if d > 1.0: a.set_pixel(x, y, Color(FOLHA, 0.0)); continue
+			var k := 0.15 + 0.30 * smoothstep(0.78, 0.99, d) + 0.24 * smoothstep(0.62, 0.0, (q - Vector2(-0.22, 0.10)).length() - n * 0.8)
+			a.set_pixel(x, y, Color(FOLHA.lerp(cor, k), 1.0))
+	a.resize(t.x * 2, t.y * 2, Image.INTERPOLATE_BILINEAR)
+	var limpo := im.get_region(Rect2i(o, a.get_size())) # as outras linhas ficam por cima da mancha
+	im.blend_rect(a, Rect2i(Vector2i.ZERO, a.get_size()), o)
+	im.blend_rect(limpo, Rect2i(Vector2i.ZERO, limpo.get_size()), o)
 func formas() -> Array: return [[Jogo._cx(2.22, 0.34, 1.72), Transform3D(Basis.IDENTITY, Vector3(0.02, 0.18, 0))]]

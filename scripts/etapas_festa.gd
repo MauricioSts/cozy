@@ -142,9 +142,17 @@ func _poe_quentao() -> void:
 	_sopa = {"nivel": 0.84, "gira": 0.0, "ang": 0.0, "pronto": 0.0, "boia": []}
 	_caldo(0.0)
 func _concha_dentro() -> Transform3D: return Transform3D(Basis(Vector3.UP, -0.5) * Basis(Vector3.RIGHT, -0.52), _na_boca(0) + Vector3(0.10, 0.12, 0.28)) ## esquecida na panela, com o cabo na beirada
+var _vidro: ShaderMaterial ## a parede da garrafinha
 func _cor_da_uva(g: Node3D) -> Node3D:
-	((g.get_node("agua") as Agua).material_override as ShaderMaterial).set_shader_parameter("cor", QUENTAO)
+	var ag := g.get_node("agua") as Agua
+	(ag.material_override as ShaderMaterial).set_shader_parameter("cor", Color(0.31, 0.006, 0.095, 0.97) if Jogo.rico() else Color(0.30, 0.012, 0.095, 0.97)) # o tom do computador (AgX) lava o vinho
+	for v: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+		var s := v.material_override as ShaderMaterial
+		if s and s.shader.resource_path.ends_with("/vidro.gdshader"): _vidro = s
+	_tinge_vidro(clampf(ag.nivel, 0.0, 1.0))
 	return g
+func _tinge_vidro(x: float) -> void: ## com cor la dentro, a parede de vidro nao pode embacar
+	_vidro.set_shader_parameter("limpo", x); _vidro.set_shader_parameter("cor", Color(0.72, 0.90, 0.92).lerp(Color(0.82, 0.56, 0.66), x))
 func prontas() -> void: ## o que ja esta pronto: a pamonha na palha, as fisalis de lanterninha e a mao dela
 	var p := poe("pamonha", PAMONHA)
 	p.set_meta("lembra", "L_PAMONHA")
@@ -729,6 +737,7 @@ func _corre_fio(fio: MeshInstance3D, fs: ShaderMaterial, co: Node3D, boca: Vecto
 	var corre: bool = e.cabeca >= 1.0 and e.cauda < 1.0
 	fio.visible = e.cabeca > 0.0 and e.cauda < 1.0
 	ag.nivel = 1.55 * float(e.foi); ag.agita = maxf(ag.agita, 0.7 if corre else 0.0)
+	_tinge_vidro(clampf(ag.nivel, 0.0, 1.0))
 	Som.laco("coco", 0.9 if corre else 0.0, e.foi)
 	if fio.visible:
 		var fim_ := Vector3(boca.x, garrafa.position.y + maxf(0.12, ag.nivel), boca.z)
@@ -998,9 +1007,10 @@ func achou() -> void: ## a mao de papel volta: amarrada, se teve lugar; amassada
 	j.vai("abrir", 1.1)
 	if not _foi_dentro: # ela pousa o que trazia na mao
 		mao_volta = MaoDePapel.new(true, 1.0)
-		mao_volta.escreve(true)
-		j.add_child(mao_volta)
 		mao_volta.name = "mao_volta"; mao_volta.position = MAO_FORA + Vector3(9.0, 3.0, 1.0); mao_volta.set_meta("sem_corpo", true)
+		j.add_child(mao_volta)
+		await quadro
+		mao_volta.escreve(true)
 		await espera(0.5)
 		Som.toca("passos", 0.5)
 		arco(mao_volta, Vector3(5.4, 0, 1.2), 0.8, Vector3(0, -0.3, 0), 1.0)
