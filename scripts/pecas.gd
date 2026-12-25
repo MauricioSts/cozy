@@ -20,7 +20,9 @@ const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.2
 	"morango0": Color(0.30, 0.03, 0.02), "morango1": Color(0.30, 0.03, 0.02), "morango2": Color(0.30, 0.03, 0.02), "cabinho": Color(0.24, 0.16, 0.05), "laranja_meia": Color(0.40, 0.18, 0.02), "laranja_vazia": Color(0.34, 0.18, 0.05),
 	"broto1": Color(0.22, 0.34, 0.06), "broto2": Color(0.22, 0.34, 0.06), "broto3": Color(0.18, 0.30, 0.05), "algodao": Color(0.20, 0.20, 0.19), "elastico": Color(0.20, 0.06, 0.04), "elasticos": Color(0.22, 0.10, 0.04),
 	"pao_rasgo": Color(0.36, 0.27, 0.10), "massa": Color(0.34, 0.28, 0.14), "abobora0": Color(0.42, 0.18, 0.02), "abobora1": Color(0.42, 0.18, 0.02), "abobora2": Color(0.42, 0.18, 0.02), "grao_milho": Color(0.38, 0.26, 0.03), "sabugo": Color(0.26, 0.20, 0.08),
-	"kiwi_meia": Color(0.16, 0.28, 0.03), "kiwi_casca": Color(0.14, 0.24, 0.03), "queijo_branco": Color(0.28, 0.26, 0.20), "queijo_mordido": Color(0.28, 0.26, 0.20), "saquinho": Color(0.24, 0.19, 0.09), "luvas": Color(0.05, 0.06, 0.07)}
+	"kiwi_meia": Color(0.16, 0.28, 0.03), "kiwi_casca": Color(0.14, 0.24, 0.03), "queijo_branco": Color(0.28, 0.26, 0.20), "queijo_mordido": Color(0.28, 0.26, 0.20), "saquinho": Color(0.24, 0.19, 0.09), "luvas": Color(0.05, 0.06, 0.07),
+	"amora": Color(0.16, 0.02, 0.10), "pera_miolo": Color(0.26, 0.23, 0.10), "cenoura_mordida": Color(0.42, 0.17, 0.02), "palito_cenoura0": Color(0.42, 0.17, 0.02), "palito_cenoura1": Color(0.42, 0.17, 0.02),
+	"maracuja_meia": Color(0.36, 0.24, 0.03), "maracuja_vazio": Color(0.30, 0.24, 0.08), "maracuja_polpa": Color(0.46, 0.24, 0.01), "maracuja_sementes": Color(0.22, 0.10, 0.01)}
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
@@ -55,14 +57,16 @@ static func criar(nome: String) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = nome
 	m.mesh = malha(nome)
-	if nome in ["garrafa", "vidro_geleia"]:
-		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/%s_normal.webp" % nome), "altura": 2.35 if nome == "garrafa" else 1.62, "limpo": 0.0 if nome == "garrafa" else 1.0})
+	if nome in ["garrafa", "vidro_geleia", "vidro_mel"]:
+		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/%s_normal.webp" % nome), "altura": {"garrafa": 2.35, "vidro_geleia": 1.62, "vidro_mel": 0.86}[nome], "limpo": 0.0 if nome == "garrafa" else 1.0})
 		m.material_override.render_priority = 2
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif nome.begins_with("maca"): # cada montinho murcha por sua conta
 		m.material_override = Liquido.mat("maca", {"t_cor": load("res://arte/%s_cor.webp" % nome), "t_normal": load("res://arte/%s_normal.webp" % nome), "t_orm": load("res://arte/%s_orm.webp" % nome), "murcha": 0.0})
 	elif nome == "ovo_meia": # cada metade se gela ou sua por sua conta
 		m.material_override = Liquido.mat("ovo", {"t_cor": load("res://arte/%s_cor.webp" % nome), "t_normal": load("res://arte/%s_normal.webp" % nome), "t_orm": load("res://arte/%s_orm.webp" % nome), "frio": 0.0, "suor": 0.0})
+	elif nome == "pera": # cada uma se machuca por sua conta
+		m.material_override = Liquido.mat("pera", {"t_cor": load("res://arte/pera_cor.webp"), "t_normal": load("res://arte/pera_normal.webp"), "t_orm": load("res://arte/pera_orm.webp"), "machuca": 0.0})
 	else: m.material_override = material(nome)
 	if nome == "alface_meia": m.set_meta("aabb", AABB(Vector3(-0.90, 0, -1.14), Vector3(1.76, 0.12, 2.28))) # o babado e mole: passa por cima dos vizinhos
 	return m

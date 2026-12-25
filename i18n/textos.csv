@@ -442,3 +442,86 @@ SOM_VAPOR,uma nuvenzinha de vapor,a little puff of steam
 SOM_DENTE,o dente balança no papel,the tooth rattles in the paper
 SOM_MOEDA,uma moeda,a coin
 SOM_DEDO_VIDRO,o dedo no vidro embaçado,a finger on fogged glass
+DIA_5,Dia de passeio,Field trip day
+N_BARRINHA,barrinha de mel,honey bar
+N_CENOURA,cenoura,carrot
+N_MARACUJA,suco de maracujá,passion fruit juice
+MEL,Pegue mel e deixe o fio cair na aveia,Scoop some honey and let it trail over the oats
+PRENSA,Aperte com a mão até ficar firme,Press it down with your hand until it's firm
+TAMPA_MEL,Feche o vidro vazio. Ele também vai,Close the empty jar. It's going too
+DESCASCA_CENOURA,Passe o descascador na cenoura,Run the peeler along the carrot
+CORTA_PONTAS,Corte as duas pontas,Cut off both ends
+CORTA_PALITO,Corte a cenoura em palitos,Cut the carrot into sticks
+CASCAS_CENOURA,As cascas vão para a composteira,The peels go in the compost bowl
+POLPA,Esprema o maracujá na peneira,Squeeze the passion fruit over the strainer
+PENEIRA,Esfregue a polpa com a colher,Rub the pulp through with the spoon
+DESPEJA_JARRA,Segure a jarrinha sobre a garrafinha,Hold the little jug over the bottle
+CORTA_BARRINHA,Inteira ela não cabe. Corte onde quiser,It won't fit whole. Cut it wherever you like
+PERA_DANCA,A pera está dançando lá dentro.,The pear is dancing around in there.
+LUPA,A lupa do passeio também vai,The magnifying glass is coming along too
+OLHA_MEL,O vidro voltou pesado,The jar came back heavy
+MEL_VOLTA,Foi vazio e voltou cheio. O seu bilhete virou o rótulo.,It left empty and came back full. Your note is the label now.
+LINHA_MIUDA,Embaixo tem uma linha bem miúda. Daqui não dá para ler.,There's a tiny line at the bottom. You can't read it from here.
+LUPA_NOITE,Leia a linha miúda com a lupa,Read the tiny line with the magnifying glass
+ROTULO,MEL DA|MAMÃE,MUMMY'S|HONEY
+MIUDO,NÃO É PARA GUARDAR PARA MIM,DON'T SAVE IT FOR ME
+MIUDO_LIDO,Não é para guardar para mim.,Don't save it for me.
+MEL_MAE,Ponha mel no seu chá,Put some honey in your tea
+L_CALENDARIO_5,Setembro. Faz três semanas que só existe uma data: a de hoje.,September. For three weeks only one date has existed: today.
+L_REGUA_5,Oito anos. Ela riscou sozinha e jura que ficou reto.,Eight. She drew this line herself and swears it's straight.
+L_CAPA_5,O boné do passeio. Ela dormiu com ele.,The cap for the trip. She slept in it.
+L_GALOCHA_5,"O crachá do passeio. No lugar de responsável, ela escreveu: mamãe.","Her name tag for the trip. Next to guardian, she wrote: Mummy."
+L_JANELA1_5,O vento levou as nuvens embora. É hoje que o ônibus vem.,The wind has carried off the clouds. The bus comes today.
+L_JANELA2_5,A esta hora ela deve estar com o nariz colado numa colmeia.,By now her nose must be pressed against a beehive.
+L_JANELA3_5,O ônibus voltou. Deu para ouvir a cantoria daqui.,The bus is back. You could hear the singing from here.
+L_JANELA4_5,Apagaram as luzes da escola. Até o ônibus já dormiu.,The school lights are off. Even the bus is asleep.
+L_PLANTA_5,Ela contou para a planta aonde ia hoje. Com todos os detalhes.,She told the plant where she was going today. In full detail.
+L_CHALEIRA_5,Hoje o café vai sem mel. O último é para a barrinha dela.,No honey in the coffee today. The last of it is for her bar.
+L_FRUTEIRA_5,"A preferida agora é pera. Ela aperta de leve, para saber se está boa.",Pears are the favourite now. She squeezes them gently to see if they're ready.
+L_MOCHILA_5,Ela arrumou a mochila ontem à noite. Duas vezes.,She packed her backpack last night. Twice.
+L_PILHA_5,Quatro anos de desenhos. O ímã já escorregou um dedo.,Four years of drawings. The magnet has slipped an inch.
+L_AVEIA,Aveia e sementinhas. Falta o que faz tudo ficar junto.,Oats and little seeds. All they need is something to hold them together.
+L_MEL,É o último mel do vidro. Dá para uma barrinha.,It's the last honey in the jar. Enough for one bar.
+L_MEL_RASPADO,Raspado até o fim. Ela pediu para levar o vidro: vai que acha alguma coisa.,"Scraped clean. She asked to take the jar along, just in case she finds something."
+L_TAMPA_MEL,"Tem uma abelha na tampa. Por causa dela, este vidro nunca foi para o lixo.",There's a bee on the lid. She's the reason this jar was never thrown away.
+L_CENOURA,Veio com um pouco de terra. Era a mais comprida da feira.,It still had some dirt on it. The longest one at the market.
+L_DESCASCADOR,Ela junta as fitas de casca e diz que é cabelo de boneca.,She collects the ribbons of peel and says they're doll hair.
+L_JARRINHA,As flores foram pintadas à mão. A torta é a preferida.,The flowers were painted by hand. The crooked one is the favourite.
+L_MARACUJA,"Dizem que maracujá acalma. Em dia de passeio, não faz nem cócegas.",They say passion fruit calms you down. On field trip day it doesn't stand a chance.
+L_PERA,"Madura no ponto. Só de balançar, já machuca.",Perfectly ripe. It only has to wobble to get a bruise.
+L_AMORA,Amora mancha tudo. A língua dela vai ficar roxa até quinta-feira.,Blackberries stain everything. Her tongue will be purple until Thursday.
+L_BARRINHA,O último mel está todo aqui.,The last of the honey is all in here.
+L_LUPA,Com esta lupa ela já examinou a casa inteira. Duas formigas foram liberadas.,She has inspected the whole house with this. Two ants were let go.
+L_SOBRA_PERA,Da pera voltou só o miolo. Ela chegou lá inteirinha.,Only the core came back. The pear got there in one piece.
+L_SOBRA_PERA_SOLTA,Esta foi batendo o caminho todo. Pera machucada ela não come.,This one knocked around the whole way. She won't eat a bruised pear.
+L_SOBRA_CENOURA,Meio palito. O resto ficou com o coelho do sítio.,Half a stick. The rabbit at the farm got the rest.
+L_SOBRA_AMORA,"Sobrou uma. Ela ofereceu para uma abelha, e a abelha não quis.","One left. She offered it to a bee, and the bee said no."
+L_MEL_MAMAE,"Um pouquinho por dia, no chá. São ordens dela.","A little every day, in the tea. Her orders."
+L_CANECA_NOITE,O chá da noite. É a hora em que a cozinha fica quieta.,Evening tea. This is when the kitchen goes quiet.
+PEDIDO_5_TRES,O ônibus do passeio tem duas rodas deste lado. A pera só viaja abraçada.,The bus has two wheels on this side. The pear only travels if it's hugged.
+PEDIDO_5_QUATRO,"A professora vai na frente e a gente vai atrás, de duas em duas. A pera só viaja abraçada.","Our teacher goes in front and we go behind her, two by two. The pear only travels if it's hugged."
+PEDIDO_5_COLUNAS,"A abelha é toda listrada: uma cor, a outra, uma cor, a outra. A pera só viaja abraçada.","A bee is striped all over: one colour, the other, one colour, the other. The pear only travels if it's hugged."
+VOLTA_5_TRES,A gente cantou no ônibus até acabar a voz. A Bia dormiu no meio da música.,We sang on the bus until our voices ran out. Bia fell asleep in the middle of a song.
+VOLTA_5_QUATRO,Eu dei a mão para a Bia o passeio inteiro. Só soltei para espirrar.,I held Bia's hand the whole trip. I only let go to sneeze.
+VOLTA_5_COLUNAS,Uma abelha pousou no meu dedo. Eu virei estátua até ela ir embora.,A bee landed on my finger. I turned into a statue until she left.
+TUDO_5,A moça das abelhas contou que elas dão o melhor mel para os outros. Eu conheço uma pessoa assim.,The bee lady said bees give their best honey to others. I know someone like that.
+G_ABRACADA,A pera chegou sem nenhum machucado!,The pear got there without a single bruise!
+G_ONIBUS,Tinha um ônibus na minha lancheira!,There was a bus in my lunchbox!
+G_FILA,"As amoras foram em fila, igual à gente!","The blackberries went two by two, just like us!"
+G_ABELHA,Tinha uma abelha na minha lancheira!,There was a bee in my lunchbox!
+SOM_MEL,o fio de mel cai devagar,honey trailing down
+SOM_MERGULHA_MEL,a madeira afunda no mel,wood sinks into honey
+SOM_PRENSA,a palma aperta a aveia,a palm presses the oats
+SOM_BARRINHA,a barrinha pousa,the bar is set down
+SOM_VIDRO,vidro na madeira,glass on wood
+SOM_DESCASCA,o descascador puxa uma fita,the peeler pulls a ribbon
+SOM_FITA,uma fita de casca cai,a curl of peel drops
+SOM_CORTA_CENOURA,a cenoura estala,the carrot snaps
+SOM_CENOURA,um palito de cenoura,a carrot stick
+SOM_POLPA,a polpa cai na peneira,pulp plops into the strainer
+SOM_PENEIRA,a colher esfrega a peneira,the spoon rubs the strainer
+SOM_TOC,a pera bate lá dentro,the pear knocks around inside
+SOM_ACONCHEGA,a pera se ajeita,the pear settles in
+SOM_PERA,a pera pousa,the pear is set down
+SOM_AMORA,uma amora macia,a soft blackberry
+SOM_ABELHAS,"abelhas, ao longe","bees, far away"

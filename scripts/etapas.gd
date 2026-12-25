@@ -572,7 +572,7 @@ func nova(tipo: String, no: Node3D, w: int, h: int, alt: int, p: Vector3) -> Dic
 	_ultimo_id += 1 # em sequencia: sorteado, dois alimentos podiam sair com o mesmo numero
 	pecas.append(d)
 	no.name = tipo
-	j.fis.poe(no, {"iogurte": "plastico"}.get(tipo, "mole"), 1.4 if tipo == "iogurte" else 0.5)
+	j.fis.poe(no, {"iogurte": "plastico", "vidro_de_mel": "plastico"}.get(tipo, "mole"), 1.4 if tipo in ["iogurte", "vidro_de_mel"] else 0.5)
 	return d
 func bolachas(ja := false) -> void:
 	for i in 5:

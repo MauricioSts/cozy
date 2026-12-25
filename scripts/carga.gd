@@ -9,8 +9,11 @@ const SO := { ## o que so aparece num dia: os outros nem carregam
 	2: ["capa", "chaleira", "galocha", "alface_meia", "casquinha", "gomo", "maca0", "maca1", "maca2", "meias", "moringa", "palito", "pao_forma", "pao_meia", "pires", "queijo_cubo", "queijo_meia", "sementes", "tomate_meia", "travessa", "uva_meia"],
 	3: ["cabinho", "chapeu", "chinelo", "colher", "elastico", "elasticos", "espremedor", "helice", "laranja_meia", "laranja_vazia", "morango0", "morango1", "morango2", "ovo_meia", "pinguim", "travessa", "ventilador"],
 	4: ["abobora0", "abobora1", "abobora2", "amassador", "armario", "assadeira", "cachecol", "chaleira", "colherzinha", "copinho", "dente", "forno", "forno_grade", "forno_porta", "galinha", "galinha_base", "gorro", "grao_milho", "kiwi", "kiwi_casca", "kiwi_meia",
-		"luvas", "massa", "massa_tigela", "pao", "pao_rasgo", "pires", "queijo_branco", "queijo_mordido", "sabugo", "saquinho", "saquinho_fio", "termico", "termico_tampa"]}
+		"luvas", "massa", "massa_tigela", "pao", "pao_rasgo", "pires", "queijo_branco", "queijo_mordido", "sabugo", "saquinho", "saquinho_fio", "termico", "termico_tampa"],
+	5: ["amora", "aveia", "bone", "cenoura", "cenoura_meio", "cenoura_mordida", "cenoura_ponta", "cenoura_topo", "chaleira", "colher", "cracha", "descascador", "forma_barra", "jarrinha", "lupa", "maracuja_meia", "maracuja_polpa", "maracuja_sementes", "maracuja_vazio",
+		"palito_cenoura0", "palito_cenoura1", "pegador", "peneira", "pera", "pera_miolo", "prato"]}
 const DO_FEIJAO: Array[String] = ["algodao", "broto1", "broto2", "broto3", "vidro_geleia"] ## depois do dia de calor, o feijao mora na janela
+const DO_MEL: Array[String] = ["vidro_mel", "vidro_mel_tampa"] ## depois do dia de passeio, o mel dela mora no balcao
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena
 static var _pecas: Array[String] = []
 var alvo := 0.0 ## quanto da lancheira ja encheu, 0 a 1
@@ -71,6 +74,7 @@ func traz(peca: String, fase: int) -> void:
 	for f: int in SO: # um dia pode pedir emprestada uma peca de outro
 		if f != fase: fora.append_array((SO[f] as Array).filter(func(n: String) -> bool: return not n in SO[fase]))
 	if fase != 3 and int(Salvo.dados.feijao) <= 0: fora.append_array(DO_FEIJAO)
+	if fase != 5 and not Salvo.dados.get("mel", false): fora.append_array(DO_MEL)
 	for f: String in _guarda.keys(): # mudou o dia: o que era so do outro sai da memoria
 		if _nome(f) in fora: _guarda.erase(f)
 	for n in fora: Pecas.esquece(n)

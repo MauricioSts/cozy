@@ -33,6 +33,8 @@ def junta(nome):
     CO,TR,NO,LO,MA,PE,IX=[np.concatenate(x)for x in(CO,TR,NO,LO,MA,PE,IX)]
     for o in list(C.objects):C.objects.unlink(o)
     us=np.unique(TR);mp=np.zeros(len(CO),'i4');mp[us]=np.arange(len(us));CO,LO,MA=CO[us],LO[us],MA[us];TR=mp[TR]
+    iu=np.sort(np.unique(np.sort(TR,1),axis=0,return_index=True)[1]) # duas faces iguais (sobra da reducao): o Blender apagaria uma e as normais perderiam a conta
+    TR,NO,PE,IX=TR[iu],NO[iu],PE[iu],IX[iu]
     me=bpy.data.meshes.new(nome);me.vertices.add(len(CO));me.vertices.foreach_set('co',CO.ravel());me.loops.add(len(TR)*3);me.loops.foreach_set('vertex_index',TR.ravel());me.polygons.add(len(TR));me.polygons.foreach_set('loop_start',np.arange(len(TR))*3);me.polygons.foreach_set('material_index',IX);me.polygons.foreach_set('use_smooth',np.ones(len(TR),bool))
     for m in mats:me.materials.append(m)
     me.update(calc_edges=True);me.validate()

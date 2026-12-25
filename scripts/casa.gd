@@ -8,6 +8,7 @@ var janela_luz := DirectionalLight3D.new() ## luz do ceu entrando pela janela: r
 var cordao := Node3D.new()
 var capa: MeshInstance3D
 var galocha: MeshInstance3D
+var caneca: MeshInstance3D
 var ventilador: Ventilador ## so no dia de calor
 var _ph: MeshInstance3D
 var _pm: MeshInstance3D
@@ -116,7 +117,7 @@ func _geladeira() -> void:
 func _prateleiras() -> void:
 	_poe("prateleira", Vector3(-23.6, 8.8, -8.05))
 	for x: Array in [["mantimento0", -27.0, 0.0], ["mantimento1", -25.1, 0.3], ["mantimento2", -23.2, -0.2]]: _poe(x[0], Vector3(x[1], 8.8, -7.2), x[2])
-	_poe("caneca", Vector3(-20.7, 8.8, -7.2), 0.5)
+	caneca = _poe("caneca", Vector3(-20.7, 8.8, -7.2), 0.5)
 	_poe("pano_prato", Vector3(-30.9, 7.4, -7.95))
 	# relogio entre a janela e a porta: anda enquanto ela esta na escola
 	_brinca(_poe("relogio", Vector3(12.05, 11.6, -7.72)), "toque_metal", "L_RELOGIO#", true)
@@ -137,10 +138,11 @@ func _entrada() -> void: ## porta de casa: altura riscada, capa e galocha dela
 	_poe("ganchos", Vector3(19.0, 11.8, -8.05))
 	var sol := int(j.fase.id) == 3
 	var frio := int(j.fase.id) == 4
-	capa = _poe("gorro" if frio else "chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
+	var passeio := int(j.fase.id) == 5
+	capa = _poe("bone" if passeio else "gorro" if frio else "chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
 	_brinca(capa, "pano", "L_CAPA")
 	_poe("prateleira", Vector3(19.0, 4.9, -8.05))
-	galocha = _poe("cachecol", Vector3(19.95, 11.78, -7.45)) if frio else _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
+	galocha = _poe("cracha" if passeio else "cachecol", Vector3(19.95, 11.78, -7.45)) if frio or passeio else _poe("chinelo", Vector3(18.0, 4.9, -7.3)) if sol else _poe("galocha", Vector3(18.0, 4.9, -7.2), 0.15)
 	_brinca(galocha, "toque_plastico", "L_GALOCHA")
 func _bancada() -> void:
 	var pl := _poe("planta", Vector3(6.2, 4.0, -7.1), 0.4, 0.92)
@@ -164,6 +166,12 @@ func _bancada() -> void:
 		ft.position = Vector3(0.02, 0.09, -0.30); ft.rotation.y = -0.16 # segura pela beirada de cima, e deixa ver o rosto da moeda
 		mo.add_child(ft)
 		_brinca(mo, "moeda", "L_MOEDA_FADA")
+	if Salvo.dados.get("mel", false) and int(j.fase.id) != 5: # o mel que ela trouxe para a mae, com o rotulo para a frente
+		var vm := VidroMel.new(0.86, true)
+		add_child(vm)
+		vm.rotula(Salvo.le_imagem("bilhete_05"))
+		vm.position = Vector3(4.95, 0, -6.6); vm.rotation.y = -0.10
+		_brinca(vm, "toque_plastico", "L_MEL_MAMAE"); _solido(vm, AABB(Vector3(-0.85, 0, -0.85), Vector3(1.7, 1.1, 1.7)), "plastico")
 	var p2 := _poe("planta", Vector3(7.0, 0, -5.9), 1.0, 0.95)
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
 	var rd := _poe("radio", Vector3(-17.45, 0, -6.35), 0.06) # entre o escorredor e a banana, fora do caminho da lancheira molhada
