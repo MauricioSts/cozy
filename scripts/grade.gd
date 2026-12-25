@@ -17,6 +17,9 @@ static func forma_gomos(n: int) -> Vector3i: return Vector3i(n, 2, 2)
 static func forma_paes(n: int) -> Vector3i: return Vector3i(n * 2, 2, 1) ## paes de queijo que assaram grudados
 static func forma_barra(n: int) -> Vector3i: return Vector3i(n, 2, 1) ## a barrinha de aveia, cortada em qualquer casa
 static func forma_rolo(n: int) -> Vector3i: return Vector3i(n, 2, 3) if n > 1 else Vector3i(2, 2, 2) ## a fatia sozinha tomba e mostra o caracol
+static func forma_bolo(n: int) -> Vector3i: return Vector3i(n / 10, n % 10, 2) ## o pedaco do bolo, que se corta para os dois lados: n = dez vezes as colunas, mais as linhas
+static func canto(k: int) -> Vector2i: return Vector2i(k / 10, k % 10) ## um canto do pedaco, no mesmo codigo
+static func quanto(tipo: String, n: int) -> int: return n / 10 * (n % 10) if tipo == "bolo_de_fuba" else n ## quanta comida ha num pedaco: os de uma mesma somam a inteira
 ## o molhado estraga o crocante que encosta nele
 enum {SECO, MOLHADO, CROCANTE}
 ## duas pecas tem uma face em comum? De lado, com alturas que se cruzam, ou uma em cima da outra. So a quina nao conta

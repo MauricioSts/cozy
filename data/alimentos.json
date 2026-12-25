@@ -27,5 +27,11 @@
  "amora": {"nome": "Amora", "peca": "amora", "som": "amora", "celulas": [2, 2], "altura": 2, "fragil": true, "sobra": "amora_amassada"},
  "cenoura": {"nome": "Cenoura em palitos", "som": "cenoura", "celulas": [4, 1], "altura": 1, "fragil": false, "sobra": "cenoura_mordida", "transforma": "descascar"},
  "vidro_de_mel": {"nome": "Vidro de mel, raspado", "som": "vidro", "celulas": [3, 3], "altura": 3, "fragil": false, "comida": false, "sobra": ""},
- "suco_de_maracuja": {"nome": "Suco de maracujá", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
+ "suco_de_maracuja": {"nome": "Suco de maracujá", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"},
+ "bolo_de_fuba": {"nome": "Bolo de fubá", "som": "bolo", "segmentos": 66, "altura": 2, "fragil": false, "sobra": "farelo_de_bolo", "transforma": "desenformar"},
+ "pipoca": {"nome": "Pipoca no saquinho", "peca": "saco_pipoca", "som": "saco_pipoca", "celulas": [3, 3], "altura": 3, "fragil": true, "sobra": "piruas", "transforma": "estourar"},
+ "pamonha": {"nome": "Pamonha", "peca": "pamonha", "som": "pamonha", "celulas": [4, 2], "altura": 2, "fragil": false, "sobra": "palha_da_pamonha"},
+ "fisalis": {"nome": "Físalis", "peca": "fisalis", "som": "fisalis", "celulas": [2, 2], "altura": 2, "fragil": true, "sobra": "casquinha_da_fisalis"},
+ "mao_de_papel": {"nome": "Mão de papel, fechada", "som": "mao_de_papel", "celulas": [4, 3], "altura": 1, "fragil": false, "comida": false, "sobra": ""},
+ "quentao_de_uva": {"nome": "Quentão de uva, sem álcool", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
 }

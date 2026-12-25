@@ -1,7 +1,7 @@
 extends Node
 ## Progresso local. Nunca quebra o jogo se o armazenamento estiver bloqueado.
 const ARQ := "user://salvo.json"
-const FASES := 5 ## quantos dias o jogo tem
+const FASES := 6 ## quantos dias o jogo tem
 var dados := {"versao": 1, "fase": 1, "etapa": 0, "enviado": {}, "adesivos": [], "cor": 0, "bilhete": false, "conquistas": [], "moedas": 0,
 	"pedidos": [], "voltas": {}, "estrelas": {}, "tudo": false, "barco": false, "feijao": 0, "fada": false, "mel": false, # os cartoes da geladeira: ficam de um dia para o outro
 	"gostos": [], "arrumo": [], "feito": {}, # a lancheira de hoje: os gostos que ela atendeu, onde ficou cada coisa e como cada uma foi preparada

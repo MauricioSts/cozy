@@ -45,5 +45,15 @@
   ["barrinha", 3, 0, 0, 0, 4, 10], ["cenoura", 3, 1, 2, 0]],
  "5_tres": [["pera", 0, 0, 0, 0], ["cenoura", 0, 4, 0, 1], ["barrinha", 0, 0, 2, 0, 6, 10], ["vidro_de_mel", 0, 0, 4, 0], ["amora", 0, 3, 4, 0], ["amora", 0, 3, 6, 0],
   ["barrinha", 1, 0, 0, 0, 0, 6], ["amora", 1, 0, 2, 0], ["amora", 1, 4, 2, 0],
-  ["amora", 2, 0, 0, 0], ["amora", 2, 2, 0, 0], ["cenoura", 2, 0, 2, 0], ["cenoura", 2, 0, 3, 0], ["cenoura", 2, 4, 0, 1]]
+  ["amora", 2, 0, 0, 0], ["amora", 2, 2, 0, 0], ["cenoura", 2, 0, 2, 0], ["cenoura", 2, 0, 3, 0], ["cenoura", 2, 4, 0, 1]],
+ "6_quatro": [["mao_de_papel", 0, 0, 0, 1], ["fisalis", 0, 3, 0, 0], ["fisalis", 0, 3, 2, 0],
+  ["pipoca", 1, 0, 0, 0], ["fisalis", 1, 3, 0, 0], ["bolo_de_fuba", 1, 3, 2, 0, 0, 22],
+  ["pamonha", 2, 0, 0, 1], ["bolo_de_fuba", 2, 2, 0, 1, 20, 61], ["bolo_de_fuba", 2, 3, 0, 1, 21, 62], ["fisalis", 2, 4, 0, 0], ["fisalis", 2, 4, 2, 0],
+  ["bolo_de_fuba", 3, 0, 0, 0, 2, 66]],
+ "6_tres": [["pamonha", 0, 0, 0, 0], ["bolo_de_fuba", 0, 4, 0, 0, 0, 16], ["bolo_de_fuba", 0, 0, 2, 0, 52, 64], ["bolo_de_fuba", 0, 3, 2, 0, 54, 66],
+  ["fisalis", 0, 1, 2, 0], ["fisalis", 0, 0, 4, 0], ["fisalis", 0, 2, 4, 0], ["bolo_de_fuba", 0, 0, 6, 0, 10, 62],
+  ["bolo_de_fuba", 1, 0, 0, 0, 12, 56], ["fisalis", 1, 4, 0, 0], ["fisalis", 1, 4, 2, 0], ["mao_de_papel", 2, 0, 0, 1], ["pipoca", 2, 3, 0, 0]],
+ "6_colunas": [["fisalis", 0, 0, 0, 0], ["fisalis", 0, 2, 0, 0], ["mao_de_papel", 0, 0, 2, 0], ["fisalis", 0, 0, 5, 0], ["fisalis", 0, 2, 5, 0], ["bolo_de_fuba", 0, 0, 7, 0, 20, 61],
+  ["bolo_de_fuba", 1, 0, 0, 1, 2, 66], ["pamonha", 1, 0, 6, 0],
+  ["pipoca", 2, 0, 0, 0], ["bolo_de_fuba", 2, 0, 3, 1, 21, 62], ["fisalis", 2, 1, 3, 0], ["bolo_de_fuba", 2, 1, 5, 0, 0, 22]]
 }

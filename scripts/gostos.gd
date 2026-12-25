@@ -6,7 +6,8 @@ const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas",
 	"2_tres": ["mandou", "crocou", "lagartas"], "2_quatro": ["mandou", "crocou", "metade"], "2_colunas": ["mandou", "crocou", "guarda_chuva"],
 	"3_tres": ["mandou", "fresquinho", "caracois"], "3_quatro": ["mandou", "fresquinho", "ventiladores"], "3_colunas": ["mandou", "fresquinho", "picole"],
 	"4_tres": ["mandou", "quentinho", "janelinha"], "4_quatro": ["mandou", "quentinho", "amarelinha"], "4_colunas": ["mandou", "quentinho", "bicicleta"],
-	"5_tres": ["mandou", "abracada", "onibus"], "5_quatro": ["mandou", "abracada", "fila"], "5_colunas": ["mandou", "abracada", "abelha"]}
+	"5_tres": ["mandou", "abracada", "onibus"], "5_quatro": ["mandou", "abracada", "fila"], "5_colunas": ["mandou", "abracada", "abelha"],
+	"6_tres": ["mandou", "lugar", "fogueira"], "6_quatro": ["mandou", "lugar", "sanfona"], "6_colunas": ["mandou", "lugar", "tunel"]}
 const FILAS := [[0, 2], [1, 3]] ## na de quatro espacos, os do fundo e os da frente
 const PREDIO := {"estrela": 0, "banana": 1, "iogurte": 2, "polvilho": 3} ## a janela de cada um, como no desenho
 static func da_fase(f: int) -> Array: return DE.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) == str(f) if f > 1 else not "_" in k)
@@ -39,6 +40,10 @@ static func conta(l: String, ps: Array, espacos: Array, inteira: bool) -> Dictio
 			"onibus": q = _onibus(ps)
 			"fila": q = _fila_dupla(ps)
 			"abelha": q = _abelha(ps)
+			"lugar": if inteira: q = _lugar(ps)
+			"fogueira": q = _fogueira(ps)
+			"sanfona": q = _sanfona(ps)
+			"tunel": q = _tunel(ps)
 		if not q.is_empty(): r[g] = q
 	return r
 static func _de(ps: Array, tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == tipo and _a_vista(d, ps))
@@ -254,4 +259,45 @@ static func _abelha(ps: Array) -> Array:
 				if v.is_empty(): break
 				r.append(v[0])
 			if r.size() == 4: return r
+	return []
+# ---------------------------------------------------------------- dia de festa
+## a mao fechada dela tem lugar, com toda a comida ja dentro: brilha com ela quem chegou para o lado
+static func _lugar(ps: Array) -> Array:
+	var l := ps.filter(func(d: Dictionary) -> bool: return d.tipo == "mao_de_papel")
+	return l + ps.filter(func(d: Dictionary) -> bool: return Grade.encosta(l[0], d)) if not l.is_empty() else []
+## a tora de bolo deitada e, subindo dela, duas fisalis lado a lado e mais uma na ponta: a lenha e o fogo
+static func _fogueira(ps: Array) -> Array:
+	var f := _de(ps, "fisalis")
+	for t: Dictionary in _de(ps, "bolo_de_fuba"):
+		if t.pw < 4 or t.pw <= t.ph: continue
+		var em := func(x: int, y: int) -> Array: return f.filter(func(d: Dictionary) -> bool: return d.c == t.c and d.pos == Vector2i(x, y))
+		for x in range(t.pos.x, t.pos.x + t.pw - 3):
+			var a: Array = em.call(x, t.pos.y - 2) + em.call(x + 2, t.pos.y - 2)
+			if a.size() < 2: continue
+			for dx in 3:
+				var ponta: Array = em.call(x + dx, t.pos.y - 4)
+				if not ponta.is_empty(): return [t] + a + ponta
+	return []
+## a pamonha em pe, duas ou mais fatias finas de bolo e duas fisalis: as teclas, o fole e os botoes. Vale para os dois lados
+static func _sanfona(ps: Array) -> Array:
+	for p: Dictionary in _de(ps, "pamonha"):
+		if p.ph < 4: continue
+		for lado: int in [1, -1]:
+			var r: Array = [p]
+			var x: int = p.pos.x + (p.pw if lado > 0 else 0) # a beira do que ja se formou
+			var na_beira := func(tipo: String, em: int) -> Array: return _de(ps, tipo).filter(func(d: Dictionary) -> bool: return d.c == p.c and (d.pos.x if lado > 0 else d.pos.x + d.pw) == em)
+			while true:
+				var l: Array = na_beira.call("bolo_de_fuba", x).filter(func(d: Dictionary) -> bool: return d.pos.y == p.pos.y and d.pw == 1 and d.ph == p.ph)
+				if l.is_empty(): break
+				r.append(l[0]); x += lado
+			var b: Array = na_beira.call("fisalis", x).filter(func(d: Dictionary) -> bool: return d.pos.y in [p.pos.y, p.pos.y + 2])
+			if r.size() > 2 and b.size() == 2: return r + b
+	return []
+## a quadrilha: um par, a mao dela no meio e outro par
+static func _tunel(ps: Array) -> Array:
+	for m: Dictionary in _de(ps, "mao_de_papel"):
+		var par := func(y: int) -> Array: return _de(ps, "fisalis").filter(func(d: Dictionary) -> bool: return d.c == m.c and d.pos.y == y and d.pos.x >= m.pos.x and d.pos.x + d.pw <= m.pos.x + m.pw)
+		var a: Array = par.call(m.pos.y - 2)
+		var b: Array = par.call(m.pos.y + m.ph)
+		if a.size() == 2 and b.size() == 2: return a + [m] + b
 	return []

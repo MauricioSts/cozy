@@ -1,0 +1,12 @@
+{
+ "id": 6, "idade": 9, "titulo": "Dia de festa", "roteiro": "etapas_festa", "conquista": "DIA_DE_FESTA",
+ "altura_max": 3, "empilha": false,
+ "lancheiras": ["quatro", "tres", "colunas"],
+ "alimentos": [["bolo_de_fuba", 1], ["pipoca", 1], ["pamonha", 1], ["fisalis", 5], ["quentao_de_uva", 1]],
+ "opcional": [["mao_de_papel", 1]],
+ "transformacao_principal": "bolo_de_fuba",
+ "precisa_dividir": ["tres", "quatro", "colunas"],
+ "volta": {"inesperado": "mao_aberta", "objeto": "bandeirinhas"},
+ "sujeira": "uva e açúcar", "janela": "dia_de_festa",
+ "novidades": ["virar a forma", "açúcar no molde", "cortar para os dois lados", "estourar pipoca", "concha", "guardar lugar", "varal"]
+}

@@ -36,6 +36,7 @@ func forma(tipo: String, n := 0) -> Vector3i:
 	if tipo == "rolinho": return Grade.forma_rolo(n)
 	if tipo == "pao_de_queijo": return Grade.forma_paes(n)
 	if tipo == "barrinha": return Grade.forma_barra(n)
+	if tipo == "bolo_de_fuba": return Grade.forma_bolo(n)
 	return Vector3i(al[tipo].celulas[0], al[tipo].celulas[1], al[tipo].altura)
 func peca(tipo: String, ini := 0, fim := 0) -> Dictionary:
 	var s := forma(tipo, fim - ini)
@@ -44,13 +45,21 @@ func _testa(f: Dictionary, fixas: Array, seg: String, nl: String) -> bool:
 		var n := int(al[seg].segmentos)
 		var inteira := conta(f, fixas + [peca(seg, 0, n)], 1)
 		var cortes := 0
+		var com := 0 # os que resolvem com tudo o que e opcional dentro tambem
 		var sol := 0
-		for k in range(1, n):
-			var s := conta(f, fixas + [peca(seg, 0, k), peca(seg, k, n)], 2)
+		var extra: Array = f.get("opcional", []).map(func(x: Array) -> Dictionary: return peca(x[0]))
+		var unicos := um_corte(seg, n)
+		for c: Array in unicos:
+			var s := conta(f, fixas + c, 2)
 			sol += s
 			if s > 0: cortes += 1
-		print("fase %d, lancheira %s | %s inteira: %d solucoes | %d dos %d cortes unicos resolvem | solucoes achadas: %d" % [f.id, nl, seg, inteira, cortes, n - 1, sol])
-		return (inteira == 0) == (nl in f.precisa_dividir) and cortes >= 2 and sol >= 2
+			if not extra.is_empty() and conta(f, fixas + c + extra, 1) > 0: com += 1
+		print("fase %d, lancheira %s | %s inteira: %d solucoes | %d dos %d cortes unicos resolvem%s | solucoes achadas: %d" % [f.id, nl, seg, inteira, cortes, unicos.size(), "" if extra.is_empty() else ", %d com o opcional" % com, sol])
+		return (inteira == 0) == (nl in f.precisa_dividir) and cortes >= (1 if seg == "bolo_de_fuba" else 2) and sol >= 2 and (extra.is_empty() or com > 0)
+func um_corte(seg: String, n: int) -> Array: ## todas as formas de dividir a comida em duas
+	if seg != "bolo_de_fuba": return range(1, n).map(func(k: int) -> Array: return [peca(seg, 0, k), peca(seg, k, n)])
+	var t := Grade.canto(n)
+	return range(1, t.x).map(func(x: int) -> Array: return [peca(seg, 0, x * 10 + t.y), peca(seg, x * 10, n)]) # quadrado: de comprido e de lado da no mesmo
 ## a arrumacao perfeita cabe, vale as tres estrelas, e a que o jogo resolve sozinho nao entrega o segredo
 func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 	var g := Grade.new(f)
@@ -63,19 +72,20 @@ func _agrada(f: Dictionary, seg: String, nl: String) -> bool:
 		if d.base < 0 or d.base + d.alt > g.max_alt: print("FALHA nao cabe: ", nl, " ", x); return false
 		ps.append(d)
 	var tem := {}
-	for d: Dictionary in ps: tem[d.tipo] = tem.get(d.tipo, 0) + (d.fim - d.ini if d.tipo == seg else 1)
-	for x: Array in f.alimentos:
-		if al[x[0]].altura > 0 and tem.get(x[0], 0) != (int(al[seg].segmentos) if x[0] == seg else int(x[1])): print("FALHA falta ", x[0], " em ", nl); return false
+	for d: Dictionary in ps: tem[d.tipo] = tem.get(d.tipo, 0) + (Grade.quanto(seg, d.fim - d.ini) if d.tipo == seg else 1)
+	for x: Array in f.alimentos + f.get("opcional", []):
+		if al[x[0]].altura > 0 and tem.get(x[0], 0) != (Grade.quanto(seg, int(al[seg].segmentos)) if x[0] == seg else int(x[1])): print("FALHA falta ", x[0], " em ", nl); return false
 	var n := g.comps
 	var acha := Gostos.conta(nl, ps, n, true).keys()
 	var falta: Array = (Gostos.DE[nl] as Array).filter(func(k: String) -> bool: return k != "mandou" and not k in acha)
 	var frouxa := _frouxa(int(f.id), nl, ps, n)
 	var sozinho := {}
 	var m := int(al[seg].segmentos)
-	for k: int in [(m + 1) / 2, m / 2 - 1, m / 2 - 2]: # o que o proprio jogo montaria com cada corte
+	var unicos := um_corte(seg, m)
+	for k: int in [(m + 1) / 2, m / 2 - 1, m / 2 - 2] if seg != "bolo_de_fuba" else [3, 2, 1]: # o que o proprio jogo montaria com cada corte
 		var g2 := Grade.new(f)
-		var q: Array = [peca(seg, 0, k), peca(seg, k, m)]
-		for x: Array in f.alimentos:
+		var q: Array = unicos[k - 1].duplicate()
+		for x: Array in f.alimentos + f.get("opcional", []):
 			if x[0] != seg and al[x[0]].altura > 0:
 				for i in int(x[1]): q.append(peca(x[0]))
 		for i in q.size(): q[i].id = i
@@ -129,6 +139,17 @@ func _frouxa(f: int, nl: String, ps: Array, n: Array) -> String:
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "amora" and d.pos.x == 3: d.pos.x = 2), ["fila"]) # o segundo par em cima do primeiro
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "cenoura" and d.ph == 4: d.pos.x += 9), ["fila"]) # a professora longe
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "barrinha" and d.ini == 4: d.pos.y += 1), ["abelha"]) # uma listra solta
+	elif f == 6:
+		r += vale.call(sem.call("mao_de_papel"), ["lugar", "tunel"])
+		r += vale.call(sem.call("fisalis"), ["fogueira", "sanfona", "tunel"])
+		r += vale.call(sem.call("bolo_de_fuba"), ["fogueira", "sanfona"])
+		r += vale.call(sem.call("pamonha"), ["sanfona"])
+		if not Gostos.conta(nl, sem.call("mao_de_papel"), n, false).get("lugar", []).is_empty(): r.append("lugar sem estar tudo dentro")
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "fisalis" and d.c == 0 and d.pos.y == 2: d.c = 1), ["fogueira"]) # o fogo sem ponta
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "bolo_de_fuba" and d.pw == 5: d.pw = 2; d.ph = 5), ["fogueira"]) # a tora em pe
+		var um_fole := [0]
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "bolo_de_fuba" and d.pw == 1: um_fole[0] += 1; d.c = 3 if um_fole[0] == 1 else d.c), ["sanfona"]) # falta uma dobra do fole
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "fisalis" and d.pos.y == 5 and d.pos.x == 2: d.pos.y = 6), ["tunel"]) # um par desencontrado
 	else:
 		r += vale.call(sem.call("pinguim"), ["fresquinho", "ventiladores"]) # sem ele, o quarto dele tambem precisa de ventilador
 		r += vale.call(sem.call("rolinho"), ["caracois", "ventiladores", "picole"])
