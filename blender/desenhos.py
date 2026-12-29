@@ -234,12 +234,159 @@ def _(q):
     for y in(.32,.08,-.16,-.40):
         for x in(.62,.80):q.f(el(x,y,.055,.055),'#f8cb4a')
     q.rosto(.02,-.04,.92)
+# ---------------------------------------------------------------- os do dia de vento
+@ad('pipa')
+def _(q):# de papel de seda, com a rabiola de lacinhos
+    q.c.translate(-.08,.16);q.c.rotate(-.42);q.c.scale(.86,.86);t=[(1-k)**3*0+3*(1-k)**2*k*-.10+3*(1-k)*k*k*.52+k**3*.02 for k in[i/40 for i in range(41)]];y=[-.50-.62*i/40 for i in range(41)]
+    q.f(list(zip(t,y)),None,'#8a5a34',.045,False)
+    for i,c in((13,'#4fb3a6'),(25,'#f8cb4a'),(38,'#5aa9d6')):[q.f([(t[i],y[i]),(t[i]+d*.17,y[i]+.10),(t[i]+d*.17,y[i]-.10)],c,c,.03)for d in(-1,1)]
+    P=[(0,.86),(.62,.20),(0,-.52),(-.62,.20)];C=(0,.20)
+    for i,c in enumerate(('#f29a3c','#e2513f','#f29a3c','#e2513f')):q.f([P[i],P[(i+1)%4],C],c,c,.012)
+    for a,b in((P[0],(0,.52)),((0,-.12),P[2]),(P[3],(-.46,.20)),((.46,.20),P[1])):q.f([a,b],None,'#fbe3c8',.035,False)
+    q.f(P,None,'#c23f30',.045);q.rosto(0,.24,.98)
+@ad('catavento')
+def _(q):# quatro pas de papel dobrado: cada uma comeca onde a outra acaba
+    q.c.translate(0,-.01);q.c.scale(.91,.91);q.f([(.02,.10),(.02,-.90)],None,'#a9713f',.10,False);q.f([(-.005,.0),(-.005,-.88)],None,'#c98f4e',.03,False);q.c.translate(0,.20);q.c.rotate(.14)
+    for i,(c,l)in enumerate((('#e2513f','#f79c8a'),('#f8cb4a','#fbe39a'),('#4fb3a6','#9ad6cc'),('#5aa9d6','#a9d5ec'))):
+        q.c.save();q.c.rotate(-i*math.pi/2);u=lambda a,b,c_,n=12:[((1-k)**2*a[0]+2*k*(1-k)*b[0]+k*k*c_[0],(1-k)**2*a[1]+2*k*(1-k)*b[1]+k*k*c_[1])for k in[j/n for j in range(n+1)]]
+        q.f([(0,0)]+u((-.02,.70),(.40,.80),(.60,.52))+u((.60,.52),(.26,.44),(0,0)),c,c,.03);q.f([(0,0),(-.02,.70)]+u((-.02,.70),(.20,.58),(0,0)),l,l,.02);q.c.restore()
+    q.f(el(0,0,.235,.235),'#fbe3c8');q.f(el(0,0,.235,.235),None,'#e8bd80',.03);q.c.rotate(-.14);q.rosto(0,.03,.56)
+@ad('passarinho')
+def _(q):# bem-te-vi num galho, com o vento nas penas
+    q.c.translate(-.02,-.04);q.c.scale(.90,.90)
+    q.f([(-.90,-.66),(-.30,-.72),(.35,-.68),(.90,-.76)],None,'#a9713f',.11,False);q.f([(-.62,-.68),(-.72,-.52)],None,'#a9713f',.05,False);q.f(el(-.77,-.41,.16,.085,r=2.1),'#6fb85a')
+    q.f([(.34,-.34),(.54,-.16),(.98,-.36),(.96,-.52),(.80,-.56)],'#7a5030','#7a5030',.05)
+    c=suave([(-.60,.30),(-.44,.70),(-.04,.86),(.36,.70),(.54,.30),(.58,-.14),(.36,-.54),(-.04,-.66),(-.44,-.54),(-.64,-.14)]);q.f(c,'#f6e3c0')
+    q.c.save();q.c.new_path();[q.c.line_to(*k)for k in c];q.c.close_path();q.c.clip();u=[-1+i/10*2 for i in range(11)]
+    q.f([(x,.62+.05*math.cos(x*2.2))for x in u]+[(1,1.1),(-1,1.1)],'#5a3a20');q.f([(x,.44+.06*math.cos(x*2.2))for x in u]+[(-x,.10+.05*math.cos(x*2.2))for x in u],'#5a3a20');q.f(el(-.04,-.70,.92,.66),'#f8cb4a');q.c.restore();q.f([(-.28,.72),(-.10,.92),(.09,.97),(.04,.90),(.24,.94),(.18,.86),(.38,.86),(.31,.70)],'#5a3a20','#5a3a20',.03)
+    q.f(suave([(.36,-.06),(.60,-.03),(.74,-.26),(.64,-.50),(.43,-.52),(.30,-.29)]),'#a9713f');[q.f([(.45+d*.02,-.20-d*.13),(.53+d*.02,-.27-d*.13),(.62,-.27-d*.12)],None,'#7a5030',.032,False)for d in(0,1)]
+    for d in(-1,1):q.f(el(-.06+d*.25,.30,.085,.095),'#ffffff');q.f(el(-.06+d*.24,.29,.052,.062),'#33261c');q.f(el(-.06+d*.24+.018,.315,.017,.019),'#ffffff');q.f(el(-.06+d*.38,.035,.085,.052),'#f29a86')
+    q.f([(-.17,.17),(.05,.17),(-.06,.0)],'#f29a3c','#f29a3c',.05);q.f([(-.15,.13),(.03,.13)],None,'#c97a24',.022,False)
+    for x in(-.24,.10):[q.f([(x+d*.055,-.62),(x+d*.075,-.74)],None,'#5a3a20',.045,False)for d in(-1,0,1)]
 SO=sys.argv[1:]
 for n,f in AD.items():
     if not SO or n in SO:q=Q();f(q);q.salva('ad_'+n)
 for n,(c,b)in{'bottom_a':('#e2513f','estrela'),'bottom_b':('#4fb3a6','sol'),'bottom_c':('#f2b63c','coracao')}.items():
     if SO and n not in SO:continue
     q=Q();q.f(el(0,0,.92,.92),'#d9d4c8');q.f(el(0,0,.86,.86),c);q.c.save();q.c.scale(.62,.62);AD[b](q);q.c.restore();q.f(el(-.42,.55,.26,.09,r=.6),'#ffffff');q.salva(n,False)
+# ---------------------------------------------------------------- os dois riscos no teto da lata: prego no esmalte creme
+# Um prego nao desenha: ele corta. A linha sai em trechos retos, pula, escorrega e volta por cima. No fundo aparece o metal; de um lado, a beirada escura do esmalte quebrado.
+class Prego:
+    def __init__(s,semente,W=1024,H=768,k=2):s.W,s.H,s.k=W,H,k;s.r=random.Random(semente);s.g=np.random.default_rng(semente);s.t=[];s.c=[];s.e=[]
+    def passa(s,P,forca=1.,larg=7.6,vezes=2,solta=.15):# P em pixels da folha; cada vez que o prego volta, erra um pouco
+        for v in range(vezes):
+            dx,dy=s.r.gauss(0,1.3)*(v>0),s.r.gauss(0,1.3)*(v>0);o=[];d=0;f=[s.r.random()*6.28 for i in range(5)]
+            for a,b in zip(P,P[1:]):
+                n=max(1,int(math.dist(a,b)/2.2))
+                for i in range(n):t=i/n;d+=math.dist(a,b)/n;o.append((a[0]+(b[0]-a[0])*t+dx+1.1*math.sin(d*.045+f[0])+.6*math.sin(d*.19+f[1])+s.r.gauss(0,.28),a[1]+(b[1]-a[1])*t+dy+1.1*math.sin(d*.052+f[2])+.6*math.sin(d*.17+f[3])+s.r.gauss(0,.28),d))
+            if len(o)<3:continue
+            tot=o[-1][2]or 1;w=[]
+            for x,y,d in o:
+                p=.80+.20*math.sin(d*.031+f[4])+.13*math.sin(d*.11+f[1])+s.r.gauss(0,.05);p*=min(1,.55+d/16)*min(1,.30+(tot-d)/22);w.append(max(0,p)*forca*(1 if v==0 else .74))
+            q=[];i=0
+            while i<len(o)-1:# o prego pula
+                if s.r.random()<solta*.055:i+=s.r.randrange(2,6);continue
+                q.append((o[i],o[i+1],w[i]));i+=1
+            s.t+=[(a,b,larg*(.55+.50*z)*(1 if v==0 else .8))for a,b,z in q if z>.24]
+            if v==0 and tot>46:# traco curtinho nao lasca: senao some a mao, o olho e o laco
+                for i in range(6,len(o)-2,3):
+                    if s.r.random()<.020:s.c.append((o[i][0]+s.r.uniform(-1,4),o[i][1]+s.r.uniform(-1,4),s.r.uniform(3.2,6.6)*(.75+.3*forca)))
+                if forca>.6 and s.r.random()<.30:s.c.append((o[-1][0]+s.r.uniform(-2,2),o[-1][1]+s.r.uniform(-2,2),s.r.uniform(3.5,7.0)*(.7+.3*forca))) # na ponta o esmalte estala
+                if s.r.random()<.30:# escapou no fim: um fio reto e fraco
+                    (x0,y0,_),(x1,y1,_)=o[-min(8,len(o)-1)],o[-1];h=math.dist((x0,y0),(x1,y1))or 1;c=s.r.uniform(14,40);f=(x1+(x1-x0)/h*c+s.r.uniform(-5,5),y1+(y1-y0)/h*c+s.r.uniform(-5,5));s.e.append(((x1,y1),(min(s.W-8,max(8,f[0])),min(s.H-8,max(8,f[1])))))
+    def reta(s,a,b,**k):s.passa([a,b],**k)
+    def roda(s,x,y,rx,ry=None,de=0.,n=17,**k):# em trechos retos, e o fim passa do comeco
+        ry=ry or rx;P=[(x+rx*math.cos(de+i/n*6.2832)*(1+s.r.gauss(0,.014)),y+ry*math.sin(de+i/n*6.2832)*(1+s.r.gauss(0,.014)))for i in range(n+2)];s.passa(P,**k)
+    def camada(s,f):# desenha em tamanho dobrado e devolve de 0 a 1
+        k=s.k;su=ca.ImageSurface(ca.FORMAT_A8,s.W*k,s.H*k);c=ca.Context(su);c.scale(k,k);c.set_line_cap(1);c.set_line_join(1);f(c);su.flush();return np.frombuffer(su.get_data(),np.uint8).reshape(s.H*k,su.get_stride())[:,:s.W*k].astype('f4')/255
+    def ruido(s,z):# mancha de tamanho z, em media 0 e desvio 1
+        h,w=s.H*s.k,s.W*s.k;fx=np.fft.rfftfreq(w)[None,:];fy=np.fft.fftfreq(h)[:,None];a=np.fft.irfft2(np.fft.rfft2(s.g.random((h,w)))*np.exp(-2*(math.pi*z*s.k)**2*(fx**2+fy**2)),(h,w)).astype('f4');return(a-a.mean())/a.std()
+    def mole(s,a,z):h,w=a.shape;fx=np.fft.rfftfreq(w)[None,:];fy=np.fft.fftfreq(h)[:,None];return np.clip(np.fft.irfft2(np.fft.rfft2(a)*np.exp(-2*(math.pi*z*s.k)**2*(fx**2+fy**2)),(h,w)),0,1).astype('f4')
+    def salva(s,nome,velho):
+        def linhas(m,dx=0.,dy=0.):
+            def f(c):
+                for a,b,w in s.t:c.set_line_width(max(.6,w+m));c.move_to(a[0]+dx,a[1]+dy);c.line_to(b[0]+dx,b[1]+dy);c.stroke()
+            return f
+        def lascas(m,dx=0.,dy=0.):
+            r=random.Random(9)
+            def f(c):
+                for x,y,q in s.c:
+                    n=r.randrange(5,8);g=r.random()*6.28
+                    for i in range(n):u=q*r.uniform(.6,1.25)+m;(c.line_to if i else c.move_to)(x+dx+u*math.cos(g+i/n*6.28),y+dy+u*math.sin(g+i/n*6.28))
+                    c.close_path();c.fill()
+            return f
+        def fios(c):
+            for a,b in s.e:c.set_line_width(1.5);c.move_to(*a);c.line_to(*b);c.stroke()
+        R1,R2,R3=s.ruido(1.1),s.ruido(5.),s.ruido(34.);A=lambda *f:np.maximum.reduce([s.camada(x)for x in f]);h,w=R1.shape;cor=np.zeros((h,w,3),'f4');al=np.zeros((h,w),'f4')
+        def poe(c,m):
+            nonlocal cor,al
+            c=np.asarray(c,'f4')if isinstance(c,np.ndarray)else np.array(hx(c),'f4');n=m+al*(1-m);cor=(c*m[...,None]+cor*(al*(1-m))[...,None])/np.maximum(n,1e-5)[...,None];al=n
+        fundo,lasca=s.camada(linhas(0)),s.camada(lascas(0))
+        if velho:# a ferrugem escorre um pouco para fora do corte
+            m=s.mole(np.maximum(fundo,lasca),4.2)*np.clip(.62+.55*R2,0,1.5)*np.clip(.55+.45*R3,0,1.3);poe('#B0602C',np.clip(m*.85,0,.46));m=s.mole(np.maximum(fundo,lasca),1.6)*np.clip(.5+.5*R2,0,1.2);poe('#8A4A22',np.clip(m*.7,0,.50))
+        poe('#FFFFFF',A(linhas(1.6,-1.1,-1.3),lascas(1.0,-.9,-1.1))*(.42 if velho else .62)) # o esmalte lascado pega luz de um lado
+        poe('#33261E'if velho else'#1E1B1F',np.clip(A(linhas(1.8,1.5,1.8),lascas(2.2,.9,1.1))*(np.clip(.80+.18*R2,.45,1)if velho else np.clip(.94+.08*R2,.7,1)),0,1)) # e do outro mostra a beirada escura
+        b=np.clip(.52+.15*R1+.16*R2,0,1)[...,None]
+        if velho:metal=np.array(hx('#6E655C'),'f4')*(1-b)+np.array(hx('#B9AFA0'),'f4')*b;f=np.clip((R2*.8+R1*.35+R3*.5-.25)*1.1,0,1)[...,None];metal=metal*(1-f*.80)+np.array(hx('#9A4E22'),'f4')*f*.80
+        else:b=np.clip((b-.5)*1.5+.46,0,1);metal=np.array(hx('#828E98'),'f4')*(1-b)+np.array(hx('#F1F5F7'),'f4')*b
+        poe(metal.astype('f4'),np.maximum(s.camada(linhas(-.9)),s.camada(lascas(-1.0))*(.9 if velho else 1)))
+        if not velho:poe('#FFFFFF',np.clip(s.camada(linhas(-5.2,-.6,-.7))*np.clip(-.10+.85*R2,0,1),0,1)) # ainda brilha
+        poe('#4A3A2E'if velho else'#3A3638',s.camada(fios)*(.42 if velho else .62))
+        if velho:al=al*np.clip(.94+.16*R3,.70,1)*np.clip(1.06+.10*R1,.80,1) # gasto de tanto pano
+        k=s.k;pr=np.dstack([cor*al[...,None],al]).reshape(s.H,k,s.W,k,4).mean((1,3));al=pr[...,3:];o=np.dstack([np.where(al>.004,pr[...,:3]/np.maximum(al,1e-4),pr[...,:3].sum((0,1))/al.sum()),al]);png(nome,(np.clip(o,0,1)*255+.5).astype(np.uint8))
+def curva7(P,n=6):
+    P=[P[0]]+list(P)+[P[-1]];o=[]
+    for a,b,c,d in zip(P,P[1:],P[2:],P[3:]):
+        for i in range(n):t=i/n;o.append(tuple(.5*(2*b[k]+(c[k]-a[k])*t+(2*a[k]-5*b[k]+4*c[k]-d[k])*t*t+(3*b[k]-a[k]-3*c[k]+d[k])*t**3)for k in(0,1)))
+    return o+[P[-1]]
+def bici_risco(p,T,raios=6,**k):# de prego: duas rodas, cinco riscos e o guidao. T leva (para a frente, para cima) aos pixels
+    x0,y0=T(-1.5,1);x1,y1=T(1.5,1);R=math.dist(T(0,0),T(0,1))
+    for x,y,g in((x0,y0,.4),(x1,y1,2.2)):
+        p.roda(x,y,R,de=g,**k)
+        for i in range(raios):a=g+i*math.pi/raios*2;p.reta((x+R*.10*math.cos(a),y+R*.10*math.sin(a)),(x+R*.90*math.cos(a),y+R*.90*math.sin(a)),forca=.55,larg=5.2,vezes=1)
+    for P in(((-1.5,1),(-.62,2.35)),((-1.5,1),(-.20,.92),(-.62,2.35)),((-.60,2.25),(.98,2.35)),((-.20,.92),(1.02,2.20)),((1.5,1),(.95,2.72))):p.passa([T(*q)for q in P],**k)
+def riscado_antigo():# feito por ela aos dez anos, na descida da igreja: a bicicleta era grande e o pe nao chegava no pedal
+    p=Prego(1987);g=.235;c,z=math.cos(g),math.sin(g)
+    # a igreja, la em cima, com a torre e o sino
+    for P in([(62,366),(62,214),(142,140),(224,214),(224,406)],[(110,384),(110,316),(142,286),(176,316),(176,396)],[(224,300),(224,150),(262,92),(300,150),(300,424)],[(262,92),(262,28)],[(240,50),(285,50)]):p.passa(P,forca=.92,larg=7.2)
+    p.roda(142,226,20,n=11,forca=.8,larg=6.2,vezes=1);p.passa([(243,206),(249,180),(263,170),(277,181),(283,206),(241,207)],forca=.85,larg=6.2);p.reta((263,208),(264,220),forca=.9,vezes=1)
+    # a ladeira, e a pedra no caminho
+    p.passa(curva7([(18,356),(200,404),(420,462),(640,520),(820,570),(1004,612)],8),forca=1.05,larg=8.4,vezes=3);p.passa([(858,577),(862,556),(880,541),(903,545),(917,562),(922,592)],forca=.95,larg=6.8);p.passa([(884,556),(890,566),(886,574)],forca=.6,larg=4.8,vezes=1)
+    for x,y in((322,470),(384,488),(690,572),(752,590)):p.reta((x,y),(x+34,y+10),forca=.5,larg=5.,vezes=1)
+    s=98;X,Y=604,506;T=lambda a,b:(X+(a*c+b*z)*s,Y+(a*z-b*c)*s);R=s
+    for u,g_ in((-1.5,.4),(1.5,2.2)):
+        x,y=T(u,1);p.roda(x,y,R,de=g_)
+        for i in range(6):a=g_+i*math.pi/3;p.reta((x+R*.10*math.cos(a),y+R*.10*math.sin(a)),(x+R*.90*math.cos(a),y+R*.90*math.sin(a)),forca=.55,larg=5.2,vezes=1)
+    for P in(((-1.5,1),(-.62,2.34)),((-1.5,1),(-.20,.92),(-.62,2.34),(-.70,2.62)),((1.02,2.26),(.62,1.42),(-.20,.92)),((1.5,1),(.90,3.02),(.60,3.10))):p.passa([T(*q)for q in P])
+    p.passa([T(-1.02,2.66),T(-.36,2.62)],larg=9.6);p.reta(T(.10,1.34),T(-.50,.50),forca=.9,larg=6.4);p.reta(T(-.08,1.36),T(.28,1.33),forca=.9,larg=6.4,vezes=1);p.reta(T(-.68,.52),T(-.32,.49),forca=.9,larg=6.4,vezes=1)
+    # a lata na garupa
+    p.reta(T(-.72,2.16),T(-2.10,2.18));p.passa([T(-2.04,2.22),T(-2.04,2.72),T(-1.16,2.70),T(-1.16,2.20)]);p.reta(T(-2.04,2.54),T(-1.16,2.53),forca=.6,larg=5.2,vezes=1);[p.reta(T(a,2.42),T(a,2.62),forca=.9,vezes=1)for a in(-1.80,-1.40)]
+    # ela, pequena: o vestido, os bracos esticados, as pernas que balancam longe do pedal
+    p.passa([T(-.50,3.58),T(-1.06,2.76),T(-.18,2.70),T(-.36,3.58)]);p.passa([T(-.40,3.44),T(.12,3.26),T(.62,3.06)]);p.passa([T(-.66,2.72),T(-.50,2.26),T(-.62,1.90),T(-.44,1.88)],larg=7.0);p.passa([T(-.32,2.70),T(.02,2.30),T(-.02,1.92),T(.17,1.93)],larg=7.0)
+    hx_,hy_=T(-.40,3.98);p.roda(hx_,hy_,39,40,de=1.9,n=15);[p.roda(hx_+a,hy_+b,3.0,n=5,forca=1.1,larg=6.,vezes=1)for a,b in((3,-5),(22,1))];p.roda(hx_+12,hy_+19,6,7,n=8,forca=.8,larg=5.2,vezes=1) # a boca aberta
+    p.passa([(hx_-28,hy_-28),(hx_-8,hy_-20),(hx_+16,hy_-24),(hx_+33,hy_-18)],forca=.75,larg=5.6,vezes=1)
+    for o,(a,b)in enumerate(((-35,-10),(-31,16))):# as trancas, em ziguezague, e o laco
+        q=[(hx_+a-i*17,hy_+b-i*(9-7*o)+(8 if i%2 else-8))for i in range(7)];q2=[(hx_+a-i*17,hy_+b-i*(9-7*o)-(8 if i%2 else-8))for i in range(7)];p.passa(q,forca=.95,larg=6.2,vezes=1);p.passa(q2,forca=.85,larg=6.,vezes=1);u,v=q[-1][0]-5,(q[-1][1]+q2[-1][1])/2;p.passa([(u,v),(u-17,v-12),(u-15,v+11),(u,v)],forca=.85,larg=5.6,vezes=1)
+    for a,b,d in((-2.74,1.62,.52),(-2.90,1.14,.62),(-2.78,.66,.44)):p.reta(T(a,b),T(a-d,b+.02),forca=.55,larg=5.2,vezes=1)
+    p.salva('riscado_antigo',True)
+def riscado_novo():# feito agora pela filha, no fim da mesma ladeira: de capacete, e olhando para tras
+    p=Prego(2026)
+    p.passa(curva7([(20,622),(180,645),(380,652),(620,648),(840,654),(1004,646)],8),forca=1.05,larg=8.4,vezes=3)
+    for x,y in((92,668),(206,684),(760,684),(872,676)):p.reta((x,y),(x+38,y+2),forca=.5,larg=4.4,vezes=1)
+    s=96;X,Y=540,648;T=lambda a,b:(X+a*s,Y-b*s)
+    bici_risco(p,T,raios=7);p.passa([T(.95,2.72),T(.66,2.84)]);p.passa([T(-.62,2.35),T(-.68,2.60)]);p.passa([T(-.98,2.64),T(-.36,2.62)],larg=9.6);p.roda(*T(1.04,2.95),12,n=8,forca=.95,larg=6.,vezes=1)
+    p.reta(T(-.70,2.16),T(-2.12,2.18));p.passa([T(-2.00,2.22),T(-2.00,2.76),T(-1.08,2.76),T(-1.08,2.20)],forca=1.);p.reta(T(-2.02,2.56),T(-1.08,2.57),forca=.7,larg=4.8,vezes=1);[p.reta(T(a,2.42),T(a,2.66),vezes=1)for a in(-1.76,-1.32)]
+    # o corta-vento cheio de vento, a perna que pedala, um braco no guidao e o outro dando tchau para a de trancas
+    p.passa([T(-.68,2.74),T(-.98,3.06),T(-.88,3.58),T(-.54,3.96),T(-.10,3.92),T(.02,3.36),T(-.06,2.76),T(-.68,2.74)]);p.passa([T(-.28,3.90),T(-.22,3.34),T(-.30,2.80)],forca=.65,larg=5.,vezes=1);p.passa([T(-.44,2.74),T(.36,2.30),T(.06,1.44),T(.34,1.42)]);p.passa([T(-.60,2.70),T(-.10,1.90),T(-.52,1.30),T(-.28,1.24)],forca=.85);p.passa([T(-.14,3.70),T(.24,3.10),T(.70,2.86)]);p.passa([T(-.54,3.76),T(-1.34,3.66),T(-1.74,4.36)]);[p.reta(T(-1.74,4.36),T(-1.74+u,4.36+v),forca=.85,larg=5.8,vezes=1)for u,v in((-.25,.08),(-.16,.25),(.0,.30),(.17,.23))]
+    hx_,hy_=T(-.26,4.42);p.passa([(hx_+47*math.cos(t),hy_+47*math.sin(t))for t in[-.18+i/11*3.50 for i in range(12)]]);[p.roda(hx_+a,hy_+b,3.4,n=5,forca=1.1,larg=5.6,vezes=1)for a,b in((-21,2),(3,2))];p.passa([(hx_-25,hy_+17),(hx_-12,hy_+27),(hx_+6,hy_+22)],forca=.9,larg=5.4,vezes=1)
+    p.passa([(hx_-58,hy_-8),(hx_-50,hy_-40),(hx_-22,hy_-64),(hx_+12,hy_-66),(hx_+42,hy_-46),(hx_+56,hy_-10),(hx_-58,hy_-8)],larg=7.);[p.reta((hx_+a,hy_-20),(hx_+b,hy_-54),forca=.8,larg=5.4,vezes=1)for a,b in((-26,-18),(0,0),(27,19))];p.reta(T(.98,3.18),T(1.0,3.34),forca=.6,larg=5.,vezes=1);p.reta(T(1.14,3.12),T(1.26,3.24),forca=.6,larg=5.,vezes=1) # trim
+    for d,(a,b)in((-1,(-50,16)),(1,(46,18))):
+        for i in range(4):p.passa([(hx_+a,hy_+b),(hx_+a-20-i*2,hy_+b-8+i*8),(hx_+a-40+i*3,hy_+b-10+i*13)]if d<0 else[(hx_+a,hy_+b),(hx_+a+16,hy_+b+8+i*5),(hx_+a+20+i*5,hy_+b+34-i*3)],forca=.8,larg=5.,vezes=1)
+    for a,b,d in((-2.85,1.7,.60),(-3.02,1.15,.72),(-2.88,.6,.55)):p.reta(T(a,b),T(a-d,b+.01),forca=.55,larg=5.2,vezes=1)
+    q=lambda x,y,k:[(x+k*16*math.sin(t)**3/16,y-k*(13*math.cos(t)-5*math.cos(2*t)-2*math.cos(3*t)-math.cos(4*t))/16)for t in[i/16*6.2832 for i in range(18)]];p.passa(q(846,236,40),larg=6.6)
+    p.salva('riscado_novo',False)
+for n,f in(('riscado_antigo',riscado_antigo),('riscado_novo',riscado_novo)):
+    if not SO or n in SO:f()
 # os cartoes dela saem de cartoes.py
 # o azulejo agora sai de superficies.py e a vista da janela de paisagem.py (os dois rodam dentro do Blender)
 print('ok')
