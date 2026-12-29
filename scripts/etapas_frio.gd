@@ -185,9 +185,16 @@ func pao() -> void:
 		j.quica(t, 0.03)
 		var ant := m.plano(1.0)
 		var estica := 0.0
-		while m.segura and vazio.call(-1) >= 0:
+		var caiu := 0
+		while m.ainda(0.45) and vazio.call(-1) >= 0:
 			var dt: float = await quadro
+			if m.segura: caiu = 0
+			elif caiu > 0: break
 			var q := m.plano(1.0)
+			if not m.segura: # soltou perto de um lugar vago: e para la que ela vai
+				for i in Paes.N:
+					var l := p.lugar(i)
+					if p.tem[i] < 0.5 and Vector2(q.x - l.x, q.z - l.z).length() < 1.0: q = Vector3(l.x, q.y, l.z); break
 			var alvo := Vector3(q.x, maxf(1.0, j.fis.topo(b, q) + 0.15), q.z)
 			b.position = b.position.lerp(alvo, 1.0 - exp(-dt * 17.0))
 			var v := (q - ant) / maxf(dt, 0.0001); ant = q
@@ -199,7 +206,7 @@ func pao() -> void:
 			mo.scale = mo.scale.lerp(Vector3.ONE * lerpf(0.30, 1.0, resta / 5.0), 1.0 - exp(-dt * 8.0))
 			for i in Paes.N:
 				var l := p.lugar(i)
-				if p.tem[i] < 0.5 and Vector2(b.position.x - l.x, b.position.z - l.z).length() < 0.60: _cai_massa(p, i)
+				if p.tem[i] < 0.5 and Vector2(b.position.x - l.x, b.position.z - l.z).length() < 0.60: _cai_massa(p, i); caiu += 1
 		if vazio.call(-1) >= 0: # sobrou na mao: volta para a tigela
 			pula(b, t.position + Vector3(0, 0.7, 0), 0.9, 0.3).tween_callback(b.queue_free)
 			Som.toca("massa", 0.4, 0.9)
@@ -278,11 +285,13 @@ func _porta(abre: bool) -> void: ## a mao no puxador: para baixo abre, para cima
 		Som.toca("puxador", 0.7)
 		var y0 := m.pos.y
 		var a0 := forno.aberta
+		var quer := a0
 		while m.segura:
 			var dt: float = await quadro
-			forno.aberta = lerpf(forno.aberta, clampf(a0 + (m.pos.y - y0) / (h * 0.36), 0.0, 1.0), 1.0 - exp(-dt * 10.0)) # pesada: atrasa
+			quer = clampf(a0 + (m.pos.y - y0) / (h * 0.36), 0.0, 1.0)
+			forno.aberta = lerpf(forno.aberta, quer, 1.0 - exp(-dt * 10.0)) # pesada: atrasa, mas vale onde a mao a deixou
 			if absf(forno.aberta - fim_) < 0.03: break
-		var vai_: float = fim_ if absf(forno.aberta - fim_) < 0.62 else 1.0 - fim_
+		var vai_: float = fim_ if absf(quer - fim_) < 0.62 else 1.0 - fim_
 		var w := j.create_tween()
 		w.tween_property(forno, "aberta", vai_, 0.10 + 0.34 * absf(forno.aberta - vai_)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		await w.finished
@@ -317,9 +326,10 @@ func _entra_no_forno(a: Node3D) -> void:
 	j.hud.mostra("")
 	await _sai_do_forno()
 ## a assadeira na mao, diante do forno. Devolve se ficou com ela la dentro ao soltar
-func _leva_na_frente(a: Node3D) -> bool:
+func _leva_na_frente(a: Node3D, sobe := false) -> bool: ## sobe = esta saindo do forno. Solta com pressa, ela ainda termina o caminho: nunca atravessa a frente do balcao
 	var dentro := false
-	while m.segura:
+	var falta := func() -> bool: return a.position.y > Forno.NA_GRADE.y + 1.0 or a.position.z > 9.2 if dentro else sobe and m.plano_z(Forno.FRENTE).y > -2.5 and a.position.y < -2.4
+	while m.ainda(0.9 if falta.call() else 0.0):
 		var dt: float = await quadro
 		var p := m.plano_z(Forno.FRENTE)
 		var q := a.position
@@ -385,7 +395,7 @@ func forneada() -> void:
 		guia(a, meio_de(a), Vector3(-7.4, 2.2, Forno.FRENTE))
 		await pega([a], 0.4)
 		Som.toca("grade", 0.7, 1.1)
-		if not await _leva_na_frente(a) and a.position.y > -2.5: break
+		if not await _leva_na_frente(a, true) and a.position.y > -2.5: break
 		anda(a, Vector3(Forno.NA_GRADE.x, Forno.NA_GRADE.y + 0.25, Forno.FRENTE), 0.22, Vector3.ZERO) # soltou antes de chegar em cima: volta para a grade
 		await espera(0.24)
 		anda(a, Forno.NA_GRADE, 0.24)
@@ -431,10 +441,11 @@ func creme() -> void:
 		var fase_ := 0.0
 		var xz := Vector2(a.position.x, a.position.z)
 		var desceu := false
-		while m.segura and p.liso() < 0.93:
+		while m.ainda(0.30) and p.liso() < 0.93:
 			var dt: float = await quadro
-			var d := (m.pos - ant) / h; ant = m.pos
-			if absf(d.y) > absf(d.x) * 0.7: alto = clampf(alto - d.y * 8.0, 0.0, 1.0); fase_ = acos(clampf(alto * 2.0 - 1.0, -1.0, 1.0)) # a mao desce, o amassador desce
+			var d := (m.mira() - ant) / h; ant = m.mira()
+			if not m.segura: alto = 0.0 # soltou: ele ainda desce uma vez ali
+			elif absf(d.y) > absf(d.x) * 0.7: alto = clampf(alto - d.y * 8.0, 0.0, 1.0); fase_ = acos(clampf(alto * 2.0 - 1.0, -1.0, 1.0)) # a mao desce, o amassador desce
 			else: fase_ += absf(d.x) * 38.0; alto = 0.5 + 0.5 * cos(fase_) # de lado, ele sobe e desce no proprio passo
 			var q := m.plano(1.4)
 			var l := p.to_local(q)
@@ -535,6 +546,7 @@ func milho() -> void:
 				var antes: float = frente[0]
 				var quer := clampf(p.x - fio.x, minf(antes, fim_), maxf(antes, fim_)) if lado > 0.0 else clampf(p.x - fio.x, minf(fim_, antes), maxf(fim_, antes))
 				frente[0] = move_toward(antes, quer, dt * 5.5)
+				_feito = is_equal_approx(frente[0], quer)
 				est[3] += absf(frente[0] - antes)
 				var n := g.corta(est[0], frente[0], lado > 0.0)
 				if n > 0 and est[3] > 0.16: est[3] = 0.0; Som.toca("debulha", 0.75, randf_range(0.92, 1.10)); m.treme(0.08, 0.02)
@@ -551,7 +563,7 @@ func milho() -> void:
 				f.global_position = f.global_position.lerp(fio + Vector3(frente[0], alto, 0) - f.global_basis * MEIO_LAMINA, 1.0 - exp(-dt * 24.0))
 				return true
 			f.quaternion = f.quaternion.slerp(Quaternion.from_euler(Vector3(0.10, PI / 2, 0)), k)
-			return false)
+			return false, 1.0)
 		q = est[0]
 		if q < 4:
 			anda(f, f.global_position + Vector3(0, 0.9, 0.2), 0.14); await espera(0.15)
@@ -621,7 +633,7 @@ func kiwi() -> void:
 		j.guia["esfrega"] = true
 		await pega([f])
 		j.fis.tira(f)
-		var est := [0.0, m.plano(meio.y), 0, 0.0] # quanto ja encostou, onde a mao estava, ultimo dente, tremor
+		var est := [0.0, m.plano(meio.y), 0, 0.0, 0.0] # quanto ja encostou, onde a mao estava, ultimo dente, tremor, quanto a mao ja pediu e a faca ainda nao cortou
 		await leva(f, 1.8, func(dt: float) -> bool:
 			var q := m.plano(meio.y)
 			var d := q - (est[1] as Vector3); d.y = 0.0
@@ -631,8 +643,11 @@ func kiwi() -> void:
 			if est[0] <= 0.0:
 				f.quaternion = f.quaternion.slerp(Quaternion.from_euler(Vector3(0.10, PI / 2, 0)), 1.0 - exp(-dt * 14.0))
 				return false
+			est[4] = minf(est[4] + d.length(), 1.3)
 			if est[0] >= 1.0:
-				var passo := minf(d.length(), dt * 14.0)
+				var passo := minf(est[4], dt * 14.0)
+				est[4] -= passo
+				_feito = est[4] <= 0.0
 				k.corte = minf(1.0, k.corte + passo / 5.2)
 				k.rotation.y = -k.corte * TAU
 				est[3] = lerpf(est[3], passo / maxf(dt, 0.0001), 1.0 - exp(-dt * 10.0))
@@ -645,7 +660,7 @@ func kiwi() -> void:
 			var alvo := meio + Vector3(0, Kiwi.AMP * dente, Kiwi.R + 0.10 - fundo + 0.9 * (1.0 - est[0]))
 			f.quaternion = f.quaternion.slerp(Quaternion.from_euler(Vector3(0.45 * signf(sin(k.corte * Kiwi.DENTES * TAU)), PI / 2, -0.36)), 1.0 - exp(-dt * 16.0))
 			f.global_position = f.global_position.lerp(alvo - f.global_basis * EtapasCalor.PONTA, 1.0 - exp(-dt * 26.0))
-			return true)
+			return true, 0.5)
 		anda(f, f.global_position + Vector3(0, 0.9, 0.8), 0.16); await espera(0.17)
 		anda(f, casa[0], 0.4, casa[1])
 		await espera(0.41)
@@ -665,10 +680,13 @@ func _torce_kiwi(k: Kiwi) -> void:
 		Som.toca("pega", 0.7)
 		var x0 := m.pos.x
 		var tic := 0.0
-		while m.segura and absf(k.torce) < CEDE:
+		var quer := 0.0
+		while (m.segura or absf(quer) >= 0.55) and absf(k.torce) < CEDE: # torceu o bastante e soltou: a fruta ainda cede sozinha
 			var dt: float = await quadro
 			var a := k.torce
-			k.torce = lerpf(a, clampf((m.pos.x - x0) / (h * 0.30), -1.0, 1.0) * 0.85, 1.0 - exp(-dt * 6.0)) # a fruta segura, e vai cedendo
+			if m.segura or m.soltou: quer = clampf((m.pos.x - x0) / (h * 0.30), -1.0, 1.0) * 0.85
+			if not m.segura and absf(quer) >= 0.55: quer = 0.85 * signf(quer)
+			k.torce = lerpf(a, quer, 1.0 - exp(-dt * (6.0 if m.segura else 12.0))) # a fruta segura, e vai cedendo
 			tic += absf(k.torce - a)
 			k.scale = Vector3(1.0 + 0.05 * absf(k.torce), 1.0 - 0.06 * absf(k.torce), 1.0 + 0.05 * absf(k.torce))
 			if tic > 0.10: tic = 0.0; Som.toca("torce_kiwi", 0.45 + 0.5 * absf(k.torce), 0.9 + 0.3 * absf(k.torce)); m.treme(0.12, 0.03)
@@ -732,21 +750,21 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 	var tinge := 0.0
 	_tom_do_cha(garrafa, 0.0)
 	var larga := func() -> void: arco(s, SAQUINHO, 0.4, DEITADO, 0.6)
+	var na_boca := false
 	while tinge < 1.0:
-		guia(s, meio_de(s), boca if s.position.y < 1.0 else GARRAFINHA + Vector3(0, 1.0, 0))
+		guia(s, meio_de(s), GARRAFINHA + Vector3(0, 1.0, 0) if na_boca else boca)
 		j.guia["esfrega"] = true
-		await pega([s], 0.3)
+		await pega([s], 0.3, [[garrafa]] if na_boca else [])
 		Som.toca("toque_mole", 0.6)
 		j.fis.tira(s)
-		var na_boca := false
 		var ant := s.position.y
 		var molhou := false
-		while m.segura and tinge < 1.0:
+		while m.ainda(1.1 if absf(m.plano_z(GARRAFINHA.z).x - GARRAFINHA.x) < 1.3 else 0.0) and tinge < 1.0:
 			var dt: float = await quadro
 			var q := m.plano_z(GARRAFINHA.z)
 			if not na_boca:
 				var al := Vector3(q.x, maxf(q.y, 0.3), GARRAFINHA.z)
-				if absf(q.x - GARRAFINHA.x) < 1.3 and q.y > 1.6: al = boca
+				if absf(q.x - GARRAFINHA.x) < 1.3 and (q.y > 1.6 or not m.segura): al = boca
 				if absf(al.x - s.position.x) > 0.3: al.y = maxf(al.y, 3.0) # por cima do gargalo, nunca pelo vidro
 				if s.position.y < 2.6 and absf(s.position.x - GARRAFINHA.x) < 1.5: al.x = s.position.x
 				s.position = s.position.lerp(al, 1.0 - exp(-dt * 14.0))
@@ -754,8 +772,8 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 				na_boca = s.position.distance_to(boca) < 0.25
 				ant = s.position.y
 				continue
-			if absf(q.x - GARRAFINHA.x) > 2.4 and s.position.y > 2.5: break # puxou para fora
-			var y := clampf(q.y - 0.4, 0.28, 3.3)
+			if absf(q.x - GARRAFINHA.x) > 2.4 and s.position.y > 2.5: na_boca = false; break # puxou para fora
+			var y := clampf(q.y - 0.4, 0.28, 3.3) if m.segura else 0.9 # solto, ele desce e fica de molho
 			s.position = s.position.lerp(Vector3(GARRAFINHA.x, y, GARRAFINHA.z), 1.0 - exp(-dt * 13.0))
 			var d := absf(s.position.y - ant); ant = s.position.y
 			var dentro := s.position.y < 1.35
@@ -768,8 +786,7 @@ func _mergulha(ag: Agua) -> void: ## o saquinho entra e sai, e a cor desce
 				ag.agita = maxf(ag.agita, minf(0.5, d * 6.0))
 			s.rotation.z = lerpf(s.rotation.z, 0.12 * sin(Time.get_ticks_msec() * 0.004), 1.0 - exp(-dt * 5.0))
 			segue_(GARRAFINHA + Vector3(0, (1.05 + 0.75 * sin(Time.get_ticks_msec() * 0.007)) + 0.4, 0))
-		if tinge < 1.0:
-			if s.position.y < 2.5 and absf(s.position.x - GARRAFINHA.x) < 0.8: anda(s, boca, 0.25); await espera(0.26) # sobe pelo gargalo antes de sair
+		if tinge < 1.0 and not na_boca: # largado fora da garrafa: volta para o balcao. Dentro dela, fica de molho, esperando a mao
 			larga.call()
 			await espera(0.42)
 	j.guia = {}
@@ -1163,13 +1180,16 @@ func antes_da_luz() -> void:
 		await pega([d], 0.35)
 		Som.toca("dente", 0.6)
 		d.reparent(j)
+		var aponta := Vector3.ZERO ## onde a mao soltou: o dente ainda vinha atras dela
 		while m.segura:
 			var dt: float = await quadro
 			var q := m.plano_z(Cartoes.Z + 0.6)
+			aponta = q
 			if d.position.y < boca.y - 0.05 and absf(q.x - boca.x) > 0.25: q.x = d.position.x # sai pela boca, e nao pelo papel
 			d.position = d.position.lerp(Vector3(q.x, q.y, Cartoes.Z + (0.6 if d.position.y > boca.y else 0.12)), 1.0 - exp(-dt * 14.0))
 		if d.position.distance_to(boca) > 0.9 and d.position.y > boca.y - 0.4: break
 		if Vector2(d.position.x - boca.x, d.position.y - boca.y).length() > 0.9: break
+		if aponta.y > boca.y - 0.4 and Vector2(aponta.x - boca.x, aponta.y - boca.y).length() > 0.9: anda(d, boca + Vector3(0, 0.5, 0.3), 0.14); await espera(0.15); break # puxou depressa: ele termina de sair pela boca
 		var de := d.transform
 		j.create_tween().tween_method(func(x: float) -> void: d.global_transform = de.interpolate_with(casa, x), 0.0, 1.0, 0.25)
 		await espera(0.26)
@@ -1187,13 +1207,17 @@ func antes_da_luz() -> void:
 		guia(moeda, meio_de(moeda), boca + Vector3(0, 0.3, 0))
 		await pega([moeda], 0.4)
 		Som.toca("moeda", 0.7)
+		var al := moeda.position
 		while m.segura:
 			var dt: float = await quadro
 			var q := m.plano_z(Cartoes.Z + 0.5)
-			var al := Vector3(q.x, maxf(q.y, 0.15), Cartoes.Z + 0.5)
+			al = Vector3(q.x, maxf(q.y, 0.15), Cartoes.Z + 0.5)
 			moeda.position = moeda.position.lerp(al, 1.0 - exp(-dt * 13.0))
 			moeda.rotation.x = lerpf(moeda.rotation.x, PI / 2, 1.0 - exp(-dt * 8.0))
-		if Vector2(moeda.position.x - boca.x, moeda.position.y - boca.y).length() < 1.3: break
+		if Vector2(al.x - boca.x, al.y - boca.y).length() < 1.3: # vale onde a mao a soltou
+			var falta := moeda.position.distance_to(boca)
+			if falta > 1.3: anda(moeda, Vector3(boca.x, boca.y + 0.4, al.z), 0.05 + 0.03 * falta, Vector3(PI / 2, moeda.rotation.y, moeda.rotation.z)); await espera(0.06 + 0.03 * falta)
+			break
 		var de := moeda.transform
 		j.create_tween().tween_method(func(x: float) -> void: moeda.transform = de.interpolate_with(mc, smoothstep(0.0, 1.0, x)), 0.0, 1.0, 0.35)
 		await espera(0.36)

@@ -91,11 +91,27 @@ func modo(n: Node3D, m: int) -> void:
 	d.ant = b.global_transform; d.atual = d.ant
 func larga(n: Node3D) -> void: modo(n, SOLTO)
 func dorme(n: Node3D, v := true) -> void: ## encaixado na lancheira: a grade ja garante o espaco
-	if c.has(n): c[n]["dorme"] = v; c[n].corpo.process_mode = Node.PROCESS_MODE_DISABLED if v else Node.PROCESS_MODE_INHERIT
+	if not c.has(n): return
+	var b: RigidBody3D = c[n].corpo
+	if not v: # o corpo ficou onde a mao soltou a peca. Acorda onde ela esta agora: senao ele varre o caminho ate ela e da um tranco em quem estiver ali
+		b.global_transform = _reto(n)
+		b.linear_velocity = Vector3.ZERO; b.angular_velocity = Vector3.ZERO
+		c[n].ant = b.global_transform; c[n].atual = b.global_transform
+	c[n]["dorme"] = v; b.process_mode = Node.PROCESS_MODE_DISABLED if v else Node.PROCESS_MODE_INHERIT
 func puxa(n: Node3D, alvo: Vector3, forca := 20.0) -> void: ## a mao puxa com mola, sem teleporte
 	var b: RigidBody3D = c[n].corpo
+	if not b.global_position.is_finite(): _conserta(n)
+	if not alvo.is_finite(): return
 	b.sleeping = false
 	b.linear_velocity = ((alvo - b.global_position) * forca).limit_length(95.0)
+## numa trombada exata, um corpo no mesmissimo lugar do outro, o motor as vezes responde um numero invalido, e a comida sumiria da mao: volta para o ultimo lugar que valia
+func _conserta(n: Node3D) -> void:
+	var d: Dictionary = c[n]
+	var b: RigidBody3D = d.corpo
+	var bom: Transform3D = d.atual if (d.atual as Transform3D).is_finite() else d.ant
+	b.global_transform = bom
+	b.linear_velocity = Vector3.ZERO; b.angular_velocity = Vector3.ZERO
+	d.ant = bom; d.atual = bom
 func _physics_process(dt: float) -> void:
 	_mudo = maxf(0.0, _mudo - dt)
 	for n: Variant in c.keys():
@@ -117,6 +133,7 @@ func _physics_process(dt: float) -> void:
 				if b.global_position.y < -6.0: b.global_position = Vector3(-7.4, 1.0, 1.0); b.linear_velocity = Vector3.ZERO
 				var lado := Vector2(b.linear_velocity.x, b.linear_velocity.z).limit_length(12.0) # um tranco da mao empurra, nao arremessa
 				b.linear_velocity = Vector3(lado.x, b.linear_velocity.y, lado.y)
+		if d.modo != FIXO and not (b.global_transform.is_finite() and b.linear_velocity.is_finite()): _conserta(n)
 		d.vel = b.linear_velocity.length()
 		d.atual = b.global_transform
 ## A mao e mais rapida do que os outros conseguem sair da frente. Por passo, a peca anda so ate encostar; dali em diante empurra devagar e
@@ -124,15 +141,19 @@ func _physics_process(dt: float) -> void:
 const EMPURRA := 2.5
 func _freia(b: RigidBody3D, dt: float) -> void:
 	var v := b.linear_velocity
+	if not v.is_finite(): b.linear_velocity = Vector3.ZERO; return
 	for i in 3:
 		if v.length() <= EMPURRA: break
 		var bate := b.move_and_collide(v * dt, true, 0.02, true, 4)
 		if bate == null: break
 		var mudou := false
+		var anda := bate.get_travel()
+		if not anda.is_finite(): anda = Vector3.ZERO
 		for k in bate.get_collision_count():
 			var fora := bate.get_normal(k)
+			if not fora.is_finite(): continue # sem direcao nao ha para onde escorregar: os outros pontos do mesmo toque respondem por ele
 			var entra := -v.dot(fora)
-			var pode := maxf(EMPURRA, -bate.get_travel().dot(fora) / dt)
+			var pode := maxf(EMPURRA, -anda.dot(fora) / dt)
 			if entra > pode + 0.01: v += fora * (entra - pode); mudou = true
 		if not mudou: break
 	b.linear_velocity = v
@@ -212,7 +233,7 @@ func _vizinhos(n: Node3D, area := Rect2(-1e4, -1e4, 2e4, 2e4)) -> Array:
 	var of := a.get_center() - n.global_position
 	var r: Array = []
 	for o: Variant in c:
-		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree(): continue
+		if o == n or not is_instance_valid(o) or not (o as Node3D).is_visible_in_tree() and c[o].vai == null: continue
 		var b := caixa(o)
 		var res: bool = c[o].vai != null # quem ainda esta no ar ja tem lugar marcado: conta la, e nao onde esta agora
 		if res: b.position += (c[o].vai as Vector3) - (o as Node3D).global_position

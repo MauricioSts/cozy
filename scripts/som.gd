@@ -2,9 +2,9 @@ extends Node
 ## Efeitos com variacao, lacos que seguem a mao, ambiente, frases esparsas e temas.
 ## No navegador tudo toca como amostra e os efeitos de barramento nao existem: a sala ja vem gravada nos arquivos, aqui e so acabamento.
 signal legenda(nome: String)
-const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite", "chuva", "espalha", "espreme", "cigarra", "ventilador", "massinha", "forno", "tique", "dedo_vidro", "vento", "mel", "palma", "descascador", "peneira", "abelhas", "mexe", "milho", "sanfona", "fogueira"]
-const TEMAS: Array[String] = ["tema_dia", "tema_desenho", "tema_fim", "tema_festa"]
-const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0, "chuva": 0.0, "cigarra": 0.0, "ventilador": 0.0, "vento": 0.0, "abelhas": 0.0, "sanfona": 0.0, "fogueira": 0.0}
+const LACOS: Array[String] = ["esfrega", "torneira", "enxague", "iogurte", "coco", "casca", "encher", "arrasto", "agua_cuba", "pano_seco", "pano_umido", "amb_passaros", "amb_mar", "amb_geladeira", "noite", "chuva", "espalha", "espreme", "cigarra", "ventilador", "massinha", "forno", "tique", "dedo_vidro", "vento", "mel", "palma", "descascador", "peneira", "abelhas", "mexe", "milho", "sanfona", "fogueira", "manivela", "bate_vitamina", "ventania"]
+const TEMAS: Array[String] = ["tema_dia", "tema_desenho", "tema_fim", "tema_festa", "tema_vento"]
+const MANHA := {"amb_passaros": 0.7, "amb_mar": 0.6, "amb_geladeira": 0.5, "noite": 0.0, "chuva": 0.0, "cigarra": 0.0, "ventilador": 0.0, "vento": 0.0, "abelhas": 0.0, "sanfona": 0.0, "fogueira": 0.0, "ventania": 0.0}
 const VENTO := 0.55 ## o ventilador fica no fundo, atras de tudo o que a mao faz
 const LADOS: Array[float] = [-0.35, -0.18, 0.0, 0.18, 0.35]
 const COCO := 4.2 ## segundos do coco.ogg em que a garrafa enche (ver gera_audio2.py)
@@ -123,7 +123,12 @@ func toca(nome: String, vol := 1.0, tom := 1.0) -> void: _efeito(nome, vol, tom,
 func toca_em(nome: String, tela: float, vol := 1.0, tom := 1.0) -> void:
 	var k := clampi(roundi((tela + 1.0) * 2.0), 0, 4)
 	_efeito(nome, vol, tom, "Efeitos" if k == 2 else "Efeitos%d" % k)
+var troca := {} ## no dia da lata, a trava estala como metal: nome de sempre -> nome de hoje
+func puro(nome: String, vol := 1.0, tom := 1.0) -> void: ## o som de sempre, mesmo no dia da lata: a garrafa e a jarra continuam as mesmas
+	var t := troca
+	troca = {}; toca(nome, vol, tom); troca = t
 func _efeito(nome: String, vol: float, tom: float, barra: String) -> void:
+	if _var.has(troca.get(nome, "")): nome = troca[nome]
 	if not ligado or not _var.has(nome) or (_silencio > 0.0 and vol < 0.9): return
 	var l: Array = _var[nome]
 	var k := randi() % l.size()
@@ -136,6 +141,8 @@ func nota(i: int, vol := 0.9) -> void:
 	if not ligado: return
 	var k := posmod(i, _var["nota"].size())
 	_dispara("nota%d" % k, _var["nota"][k], vol, 1.0, "Efeitos")
+func tubo(i: int, vol := 0.6) -> void: ## o mensageiro dos ventos: afinado, sem sorteio
+	if ligado: _dispara("tubo%d" % i, _var["tubo"][i], vol, 1.0, "Efeitos")
 func _dispara(chave: String, s: AudioStream, vol: float, tom: float, barra: String) -> bool:
 	var t := Time.get_ticks_usec() * 1e-6
 	var u: Array = _quando.get(chave, [-1.0, 0])

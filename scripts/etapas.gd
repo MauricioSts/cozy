@@ -95,7 +95,7 @@ func poe_mesa(n: int) -> void:
 	mesa.banana.position = BANANA; mesa.banana.rotation.y = 0.07 # o cabinho passa por tras do prato
 	bolachas()
 func poe_coisa(k: String, l: Array, lembra := "") -> MeshInstance3D: ## l = [lugar, giro, familia do toque]
-	var o := poe(k, l[0], l[1])
+	var o := poe(j.peca(k), l[0], l[1])
 	o.name = k
 	o.set_meta("som", "toque_" + l[2])
 	if lembra != "": o.set_meta("lembra", lembra)
@@ -116,8 +116,9 @@ func poe_faca(p: Vector3) -> void:
 	f.set_meta("casa", [f.position, f.rotation])
 	j.fis.poe(f, "metal", 1.0)
 	mesa["faca"] = f
+func novo_guardanapo() -> PanoDobra: return PanoDobra.new() ## a estampa e do dia
 func poe_guardanapo(p: Vector3) -> void: ## dobrado em quatro
-	var g := PanoDobra.new()
+	var g := novo_guardanapo()
 	g.dobras = [[Vector3.ZERO, Vector3(1, 0, 0), 1.0], [Vector3.ZERO, Vector3(0, 0, 1), 1.0]]
 	g.refaz(); j.add_child(g); g.position = p
 	mesa["guardanapo"] = g
@@ -213,10 +214,14 @@ func empurra(n: Node3D, alvo: Vector3, faixa: Callable, frente := 3.5) -> void:
 		await pega([n], 0.05)
 		Som.toca("pega", 0.8)
 		var dif := n.position.x - m.plano(1.3).x
-		while m.segura and (alvo.x - n.position.x) * lado > 0.08:
+		var quer := n.position.x
+		var na_mao := true
+		while (na_mao or (quer - n.position.x) * lado > 0.05) and (alvo.x - n.position.x) * lado > 0.08: # solta depressa, ela ainda escorrega ate onde a mao a mandou
 			var dt: float = await quadro
 			if j._cam_t and j._cam_t.is_valid(): j._cam_t.kill()
-			var x := lerpf(n.position.x, m.plano(1.3).x + dif, 1.0 - exp(-dt * 6.5))
+			if not na_mao and m.apertou and j.sobre(n, 0.05) >= 0.0: na_mao = true; dif = n.position.x - m.plano(1.3).x # pega no meio do caminho
+			if na_mao: quer = m.plano(1.3).x + dif; na_mao = m.segura
+			var x := lerpf(n.position.x, quer, 1.0 - exp(-dt * 6.5))
 			x = n.position.x + clampf(x - n.position.x, -17.0 * dt, 17.0 * dt)
 			x = clampf(x, minf(alvo.x, 0.0), maxf(alvo.x, 0.0))
 			var p := Vector3(x, 0.0, faixa.call(x))
@@ -312,9 +317,11 @@ func pega(l: Array, folga := 0.15, depois: Array = []) -> Node3D:
 		_pego = null
 		if n in l and m.segura: j.guia = {}; return n
 	while true:
-		await quadro
+		var ja := _cedo and m.segura
+		_cedo = false
+		if not ja: await quadro
 		_resgata(l)
-		if m.apertou and not j.hud.ocupado():
+		if (m.apertou or ja) and not j.hud.ocupado():
 			var n := j.escolhe(l, folga)
 			for x: Array in depois:
 				if n == null: n = j.escolhe(x, 0.05)
@@ -328,6 +335,21 @@ func clica(l: Array, folga := 0.15, depois: Array = []) -> Node3D:
 	var n := await pega(l, folga, depois)
 	m.larga()
 	return n
+var _cedo := false ## a mao apertou de novo enquanto o objeto terminava o caminho: a proxima espera recebe este aperto
+## puxar, abrir, enrolar: o objeto tem peso e vem atras da mao, mas vale onde ela aponta. Quem puxa e solta depressa nao perde o que pediu: ele termina o caminho sozinho.
+## x = onde ele esta; ate = dali em diante a mao ja nao precisa; leve = quao depressa ele vem; veloz = o maximo por segundo;
+## pede() = ate onde a mao o quer agora; anda(x, quanto andou, dt) = poe o objeto la. Devolve onde ele ficou
+func acompanha(x: float, ate: float, leve: float, veloz: float, pede: Callable, anda_: Callable) -> float:
+	var quer := x
+	var na_mao := true
+	while x < ate and (na_mao or quer - x > 0.008):
+		var dt: float = await quadro
+		if na_mao: quer = pede.call(); na_mao = m.segura
+		elif m.apertou: _cedo = true
+		var a := x
+		x = minf(lerpf(a, quer, 1.0 - exp(-dt * (leve if na_mao else maxf(leve, 14.0)))), a + veloz * dt)
+		anda_.call(x, x - a, dt)
+	return x
 var _mira := Vector3.ZERO ## para onde a mao quer levar, mesmo com o objeto preso num ima
 var _pega := Vector3.ZERO ## em que ponto da peca a mao segura
 var _roda := false ## a peca na mao ainda esta girando
@@ -341,8 +363,10 @@ func ima(n: Node3D, p: Vector3, k: float) -> void:
 	var q := n.global_position
 	var lado := k * clampf(1.0 - maxf(0.0, p.y - 0.15 - q.y) * 5.0, 0.0, 1.0)
 	n.global_position = Vector3(lerpf(q.x, p.x, lado), lerpf(q.y, p.y, k), lerpf(q.z, p.z, lado))
-## leva o objeto com a mao ate soltar; o objeto tem peso, passa por cima do que encontra e pende com o movimento
-func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
+## leva o objeto com a mao ate soltar; o objeto tem peso, passa por cima do que encontra e pende com o movimento.
+## resta = segundos em que ele, ja solto, ainda termina o que a mao pediu (ver Mao.ainda); extra poe _feito = true quando nao falta mais nada
+var _feito := false
+func leva(n: Node3D, alto := 1.0, extra := Callable(), resta := 0.0) -> void:
 	Som.toca("pega", 0.8)
 	if n.has_meta("lembra") and not n.has_meta("lembrada"): n.set_meta("lembrada", true); j.lembra(n)
 	m.treme(0.15, 0.03)
@@ -364,7 +388,8 @@ func leva(n: Node3D, alto := 1.0, extra := Callable()) -> void:
 	var muro := 0.0
 	_roda = false
 	var bal := minf(1.0, 1.3 / maxf(lim.size.x, lim.size.z)) # peca comprida balanca menos: a ponta dela anda mais
-	while m.segura:
+	_feito = false
+	while m.ainda(resta) and (m.segura or not _feito):
 		var dt: float = await quadro
 		t = minf(1.0, t + dt * 7.0)
 		_pega = dif * (1.0 - 0.5 * t)
@@ -518,10 +543,11 @@ func solta_travas() -> void: ## puxar com a unha, como na vida real, ou so clica
 		while x < 0.93:
 			var dt: float = await quadro
 			preso += dt
+			var puxou := (m.plano(0.6).z - z0) / 1.7
 			if not m.segura and not clique:
-				if m.pos.distance_to(p0) > 14.0: break
-				clique = true # apertou e soltou no lugar, depressa ou devagar
-			var alvo := 1.02 if clique else clampf((m.plano(0.6).z - z0) / 1.7, 0.0, 1.0) + preso * 0.12
+				if puxou < 0.15 and m.pos.distance_to(p0) > 14.0: break # a mao foi para outro lado
+				clique = true # soltou no lugar, ou deu um puxao depressa: ela termina de abrir sozinha
+			var alvo := 1.02 if clique else clampf(puxou, 0.0, 1.0) + preso * 0.12
 			var a := x
 			x = lerpf(a, minf(alvo, 1.02), 1.0 - exp(-dt * 12.0))
 			n.rotation.x = 0.20 * x * (2.0 - x)
@@ -551,16 +577,17 @@ func levanta_tampa() -> void:
 		var y0 := m.pos.y
 		var h := j.get_viewport().get_visible_rect().size.y
 		var a := 0.0
+		var alvo := 0.0 # ate onde a mao a quer: ao soltar vale isto, e nao onde a tampa, que vem atras, ja chegou
 		var tq := 0.0
 		while m.segura:
 			var dt: float = await quadro
-			var alvo := clampf((y0 - m.pos.y) / (h * 0.42), 0.0, 1.0)
+			alvo = clampf((y0 - m.pos.y) / (h * 0.42), 0.0, 1.0)
 			var b := lerpf(a, alvo, 1.0 - exp(-dt * 9.0))
 			tq += absf(b - a); a = b
 			j.tampa.rotation.x = -a * 1.92
 			if tq > 0.05: tq = 0.0; Som.toca("dobradica", 0.9, 0.9 + a * 0.3)
 			if a > 0.97: break
-		if a > 0.42:
+		if alvo > 0.42:
 			var w := j.create_tween()
 			w.tween_property(j.tampa, "rotation:x", -1.98, 0.30 * (1.0 - a) + 0.10).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			w.tween_property(j.tampa, "rotation:x", -1.90, 0.12)
@@ -785,7 +812,7 @@ func derrama(fonte: Node3D, vaso: Node3D, o: Dictionary, nivel: Callable) -> voi
 		fonte.rotation.z = 0.0
 		arco(fonte, casa, 0.75, Vector3.ZERO, 0.25)
 		await espera(0.62)
-		Som.toca("assenta", 0.6)
+		Som.puro("assenta", 0.6)
 		await espera(0.14)
 	for k in 30: # a superficie se acalma
 		forca_ *= 0.85
@@ -855,9 +882,9 @@ func faz_garrafa(p: Vector3, cheia := false) -> Node3D:
 	a.name = "agua"
 	n.add_child(a)
 	a.nivel = 1.55 if cheia else 0.0
-	n.add_child(Pecas.criar("garrafa"))
+	n.add_child(Pecas.criar(j.peca("garrafa")))
 	if cheia:
-		var t := Pecas.criar("garrafa_tampa")
+		var t := Pecas.criar(j.peca("garrafa_tampa"))
 		t.position.y = 2.02
 		n.add_child(t)
 	return n
@@ -878,10 +905,15 @@ func fecha_garrafa() -> void:
 	var t: Node3D = mesa.garrafa_tampa
 	await leva_ate([t], garrafa.position, 1.2, func(n: Node3D) -> void:
 		j.fis.tira(n); j.brinq.erase(n)
+		var boca := garrafa.global_position + Vector3(0, 2.32, 0)
+		if n.global_position.distance_to(boca) > 1.2: # largada de longe: vai por cima da jarra, e nao atraves dela
+			arco(n, boca, 0.3, null, 0.6)
+			await espera(0.3)
 		n.reparent(garrafa)
 		j.create_tween().tween_property(n, "position", Vector3(0, 2.32, 0), 0.15)
 		Som.toca("rosca", 1.0)
-		await espera(0.15), 3.1)
+		await espera(0.15)
+		n.position = Vector3(0, 2.32, 0), 3.1) # largada de longe, no ultimo quadro ela ainda vinha, e a dica apontava para o lado da garrafa
 	var g := 0.0
 	var ac := 0.0
 	while g < 1.0:
@@ -889,16 +921,17 @@ func fecha_garrafa() -> void:
 		guia(t, c + Vector3(-1.0, 0, 0), c + Vector3(1.8, 0, 0))
 		await pega([garrafa], 0.5)
 		var x := m.pos.x
-		while m.segura and g < 1.0:
-			await quadro
-			var d := absf(m.pos.x - x) / j.get_viewport().get_visible_rect().size.y
+		var quer := g
+		while g < 1.0 and (m.segura or quer - g > 0.008): # mao rapida: a tampinha termina de girar o que ela pediu
+			var dt: float = await quadro
+			if m.segura and not m.apertou or m.soltou: quer += absf(m.pos.x - x) / j.get_viewport().get_visible_rect().size.y * 2.2
 			x = m.pos.x
-			d = minf(d * 1.7, 0.05)
+			var d := minf(quer - g, dt * 3.0)
 			g += d; ac += d
 			t.rotation.y -= d * 9.0
 			t.position.y = lerpf(2.32, 2.02, minf(g, 1.0))
 			if ac > 0.075: ac = 0.0; Som.toca("rosca", 0.7 + g * 0.3, 0.9 + g * 0.25)
-	Som.toca("clac", 0.5, 1.4); j.quica(garrafa, 0.06)
+	Som.puro("clac", 0.5, 1.4); j.quica(garrafa, 0.06)
 	await espera(0.35)
 	arco(garrafa, GARRAFA, 0.8, null, 1.7)
 func banana() -> void:
@@ -917,10 +950,10 @@ func banana() -> void:
 				await pega([b, tabua], 0.5)
 				Som.toca("unha", 0.6)
 			var ant := m.plano(0.8)
-			while m.segura and b.tiras[i] < Banana.FIM:
+			while (m.segura or quer - b.tiras[i] > 0.01) and b.tiras[i] < Banana.FIM: # solta no meio, a casca ainda desce ate onde a mao puxou
 				var dt: float = await quadro
 				var p := m.plano(0.8)
-				quer = minf(Banana.FIM + 0.03, quer + (maxf(0.0, p.x - ant.x) + 0.4 * absf(p.z - ant.z)) / Banana.L * 1.15)
+				if m.segura and not m.apertou or m.soltou: quer = minf(Banana.FIM + 0.03, quer + (maxf(0.0, p.x - ant.x) + 0.4 * absf(p.z - ant.z)) / Banana.L * 1.15)
 				ant = p
 				var a: float = b.tiras[i]
 				var q := minf(lerpf(a, quer, 1.0 - exp(-dt * 10.0)), a + dt * 1.6)
@@ -1284,7 +1317,7 @@ func mira_corte(p: Vector3) -> Array:
 	var r: Array = []
 	var md := 1.5
 	for d in pecas:
-		if not tem_segmentos(d.tipo) or d.posta: continue
+		if not tem_segmentos(d.tipo) or d.posta or not d.no.visible: continue
 		for k in range(d.ini + 1, d.fim):
 			var q: Vector3 = d.no.call("marca", k)
 			var x := Vector2(q.x - p.x, q.z - p.z).length()
@@ -1315,7 +1348,10 @@ func parte(d: Dictionary, k: int, guarda := true) -> Array: ## vale para tudo o 
 		n.rotation.y = b.rotation.y
 		var e := nova(d.tipo, n, f.x, f.y, f.z, p)
 		e.ini = x[0]; e.fim = x[1]; e.rot = d.rot
+		var ocupado := pecas.any(func(o: Dictionary) -> bool: return not o.posta and o.id != d.id and not o.id in novas and o.id != e.id and j.fis.caixa(n).grow(0.02).intersects(j.fis.caixa(o.no)))
+		if ocupado: n.global_position = p - v * float(x[2]) * 0.16 # ha alguem do lado: nasce onde ja estava, e o talho a empurra, com o vizinho junto
 		j.fis.larga(n)
+		if ocupado: (j.fis.c[n].corpo as RigidBody3D).linear_velocity = v * float(x[2]) * 3.6
 		novas.append(e.id)
 	pecas.erase(d)
 	b.queue_free()
@@ -1338,20 +1374,35 @@ func cola() -> void: ## desfaz o ultimo corte
 	e.id = h[3] # volta a ser o mesmo pedaco: o corte anterior ainda o conhece por este numero, e sem isto a banana se duplicava
 	var q := j.fis.vaga(n, casa_tira, AREA)
 	Som.toca("solta_casca", 0.8)
-	if Vector2(q.x - casa_tira.x, q.z - casa_tira.z).length() > 1.0: _abre_lugar(n); return
+	if Vector2(q.x - casa_tira.x, q.z - casa_tira.z).length() > 1.0 or j.fis.toca(n, q + Vector3.UP * 0.04, 0.03): _abre_lugar(n); return
 	n.position = q
 	j.fis.larga(n); j.quica(n)
 ## mesa cheia: quem estava no lugar da comida inteira pula para onde houver espaco, e so entao ela aparece
 func _abre_lugar(n: Node3D) -> void:
 	n.position = casa_tira
+	n.visible = false
+	n.set_meta("na_fila", true)
+	while pecas.any(func(d: Dictionary) -> bool: return d.no != n and d.no.has_meta("na_fila") and (d.no as Node).get_index() < n.get_index()): # dois cortes desfeitos seguidos: um de cada vez, senao o segundo expulsaria o primeiro, ainda escondido, e ele nunca mais apareceria
+		await quadro
+		if not is_instance_valid(n) or not j.fis.tem(n): return
 	var ali := j.fis.caixa(n).grow(0.06)
 	ali.position.y = -1.0; ali.size.y = 9.0
 	for d in pecas:
-		if not d.posta and d.no != n and ali.intersects(j.fis.caixa(d.no)): pousa(d.no, (d.no as Node3D).global_position, 1.4, 0.26)
-	n.visible = false
-	await espera(0.42)
-	if not is_instance_valid(n) or not j.fis.tem(n): return # desfeito outra vez nesse meio tempo
-	n.visible = true; j.quica(n)
+		if not d.posta and d.no != n and d.no.visible and ali.intersects(j.fis.caixa(d.no)): pousa(d.no, (d.no as Node3D).global_position, 1.4, 0.26)
+	j.fis.c[n].vai = casa_tira # escondida, ela ja guarda o lugar: quem pousar agora escolhe outro
+	var t := 0.0
+	while true:
+		t += await quadro
+		if not is_instance_valid(n) or not j.fis.tem(n): return # desfeito outra vez nesse meio tempo
+		if t < 0.42: continue
+		var livre := true
+		for d in pecas: # na mao, no ar ou empurrada para ca: enquanto houver alguem ali, ela espera. Senao apareceria por dentro
+			if d.posta or d.no == n or not d.no.visible or not ali.intersects(j.fis.caixa(d.no)): continue
+			livre = false
+			if j.fis.c[d.no].modo == Fisica.SOLTO: pousa(d.no, (d.no as Node3D).global_position, 1.4, 0.26)
+		if livre: break
+	j.fis.c[n].vai = null
+	n.remove_meta("na_fila"); n.visible = true; j.quica(n)
 	if j.fis.c[n].modo == Fisica.FIXO: j.fis.larga(n)
 # ---------------------------------------------------------------- 4. completar
 func miolo() -> Dictionary: ## o que vai dentro da trouxa, e o que sai do balcao antes dela
@@ -1441,19 +1492,21 @@ func dobra(g: PanoDobra, o: Vector3, n: Vector3, de: Vector3, para: Vector3) -> 
 		Som.toca("pano", 0.8)
 		var z0 := m.plano(0.1)
 		var a := 0.0
+		var alvo := 0.0
 		var tq := 0.0
 		while m.segura:
 			var dt: float = await quadro
-			var alvo := clampf((m.plano(0.1) - z0).dot(-n) / (de - para).length() * 1.1, 0.0, 1.0)
+			alvo = clampf((m.plano(0.1) - z0).dot(-n) / (de - para).length() * 1.1, 0.0, 1.0)
 			var b := lerpf(a, alvo, 1.0 - exp(-dt * 10.0))
 			tq += absf(b - a)
 			if absf(b - float(d[2])) > 0.002: d[2] = b; g.refaz()
 			a = b
 			if tq > 0.12: tq = 0.0; Som.toca("pano", 0.6)
-		var f := 1.0 if a > 0.5 else 0.0
+		var f := 1.0 if alvo > 0.5 else 0.0 # vale onde a mao soltou, mesmo que o pano ainda venha atras
+		var s := 0.14 + 0.16 * absf(f - a)
 		var t := j.create_tween()
-		t.tween_method(func(x: float) -> void: d[2] = x; g.refaz(), a, f, 0.16)
-		await espera(0.18)
+		t.tween_method(func(x: float) -> void: d[2] = x; g.refaz(), a, f, s)
+		await espera(s + 0.02)
 		Som.toca("dobra", 1.0 if f > 0 else 0.4)
 		d[2] = f
 # ---------------------------------------------------------------- 5. fechar
@@ -1545,19 +1598,24 @@ func baixa_tampa(livre: bool) -> bool: ## com a mao; soltar antes da metade deix
 	var y0 := m.pos.y
 	var h := j.get_viewport().get_visible_rect().size.y
 	var a := 0.0
+	var quer := 0.0
 	var tq := 0.0
 	var trava := 0.0 if livre else 0.12
 	while m.segura:
 		var dt: float = await quadro
-		var b := lerpf(a, clampf((m.pos.y - y0) / (h * 0.36), 0.0, 1.0 - trava), 1.0 - exp(-dt * 9.0))
+		quer = clampf((m.pos.y - y0) / (h * 0.36), 0.0, 1.0 - trava)
+		var b := lerpf(a, quer, 1.0 - exp(-dt * 9.0))
 		tq += absf(b - a); a = b
 		j.tampa.rotation.x = -1.90 * (1.0 - a)
 		if tq > 0.05: tq = 0.0; Som.toca("dobradica", 0.9, 1.1 - a * 0.2)
 		if a > 0.96 - trava: break
-	if a <= 0.5:
+	if quer <= 0.5:
 		j.create_tween().tween_property(j.tampa, "rotation:x", -1.90, 0.25)
 		return false
-	if not livre: return true
+	if not livre: # solta depressa, ela ainda cai ate bater na comida alta
+		var falta := 0.25 * maxf(0.0, 1.0 - trava - a)
+		if falta > 0.01: j.create_tween().tween_property(j.tampa, "rotation:x", -1.90 * trava, falta).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN); await espera(falta)
+		return true
 	j.create_tween().tween_property(j.tampa, "rotation:x", 0.0, 0.05 + 0.25 * (1.0 - a)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	await espera(0.05 + 0.25 * (1.0 - a))
 	Som.toca("tampa_bate", 1.0); m.treme(0.5, 0.06); j.balanca(0.015)
@@ -1777,7 +1835,7 @@ func entregar() -> void:
 	j.hud.mostra("LEVA")
 	arco(garrafa, Vector3(9.4, 0, -4.0), 1.2, null, 3.6)
 	arco(trouxa, Vector3(8.6, 0, 5.4), 1.2, null, 2.6)
-	j.mochila.ziper = -1.0; j.mochila.refaz()
+	boca(true)
 	await espera(0.4)
 	await empurra(j.cx, Vector3(7.4, 0, 0), func(_x: float) -> float: return 0.0, 5.0)
 	j.vai("mochila", 1.0)
@@ -1794,9 +1852,10 @@ func entregar() -> void:
 	j.quica(j.mochila, 0.05)
 	Salvo.dados.enviado = {"pecas": pecas.filter(func(d: Dictionary) -> bool: return d.posta).map(func(d: Dictionary) -> String: return d.tipo)}
 	await espera(0.6)
+func boca(aberta: bool) -> void: j.mochila.ziper = -1.0 if aberta else 1.0; j.mochila.refaz() ## sem gesto: ja estava assim
 ## sobe acima da boca, entra de pe e para no lugar dela, sem encostar nas outras
 func guarda(n: Node3D, qual: String) -> void:
-	var l: Array = Mochila.LUGAR[qual]
+	var l: Array = j.mochila.lugar(qual)
 	j.fis.tira(n)
 	var fim := j.mochila.position + (l[0] as Vector3)
 	var acima := Vector3(fim.x, fim.y + 6.9, fim.z)
@@ -1827,22 +1886,20 @@ func anda_giro(n: Node3D, r: Vector3, s: float) -> void:
 	j.create_tween().tween_method(func(x: float) -> void: n.basis = Basis(q0.slerp(q1, x)).scaled_local(e), 0.0, 1.0, s).set_trans(Tween.TRANS_SINE)
 func ziper(alvo: float) -> void:
 	var mo := j.mochila
-	var ac := 0.0
+	var ac := [0.0]
 	while absf(mo.ziper - alvo) > 0.02:
-		var c := mo.puxador.global_position
+		var c: Vector3 = mo.puxador.global_position
 		guia(mo.puxador, c, Vector3(mo.position.x + alvo * 5.4, c.y, c.z))
 		await pega([mo.puxador], 0.55)
 		Som.toca("unha", 1.0)
-		var dif := mo.puxador.global_position.x - m.plano(Mochila.ALT).x
-		while m.segura and absf(mo.ziper - alvo) > 0.02:
-			var dt: float = await quadro
-			var q := clampf((m.plano(Mochila.ALT).x + dif - mo.position.x) / (Mochila.MX * 0.95), -1.0, 1.0)
-			var z := lerpf(mo.ziper, q, 1.0 - exp(-dt * 13.0))
-			var v := absf(z - mo.ziper)
-			if v <= 0.0: continue
-			ac += v
-			mo.ziper = z; mo.refaz()
-			while ac > 0.040: ac -= 0.040; Som.toca("zip", clampf(0.45 + v / dt * 0.12, 0.4, 1.0), clampf(0.85 + v / dt * 0.10, 0.85, 1.5))
+		var dif: float = mo.puxador.global_position.x - m.plano(mo.topo()).x
+		await acompanha(mo.ziper * alvo, 0.98, 13.0, INF, func() -> float: return clampf((m.plano(mo.topo()).x + dif - mo.position.x) / (mo.meia() * 0.95), -1.0, 1.0) * alvo,
+			func(z: float, d: float, dt: float) -> void:
+				var v := absf(d)
+				if v <= 0.0: return
+				ac[0] += v
+				mo.ziper = z * alvo; mo.refaz()
+				while ac[0] > 0.040: ac[0] -= 0.040; Som.toca("zip", clampf(0.45 + v / dt * 0.12, 0.4, 1.0), clampf(0.85 + v / dt * 0.10, 0.85, 1.5)))
 	mo.ziper = alvo; mo.refaz()
 	Som.toca("rosca", 1.0); m.treme(0.4, 0.05)
 	await espera(0.35)
@@ -2028,7 +2085,7 @@ func lancheira_volta() -> void:
 	var sob: Array = j.get_meta("sobras") if j.has_meta("sobras") else await monta_sobras()
 	j.cx.visible = true
 	var b := j.mochila.position
-	j.cx.position = b + (Mochila.LUGAR.lancheira[0] as Vector3); j.cx.rotation = Mochila.LUGAR.lancheira[1]
+	j.cx.position = b + (j.mochila.lugar("lancheira")[0] as Vector3); j.cx.rotation = j.mochila.lugar("lancheira")[1]
 	guia(j.cx, meio_de(j.cx) + Vector3(0, 1.5, 0), Vector3(8.5, 1, 0))
 	await pega([j.cx, j.mochila], 0.3)
 	Som.toca("mochila", 1.0)
@@ -2276,7 +2333,7 @@ func lava(no: Node3D, me: MeshInstance3D, nota: int, vaos: Array, po := {}) -> v
 		await pega([pia.bico], 0.5, [[me]])
 		Som.toca("registro", 0.7)
 		pia.abre(); Som.laco("torneira", 0.8)
-		while m.segura and not feito:
+		while m.ainda(0.9) and not feito: # solta, ela ainda molha um instante onde a mao apontou: a agua leva tempo para chegar
 			var dt: float = await quadro
 			var p := m.plano(2.2)
 			p = Vector3(clampf(p.x, -41.5, -30.5), 2.2, clampf(p.z, -3.8, 3.8))
@@ -2452,7 +2509,7 @@ func guardar() -> void:
 	j.hud.mostra("ESCORRE")
 	j.olha(Vector3(-19.4, 0, -0.3) + Jogo.INCL * 1.28, Vector3(-19.4, 0, -0.3), 29.0, 0.9)
 	await espera(1.05)
-	Som.toca("toque_plastico", 0.5)
+	Som.toca("toque_plastico" if j.peca("tampa") == "tampa" else "toque_metal", 0.5)
 	await leva_ate([j.cx], Jogo.ESC + Vector3(0, 0, 0.8), 3.8, func(n: Node3D) -> void: # encostada na parede, boca para tras
 		anda(n, Jogo.ESC + Vector3(0, 3.7, 1.7), 0.28, Vector3(-0.75, 0, 0))
 		await espera(0.28)
@@ -2486,12 +2543,18 @@ func guardar() -> void:
 		await pega([bola], 0.4)
 		var y0 := m.plano_z(pz).y
 		var p := 0.0
+		var quer := 0.0
 		while m.segura and p < 0.95:
 			var dt: float = await quadro
-			p = lerpf(p, clampf((y0 - m.plano_z(pz).y) / 1.6, 0.0, 1.0), 1.0 - exp(-dt * 12.0))
+			quer = clampf((y0 - m.plano_z(pz).y) / 1.6, 0.0, 1.0)
+			p = lerpf(p, quer, 1.0 - exp(-dt * 12.0))
 			fio.position.y = alto - p * 0.9
+		var valeu := quer > 0.5 # vale o puxao da mao: a cordinha ainda corre atras dela
+		if valeu and p < 0.95:
+			j.create_tween().tween_property(fio, "position:y", alto - 0.9, 0.10 * (1.0 - p))
+			await espera(0.10 * (1.0 - p))
 		j.create_tween().tween_property(fio, "position:y", alto, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-		if p >= 0.95: break
+		if valeu: break
 	Som.toca("interruptor", 1.0); m.treme(0.4, 0.04)
 	j.casa.acende(0.0, 0.12)
 	j.hud.mostra("")
@@ -2508,6 +2571,7 @@ func no_peitoril(o: Node3D, q: Dictionary) -> float:
 	var toca := func(l: Array, em := Vector3.INF) -> void:
 		for x: Array in l: Som.toca_em(x[0], 0.0 if em == Vector3.INF else j.lado(em), x[1], x[2])
 	j.fis.tira(o)
+	var mira := Vector3.ZERO ## para onde a mao apontava ao soltar
 	while true:
 		guia(o, o.position + Vector3(0, q.alca, 0), Vector3(ao_lado(-2.5, -2.5, q), LAJE.y + q.alca + 0.9, q.z))
 		await pega([o], 0.4)
@@ -2517,7 +2581,7 @@ func no_peitoril(o: Node3D, q: Dictionary) -> float:
 			var dt: float = await quadro
 			var k := 1.0 - exp(-dt * 13.0)
 			var a := o.position
-			var mira := m.plano_z(LAJE.z)
+			mira = m.plano_z(LAJE.z)
 			var fica := ao_lado(mira.x, a.x, q)
 			var sobe := smoothstep(LAJE.y - 0.1, LAJE.y + 0.35, a.y) # sobe pela frente do peitoril e so entao passa por cima
 			var al := Vector3(fica, clampf(mira.y - q.mao, 0.0, 9.0), lerpf(q.frente, q.z, sobe))
@@ -2528,14 +2592,15 @@ func no_peitoril(o: Node3D, q: Dictionary) -> float:
 			if p.z - q.meia < LAJE.z: p.y = maxf(p.y, LAJE.y) if a.y >= LAJE.y - 0.01 else minf(p.y, maxf(a.y, LAJE.x - 0.04 - q.alto)) # nem por dentro da laje, nem para dentro dela
 			o.rotation.z = lerpf(o.rotation.z, clampf((al.x - a.x) * -q.pende, -0.2, 0.2), 1.0 - exp(-dt * 8.0))
 			o.position = p
-		if o.position.y > LAJE.y - 0.4 and m.plano_z(LAJE.z).y > LAJE.y: break
+		if mira.y > LAJE.y: break
 		if o.position.z < q.frente - 0.1: anda(o, Vector3(o.position.x, o.position.y, q.frente), 0.14); await espera(0.14)
 		var s := 0.22 + 0.05 * o.position.distance_to(q.casa) # desce pela frente e so entao entra embaixo do peitoril
 		anda(o, Vector3(q.casa.x, 0.35, q.frente), s, Vector3(0, q.gira, 0)); await espera(s)
 		arco(o, q.casa, 0.24, null, 0.0); await espera(0.24)
 		toca.call(q.volta, q.casa)
 	j.guia = {}
-	var fim_ := Vector3(ao_lado(o.position.x, o.position.x, q), LAJE.y, q.z)
+	var fim_ := Vector3(ao_lado(mira.x, o.position.x, q), LAJE.y, q.z)
+	if o.position.y < LAJE.y and o.position.z < q.frente - 0.1: anda(o, Vector3(o.position.x, o.position.y, q.frente), 0.14); await espera(0.14) # solto depressa, ainda embaixo do peitoril: primeiro sai para a frente
 	if o.position.y < LAJE.y or absf(o.position.x - fim_.x) > 0.1: # ainda embaixo, ou diante do outro: primeiro o lugar, depois para dentro
 		var s := 0.16 + 0.10 * absf(o.position.x - fim_.x)
 		anda(o, Vector3(fim_.x, maxf(o.position.y, LAJE.y + 0.45), q.frente), s); await espera(s)
@@ -2610,7 +2675,7 @@ func arruma(n: int) -> void:
 		if r.has(x.id): poe_na(x, r[x.id], true)
 	if n == 3: return
 	j.fis.tira(tabua); tabua.queue_free()
-	var g := PanoDobra.new()
+	var g := novo_guardanapo()
 	var mi := miolo()
 	g.embrulha(mi.no, mi.y, mi.get("escala", 1.0))
 	g.dobras = g.vincos()
@@ -2627,9 +2692,9 @@ func arruma(n: int) -> void:
 			bilhete = bilhete_no(im); j.tampa.add_child(bilhete); bilhete.scale = Vector3.ONE * 0.36; bilhete.position = Vector3(1.6, 0.56, 3.4)
 	if n >= 8:
 		for x: Array in [[garrafa, "garrafa"], [trouxa, "trouxa"], [j.cx, "lancheira"]]:
-			(x[0] as Node3D).position = j.mochila.position + (Mochila.LUGAR[x[1]][0] as Vector3); (x[0] as Node3D).rotation = Mochila.LUGAR[x[1]][1]
+			(x[0] as Node3D).position = j.mochila.position + (j.mochila.lugar(x[1])[0] as Vector3); (x[0] as Node3D).rotation = j.mochila.lugar(x[1])[1]
 		j.mochila.passa(garrafa)
-		j.mochila.ziper = 1.0; j.mochila.refaz()
+		boca(false)
 	if n >= 9: j.hora(0.76); ela_volta()
 	if n == 9: j.set_meta("sobras", await monta_sobras())
 	if n >= 10:

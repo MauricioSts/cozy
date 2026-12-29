@@ -25,7 +25,10 @@ const COMIDA := {"fatia": Color(0.42, 0.20, 0.05), "fatia_furo": Color(0.42, 0.2
 	"maracuja_meia": Color(0.36, 0.24, 0.03), "maracuja_vazio": Color(0.30, 0.24, 0.08), "maracuja_polpa": Color(0.46, 0.24, 0.01), "maracuja_sementes": Color(0.22, 0.10, 0.01),
 	"pipoca0": Color(0.34, 0.30, 0.20), "pipoca1": Color(0.34, 0.30, 0.20), "pipoca2": Color(0.34, 0.30, 0.20), "pamonha": Color(0.26, 0.26, 0.09), "palha_da_pamonha": Color(0.28, 0.28, 0.10),
 	"fisalis": Color(0.42, 0.22, 0.05), "fisalis_aberta": Color(0.44, 0.20, 0.02), "casquinha_da_fisalis": Color(0.36, 0.20, 0.06), "laranja_rodela": Color(0.42, 0.18, 0.02),
-	"saco_pipoca": Color(0.24, 0.16, 0.11), "saco_amassado": Color(0.20, 0.13, 0.09), "camisa_xadrez": Color(0.12, 0.04, 0.03), "lenco": Color(0.04, 0.07, 0.13)}
+	"saco_pipoca": Color(0.24, 0.16, 0.11), "saco_amassado": Color(0.20, 0.13, 0.09), "camisa_xadrez": Color(0.12, 0.04, 0.03), "lenco": Color(0.04, 0.07, 0.13),
+	"melao_bola": Color(0.42, 0.18, 0.03), "melao_meia": Color(0.42, 0.18, 0.03), "melao_tampao": Color(0.42, 0.18, 0.03), "melao_mordido": Color(0.42, 0.18, 0.03), "abacate_meia": Color(0.26, 0.28, 0.05), "abacate_vazio": Color(0.18, 0.24, 0.04), "abacate_colherada": Color(0.28, 0.30, 0.06),
+	"biju": Color(0.34, 0.20, 0.05), "biju_quebrado": Color(0.34, 0.20, 0.05), "bolinho_de_arroz": Color(0.30, 0.28, 0.22), "bolinho_sem_alga": Color(0.30, 0.28, 0.22), "arroz_punhado": Color(0.30, 0.28, 0.22), "arroz_monte": Color(0.30, 0.28, 0.22), "alga_resto": Color(0.02, 0.07, 0.02)}
+const VIDRO := {"garrafa": 2.35, "caramanhola": 2.35, "vidro_geleia": 1.62, "vidro_mel": 0.86} ## o que deixa ver o que tem dentro -> a altura dele
 static func material(nome: String) -> StandardMaterial3D:
 	if not _mats.has(nome):
 		var s := StandardMaterial3D.new()
@@ -60,8 +63,8 @@ static func criar(nome: String) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.name = nome
 	m.mesh = malha(nome)
-	if nome in ["garrafa", "vidro_geleia", "vidro_mel"]:
-		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/%s_normal.webp" % nome), "altura": {"garrafa": 2.35, "vidro_geleia": 1.62, "vidro_mel": 0.86}[nome], "limpo": 0.0 if nome == "garrafa" else 1.0})
+	if VIDRO.has(nome):
+		m.material_override = Liquido.mat("vidro", {"t_normal": load("res://arte/%s_normal.webp" % nome), "altura": VIDRO[nome], "limpo": 0.0 if nome in ["garrafa", "caramanhola"] else 1.0})
 		m.material_override.render_priority = 2
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	elif nome.begins_with("maca"): # cada montinho murcha por sua conta
@@ -164,6 +167,7 @@ static func fita(pts: Array, larg: float, esp: float, lado := Vector3.RIGHT, n :
 			st.add_vertex(p + x * u + y * signf(sin(a)) * pow(absf(sin(a)), 0.75) * esp * 0.5)
 	return tece(st, n, V)
 static func limites(n: Node3D) -> AABB:
+	if n.has_meta("aabb") and not n is MeshInstance3D: return n.get_meta("aabb") # monte de graos, de cascas: nao tem malha propria, e a mao precisa saber onde ele esta
 	var r := AABB()
 	var tem := false
 	var l: Array = n.find_children("*", "MeshInstance3D", true, false)

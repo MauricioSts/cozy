@@ -37,6 +37,7 @@ func forma(tipo: String, n := 0) -> Vector3i:
 	if tipo == "pao_de_queijo": return Grade.forma_paes(n)
 	if tipo == "barrinha": return Grade.forma_barra(n)
 	if tipo == "bolo_de_fuba": return Grade.forma_bolo(n)
+	if tipo == "queijo_tranca": return Grade.forma_tranca(n)
 	return Vector3i(al[tipo].celulas[0], al[tipo].celulas[1], al[tipo].altura)
 func peca(tipo: String, ini := 0, fim := 0) -> Dictionary:
 	var s := forma(tipo, fim - ini)
@@ -54,8 +55,9 @@ func _testa(f: Dictionary, fixas: Array, seg: String, nl: String) -> bool:
 			sol += s
 			if s > 0: cortes += 1
 			if not extra.is_empty() and conta(f, fixas + c + extra, 1) > 0: com += 1
-		print("fase %d, lancheira %s | %s inteira: %d solucoes | %d dos %d cortes unicos resolvem%s | solucoes achadas: %d" % [f.id, nl, seg, inteira, cortes, unicos.size(), "" if extra.is_empty() else ", %d com o opcional" % com, sol])
-		return (inteira == 0) == (nl in f.precisa_dividir) and cortes >= (1 if seg == "bolo_de_fuba" else 2) and sol >= 2 and (extra.is_empty() or com > 0)
+			if f.get("equilibra", false) and conta(f, fixas + c, 1, true) > 0: com += 1
+		print("fase %d, lancheira %s | %s inteira: %d solucoes | %d dos %d cortes unicos resolvem%s | solucoes achadas: %d" % [f.id, nl, seg, inteira, cortes, unicos.size(), ", %d com a lata nivelada" % com if f.get("equilibra", false) else "" if extra.is_empty() else ", %d com o opcional" % com, sol])
+		return (inteira == 0) == (nl in f.precisa_dividir) and cortes >= (1 if seg == "bolo_de_fuba" else 2) and sol >= 2 and (com > 0 or (extra.is_empty() and not f.get("equilibra", false)))
 func um_corte(seg: String, n: int) -> Array: ## todas as formas de dividir a comida em duas
 	if seg != "bolo_de_fuba": return range(1, n).map(func(k: int) -> Array: return [peca(seg, 0, k), peca(seg, k, n)])
 	var t := Grade.canto(n)
@@ -150,6 +152,17 @@ func _frouxa(f: int, nl: String, ps: Array, n: Array) -> String:
 		var um_fole := [0]
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "bolo_de_fuba" and d.pw == 1: um_fole[0] += 1; d.c = 3 if um_fole[0] == 1 else d.c), ["sanfona"]) # falta uma dobra do fole
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "fisalis" and d.pos.y == 5 and d.pos.x == 2: d.pos.y = 6), ["tunel"]) # um par desencontrado
+	elif f == 7:
+		r += vale.call(sem.call("bolinho_de_arroz"), ["veleiro", "pipa"])
+		r += vale.call(sem.call("biju"), ["veleiro", "pipa", "catavento"])
+		r += vale.call(sem.call("queijo_tranca"), ["veleiro"])
+		r += vale.call(sem.call("melao"), ["catavento"])
+		if not Gostos.conta(nl, ps, n, false).get("nivel", []).is_empty(): r.append("nivel sem estar tudo dentro")
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "bolinho_de_arroz": d.rot += 2), ["veleiro", "pipa"]) # a vela de ponta-cabeca, a pipa virada para dentro
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "biju": d.pos.y = 0), ["veleiro"]) # sem mar
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "biju": d.pos.x += 3), ["catavento"])
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "biju": d.pos.y += 1), ["pipa", "catavento"]) # a rabiola solta
+		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "bolinho_de_arroz" and d.pos == ps.filter(func(x: Dictionary) -> bool: return x.tipo == "bolinho_de_arroz")[0].pos: d.c = 0 if d.c > 0 else n.size() - 1; d.pos.x = 0 if d.c == 0 else int(n[d.c].colunas) - 3), ["nivel"] if n[0].x != 0.0 else []) # um bolinho mudou de lado
 	else:
 		r += vale.call(sem.call("pinguim"), ["fresquinho", "ventiladores"]) # sem ele, o quarto dele tambem precisa de ventilador
 		r += vale.call(sem.call("rolinho"), ["caracois", "ventiladores", "picole"])
@@ -159,12 +172,12 @@ func _frouxa(f: int, nl: String, ps: Array, n: Array) -> String:
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "rolinho" and d.fim == 8: d.c = 0), ["ventiladores"])
 		r += vale.call(copia.call(func(d: Dictionary) -> void: if d.tipo == "rolinho" and d.ini == 0: d.pos.y = 0), ["picole"])
 	return ", ".join(r)
-func conta(f: Dictionary, ps: Array, maximo: int) -> int:
+func conta(f: Dictionary, ps: Array, maximo: int, regra := false) -> int:
 	ps.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.w * a.h * a.alt * (0.5 if a.classe == Grade.CROCANTE else 1.0) > b.w * b.h * b.alt * (0.5 if b.classe == Grade.CROCANTE else 1.0))
 	var g := Grade.new(f)
 	if g.plana:
 		for i in ps.size(): ps[i].id = i
-		return g.arrumacoes(ps, maximo, 400000).size()
+		return g.arrumacoes(ps, maximo, 400000, regra).size()
 	return _busca(g, ps, 0, maximo, [0], 0)
 func _busca(g: Grade, ps: Array, i: int, maximo: int, nos: Array, desde: int) -> int: # desde: pecas iguais entram em ordem, porque trocar uma pela outra nao e outra arrumacao
 	if i == ps.size(): return 1

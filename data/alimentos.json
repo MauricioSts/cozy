@@ -33,5 +33,10 @@
  "pamonha": {"nome": "Pamonha", "peca": "pamonha", "som": "pamonha", "celulas": [4, 2], "altura": 2, "fragil": false, "sobra": "palha_da_pamonha"},
  "fisalis": {"nome": "Físalis", "peca": "fisalis", "som": "fisalis", "celulas": [2, 2], "altura": 2, "fragil": true, "sobra": "casquinha_da_fisalis"},
  "mao_de_papel": {"nome": "Mão de papel, fechada", "som": "mao_de_papel", "celulas": [4, 3], "altura": 1, "fragil": false, "comida": false, "sobra": ""},
- "quentao_de_uva": {"nome": "Quentão de uva, sem álcool", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
+ "quentao_de_uva": {"nome": "Quentão de uva, sem álcool", "peca": "garrafa", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"},
+ "queijo_tranca": {"nome": "Queijo trança", "som": "queijo_tranca", "segmentos": 10, "altura": 2, "fragil": false, "sobra": "fio_de_queijo", "transforma": "trançar"},
+ "bolinho_de_arroz": {"nome": "Bolinho de arroz com alga", "peca": "bolinho_de_arroz", "som": "bolinho_de_arroz", "celulas": [3, 3], "altura": 2, "fragil": false, "sobra": "alga", "transforma": "apertar"},
+ "melao": {"nome": "Melão em bolinhas", "peca": "melao_bola", "som": "melao", "celulas": [2, 2], "altura": 2, "fragil": true, "sobra": "melao_mordido", "transforma": "bolear"},
+ "biju": {"nome": "Biju", "peca": "biju", "som": "biju", "celulas": [3, 1], "altura": 1, "fragil": true, "sobra": "biju_quebrado"},
+ "vitamina_de_abacate": {"nome": "Vitamina de abacate", "peca": "caramanhola", "som": "pote", "celulas": [0, 0], "altura": 0, "fragil": false, "sobra": "garrafa_vazia"}
 }

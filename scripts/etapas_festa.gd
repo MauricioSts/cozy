@@ -254,15 +254,17 @@ func _vira_forma(f: Node3D) -> void:
 		await pega([f])
 		Som.toca("pega", 0.8); Som.toca("toque_metal", 0.3, 0.9)
 		var x0 := m.plano(1.2).x
+		var quer := 0.0
 		while m.segura and k < 1.0:
 			var dt: float = await quadro
 			var d := m.plano(1.2).x - x0
 			if k < 0.05 and absf(d) > 0.12: lado = -signf(d) # vira para o lado em que a mao puxa
-			k = lerpf(k, clampf(-d * lado / 3.4, 0.0, 1.0), 1.0 - exp(-dt * 9.0))
+			quer = clampf(-d * lado / 3.4, 0.0, 1.0)
+			k = lerpf(k, quer, 1.0 - exp(-dt * 9.0))
 			if k > 0.985: k = 1.0
 			_gira_forma(f, k, lado)
 		if k < 1.0:
-			var ate := 1.0 if k > 0.45 else 0.0
+			var ate := 1.0 if quer > 0.45 else 0.0
 			var s := 0.12 + 0.34 * absf(ate - k)
 			j.create_tween().tween_method(func(x: float) -> void: _gira_forma(f, x, lado), k, ate, s).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			await espera(s + 0.02)
@@ -338,7 +340,7 @@ func _neva() -> void: ## a peneira treme na mao, e o acucar cai onde ela passa
 		Som.toca("pega", 0.6)
 		var ant := m.plano(topo.y + ALTO.y)
 		var vel := 0.0
-		while m.segura and Bolo.coberto() < NEVADO:
+		while m.ainda(0.4) and Bolo.coberto() < NEVADO:
 			var dt: float = await quadro
 			t += dt
 			var q := m.plano(topo.y + ALTO.y)
@@ -372,15 +374,17 @@ func _tira_molde(mo: Molde) -> void: ## solta uma beirada e o papel vem inteiro:
 		Som.toca("unha", 0.6)
 		var q0 := m.plano(mo.position.y)
 		var tq := 0.0
+		var quer := 0.0
 		while m.segura and mo.solta < 1.0:
 			var dt: float = await quadro
 			var q := m.plano(mo.position.y)
-			var v := lerpf(mo.solta, clampf(Vector2(q.x - q0.x, q.z - q0.z).length() / 3.5, 0.0, 1.0), 1.0 - exp(-dt * 8.0))
+			quer = clampf(Vector2(q.x - q0.x, q.z - q0.z).length() / 3.5, 0.0, 1.0)
+			var v := lerpf(mo.solta, quer, 1.0 - exp(-dt * 8.0))
 			tq += absf(v - mo.solta)
 			mo.solta = 1.0 if v > 0.985 else v
 			if tq > 0.14: tq = 0.0; Som.toca("papel", 0.35, 1.1)
 		if mo.solta < 1.0:
-			var ate := 1.0 if mo.solta > 0.5 else 0.0
+			var ate := 1.0 if quer > 0.5 else 0.0
 			var s := 0.10 + 0.35 * absf(ate - mo.solta)
 			j.create_tween().tween_property(mo, "solta", ate, s)
 			await espera(s + 0.02)
@@ -632,7 +636,7 @@ func _mexe(po: Node3D) -> void: ## em circulos: a cor apura e o cheiro sobe
 		Som.toca("pega", 0.5)
 		var ant := m.plano(fundo.y + 0.6)
 		var vel := 0.0
-		while m.segura and g < 1.0:
+		while m.ainda(0.3) and g < 1.0:
 			var dt: float = await quadro
 			var q := m.plano(fundo.y + 0.6)
 			var l := Vector2(q.x - fundo.x, q.z - fundo.z)
@@ -674,7 +678,7 @@ func _serve(po: Node3D) -> void: ## enche na panela, atravessa e vira na boca da
 		j.guia["esfrega"] = true
 		await pega([co, po], 0.10)
 		Som.toca("pega", 0.4)
-		while m.segura and e.foi < 0.995:
+		while m.ainda(2.4 if _mira_boca(po, boca) and (e.carga > 0.02 or _no_vao(co, po)) else 0.0) and e.foi < 0.995: # solta sobre a garrafa, ela enche, serve e so entao volta
 			var dt: float = await quadro
 			_leva_concha(co, po, boca, e, dt)
 			cheia.visible = e.carga > 0.02
@@ -697,14 +701,22 @@ func _serve(po: Node3D) -> void: ## enche na panela, atravessa e vira na boca da
 	var de2 := co.transform
 	j.create_tween().tween_method(func(x: float) -> void: co.transform = de2.interpolate_with(_pose_concha(boca + Vector3(-0.6, 1.2, 0)), x), 0.0, 1.0, 0.2)
 	await espera(0.22)
+func _no_vao(co: Node3D, po: Node3D) -> bool: ## a concha ainda esta para dentro da panela?
+	var c := co.position - po.position
+	return Vector2(c.x, c.z).length() < 0.80 and c.y < 1.25
+func _mira_boca(po: Node3D, boca: Vector3) -> bool: ## a mao aponta para a garrafa, e nao para a panela?
+	var q := m.plano(1.6)
+	var b := Vector2(q.x - boca.x, q.z - boca.z).length()
+	return b < (1.6 if m.segura else 2.8) and b < Vector2(q.x - po.position.x, q.z - po.position.z).length() # quem soltou cheia no caminho queria servir
 func _leva_concha(co: Node3D, po: Node3D, boca: Vector3, e: Dictionary, dt: float) -> void:
 	var q := m.plano(1.6)
 	var lp := Vector2(q.x - po.position.x, q.z - po.position.z)
 	var lb := Vector2(q.x - boca.x, q.z - boca.z)
 	var c := co.position - po.position
-	var no_vao := Vector2(c.x, c.z).length() < 0.80 and c.y < 1.25 # ainda para dentro da panela
+	var no_vao := _no_vao(co, po)
 	var no_pote: bool = lp.length() < 1.25 and lp.length() < lb.length()
-	var na_boca: bool = not no_pote and lb.length() < 1.6 and e.carga > 0.0
+	if not m.segura and no_vao and e.carga < 0.95: no_pote = true; lp = Vector2.ZERO # a mao foi depressa demais: primeiro ela enche
+	var na_boca: bool = not no_pote and e.carga > 0.0 and _mira_boca(po, boca)
 	var alvo := Vector3(q.x, 2.75, q.z)
 	var ang := 0.0
 	if no_pote:
@@ -766,7 +778,7 @@ func mira_corte(p: Vector3) -> Array: ## o pedaco debaixo da mao, na linha mais 
 	var r: Array = []
 	var md := 0.9
 	for d in pecas:
-		if d.tipo != "bolo_de_fuba" or d.posta: continue
+		if d.tipo != "bolo_de_fuba" or d.posta or not d.no.visible: continue
 		var b: Bolo = d.no
 		var l := b.to_local(Vector3(p.x, b.global_position.y, p.z))
 		var t := b.tamanho() * 0.5
@@ -1064,19 +1076,21 @@ func _abre_dedo(ma: MaoDePapel, i: int) -> void: ## cada dedo se desdobra com a 
 		var s0 := (ma.to_local(_no_papel(ma)) - raiz).dot(rumo)
 		var k0 := ma.dobra[i]
 		var tq := 0.0
+		var quer := k0
 		while m.segura:
 			var dt: float = await quadro
 			var s := (ma.to_local(_no_papel(ma)) - raiz).dot(rumo)
-			var quer := clampf(k0 - (s - s0) / (1.15 * float(d[3])), 0.0, 1.0)
+			quer = clampf(k0 - (s - s0) / (1.15 * float(d[3])), 0.0, 1.0)
 			var k := lerpf(ma.dobra[i], quer, 1.0 - exp(-dt * 12.0))
 			tq += absf(k - ma.dobra[i])
 			if absf(k - ma.dobra[i]) > 0.002: ma.estica(i, k)
 			if tq > 0.35: tq = 0.0; Som.toca("papel", 0.25, 1.15)
 			if ma.dobra[i] < 0.10: break
-		var ate := 0.0 if ma.dobra[i] < 0.62 else 1.0
+		var ate := 0.0 if quer < 0.62 else 1.0 # vale ate onde a mao puxou
 		var de := ma.dobra[i]
-		j.create_tween().tween_method(func(x: float) -> void: ma.estica(i, x), de, ate, 0.16)
-		await espera(0.18)
+		var leva_ := 0.12 + 0.14 * absf(ate - de)
+		j.create_tween().tween_method(func(x: float) -> void: ma.estica(i, x), de, ate, leva_)
+		await espera(leva_ + 0.02)
 		ma.estica(i, ate)
 		if ate == 0.0: Som.toca("dobra", 0.6, 1.1)
 func _no_papel(ma: Node3D) -> Vector3: ## para onde a mao aponta, no plano da folha
@@ -1127,9 +1141,10 @@ func _prende_ponta(k: int, faixa: Vector2, dica: float) -> float: ## leva uma po
 		Som.toca("papel", 0.7)
 		var perto_ := false
 		var p := varal.ponta(k)
+		var q := p
 		while m.segura:
 			var dt: float = await quadro
-			var q := m.plano_z(Varal.FRENTE)
+			q = m.plano_z(Varal.FRENTE)
 			q.y = maxf(q.y, 0.1)
 			perto_ = absf(q.y - Varal.VARAO.x) < 1.3
 			if perto_: q = Vector3(clampf(q.x, faixa.x, faixa.y), Varal.VARAO.x, Varal.VARAO.y)
@@ -1139,7 +1154,12 @@ func _prende_ponta(k: int, faixa: Vector2, dica: float) -> float: ## leva uma po
 			p = p.lerp(q, 1.0 - exp(-dt * 14.0))
 			varal.preso[k] = p
 			j.guia = {}
-		if perto_: break
+		if perto_: # a ponta ainda vinha atras da mao: ela termina de chegar
+			var de := p
+			var s := 0.02 + 0.03 * de.distance_to(q)
+			j.create_tween().tween_method(func(x: float) -> void: varal.preso[k] = de.lerp(q, x), 0.0, 1.0, s).set_trans(Tween.TRANS_SINE)
+			await espera(s + 0.02)
+			break
 		varal.preso[k] = null
 		Som.toca("papel", 0.4, 0.9)
 		await espera(0.5)

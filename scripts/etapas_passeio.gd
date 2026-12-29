@@ -138,7 +138,7 @@ func _rega(o: Dictionary) -> void:
 		await pega([pg, vidro], 0.12)
 		Som.toca("pega", 0.5)
 		if est.tw: (est.tw as Tween).kill()
-		while m.segura and not o.pronto.call():
+		while m.ainda(1.4 if o.alvo.call(o.mira.call()) != null and pg.carga > 0.03 else 0.0) and not o.pronto.call(): # solto em cima, ele ainda escorre ali antes de voltar
 			var dt: float = await quadro
 			_leva_pegador(pg, o, est, dt)
 		_fio.abre = false
@@ -317,7 +317,7 @@ func cenoura() -> void:
 		j.guia["esfrega"] = true
 		await pega([f])
 		j.fis.tira(f)
-		await leva(f, 1.9, func(dt: float) -> bool: return _corre_lamina(c, f, est, eixo, dt))
+		await leva(f, 1.9, func(dt: float) -> bool: return _corre_lamina(c, f, est, eixo, dt), 1.0)
 		Som.laco("descascador", 0.0)
 		if est[0] < Cenoura.N:
 			anda(f, f.global_position + Vector3(0, 0.9, 0.2), 0.14); await espera(0.15)
@@ -351,6 +351,7 @@ func _corre_lamina(c: Cenoura, f: Node3D, est: Array, eixo: Vector3, dt: float) 
 		if lado < 0.0: quer = 1.0 - quer
 		var antes: float = est[3]
 		est[3] = move_toward(antes, maxf(antes, quer), dt * 1.35)
+		_feito = est[3] >= quer
 		var v: float = (est[3] - antes) / maxf(dt, 0.0001)
 		Som.laco("descascador", clampf(v * 0.85, 0.0, 0.9), -1.0, 0.92 + 0.14 * clampf(v, 0.0, 1.35))
 		x = Cenoura.frente(est[0], est[3])
@@ -579,7 +580,7 @@ func _esfrega_polpa(pe: Node3D, polpa: Node3D, su: MeshInstance3D) -> void: ## a
 		Som.toca("pega", 0.6)
 		var ant := m.plano(fundo.y)
 		var vel := 0.0
-		while m.segura and g < 1.0:
+		while m.ainda(0.4) and g < 1.0:
 			var dt: float = await quadro
 			var q := m.plano(fundo.y)
 			var l := Vector2(q.x - fundo.x, q.z - fundo.z)

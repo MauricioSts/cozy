@@ -242,13 +242,13 @@ func boa_noite() -> void:
 	h.alignment = BoxContainer.ALIGNMENT_CENTER; h.add_theme_constant_override("separation", 14)
 	v.add_child(h)
 	var vai := [0, ""] # dia e lancheira; sem lancheira, a que vier
-	if n < 3: h.add_child(_botao("DE_NOVO", func() -> void: vai[1] = str(j.arg.get("lancheira", Salvo.dados.get("lancheira", "tres"))); vai[0] = f))
+	if n < 3: h.add_child(_botao("DE_NOVO", func() -> void: vai[1] = Salvo.caixa(f, j.arg.get("lancheira", "")); vai[0] = f))
 	h.add_child(_botao("ATE_AMANHA", func() -> void: vai[0] = a))
 	_noite = _abre_folha(v)
 	while vai[0] == 0: await get_tree().process_frame
 	Salvo.amanhece(vai[0], vai[1])
 	recarrega()
-## todos os dias e todas as lancheiras, com as estrelas de cada uma: para quem quer voltar a um deles
+## todos os dias e as lancheiras de cada um, com as estrelas que ja ganharam: para quem quer voltar a um deles
 func escolhe_dia() -> void:
 	if _dias: return
 	var ls: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))
@@ -264,7 +264,7 @@ func escolhe_dia() -> void:
 		r[0] = f
 		for b: Button in abas.get_children(): b.modulate.a = 1.0 if b.get_meta("dia") == f else 0.55
 		for x in h.get_children(): h.remove_child(x); x.queue_free()
-		for n: String in ls: h.add_child(_opcao(ls[n], Salvo.estrelas(Salvo.chave(n, f)).size(), func() -> void: r[1] = n))
+		for n: String in Salvo.lancheiras(f): h.add_child(_opcao(ls[n], Salvo.estrelas(Salvo.chave(n, f)).size(), func() -> void: r[1] = n))
 	for f in range(1, Salvo.FASES + 1):
 		var b := _botao("DIA_%d" % f, func() -> void: abre.call(f))
 		b.set_meta("dia", f)

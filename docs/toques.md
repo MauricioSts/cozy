@@ -522,6 +522,116 @@ Seis tempos: antecipação, contato, resistência, soltura, assentamento e silê
 | Assentar | a segunda ponta decide a barriga: esticado ou folgado, as duas formas valem |
 | Silêncio | as bandeirinhas se acendem uma por uma, da primeira à última letra, e o barbante cortado fica balançando |
 
+## Trança de queijo (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a câmera desce sobre a tábua; três tiras mornas saem do mesmo nó |
+| Contato | a mão pega a tira da ponta, de um lado e depois do outro |
+| Resistir | a tira estica por cima da do meio e pesa; vale onde a mão aponta, e dá para voltar atrás |
+| Soltar | passou do meio: o nó se fecha, "flup", e o tom sobe a cada nó |
+| Assentar | as pontas soltas chegam um instante depois; no último nó, a trança inteira pula de leve |
+| Silêncio | uma nota |
+
+## Bolinho de arroz (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a mão entra na tigela e o punhado vem, soltando grãos |
+| Contato | segurar é apertar |
+| Resistir | cede devagar, três vezes, e gira um terço entre uma e outra; a cada aperto fica mais triângulo e o som, mais curto |
+| Soltar | a mão abre e ele mantém a forma |
+| Assentar | pousa pesado, sem pulo |
+| Silêncio | uns grãos ficam no balcão |
+
+## Tira de alga (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | o bolinho deitado em cima da tira |
+| Contato | a mão levanta a ponta dela |
+| Resistir | estala fino enquanto dobra e amolece com o calor do arroz |
+| Soltar | passa do alto e gruda sozinha |
+| Assentar | fica justa na base |
+| Silêncio | nenhum |
+
+## Boleador (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a colherzinha redonda está esquecida no buraco das sementes |
+| Contato | a borda de aço encosta na polpa |
+| Resistir | afunda e gira com a mão |
+| Soltar | "ploc": a bola sai inteira e fica o buraco |
+| Assentar | rola meia volta e para; a de quem cozinha some numa mordida |
+| Silêncio | nenhum |
+
+## Batedor de manivela (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | as pás entram na jarra |
+| Contato | a mão pega a manivela |
+| Resistir | gira em círculo, como um pedal, para o lado que se quiser; as pás rodam de verdade, o leite engrossa e vai do branco ao verde, e o som acompanha a velocidade |
+| Soltar | engrossou: a mão pode parar |
+| Assentar | as pás ainda dão meia volta |
+| Silêncio | uma nota |
+
+## Lata que pende (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a comida paira sobre a lata |
+| Contato | encosta de um lado |
+| Resistir | a lata tomba para o lado mais pesado, a tampa oscila como um mastro e a quina bate na madeira, mais forte quanto maior o tombo |
+| Soltar | o peso se iguala |
+| Assentar | balança cada vez menos e sossega: um toque grave |
+| Silêncio | fica quieta, e é só isso que ela diz |
+
+## Cortar a trança (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a faca gruda no vão entre dois nós |
+| Contato | encosta nas fibras |
+| Resistir | desce pelas fibras sem serrar |
+| Soltar | chega à tábua |
+| Assentar | os dois pedaços se afastam um dedo; se houver vizinho, empurram |
+| Silêncio | 200 ms sem efeitos leves |
+
+## Aba da bolsa (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | a aba está jogada para trás |
+| Contato | a mão pega pela lingueta, ou por qualquer ponto da bolsa |
+| Resistir | a lona dobra em curva, sem esticar, e cai mais depressa depois do alto |
+| Soltar | encosta na frente e o grampo passa pelo ilhós |
+| Assentar | a lona respira uma vez |
+| Silêncio | nenhum |
+
+## Cadeado de números (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | pendurado no grampo, os números embaralhados |
+| Contato | a mão pega uma das duas rodas |
+| Resistir | a roda acompanha o dedo com um tique por número e prende um pouco em cada um; tocar numa nunca gira a outra |
+| Soltar | no 2 e no 7 o arco pula sozinho |
+| Assentar | o corpo balança pendurado no arco |
+| Silêncio | nenhum |
+
+## Mensageiro dos ventos (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | os canos deitados, juntos, ao lado da bolsa |
+| Contato | a mão levanta e eles ficam pendurados, batendo de leve |
+| Resistir | balança atrás da mão; no varão, procura um lugar livre da luminária e das bandeirinhas |
+| Soltar | prende onde a mão deixou |
+| Assentar | os canos se abrem em roda e o bilhete pega o vento |
+| Silêncio | toca sozinho; de noite, quase nada |
+
+## Risco na tampa (feito)
+| Tempo | O que acontece |
+|---|---|
+| Aproximar | de manhã só se vê uma sombra riscada no esmalte |
+| Contato | a esponja passa |
+| Resistir | a espuma cobre tudo |
+| Soltar | a água leva a espuma |
+| Assentar | aparecem duas bicicletas: a antiga, e a nova, de capacete. Essas não saem |
+| Silêncio | nenhum |
+
 ## Tampa (feito)
 | Tempo | O que acontece |
 |---|---|

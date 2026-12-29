@@ -252,8 +252,9 @@ func _espeta(n: Palitinho) -> void:
 	var alvo: Node3D = null
 	var t := 0.0
 	var calma := 0.12
-	while m.segura and n.nos.size() < Palitinho.CABE:
+	while m.ainda(FURA + 0.35) and n.nos.size() < Palitinho.CABE: # apontou e soltou: a ponta ainda desce e fura aquele
 		var dt: float = await quadro
+		if m.soltou: calma = 0.0
 		calma = maxf(0.0, calma - dt)
 		var p := _na_travessa(m.plano(0.45))
 		if alvo and Vector2(alvo.position.x - p.x, alvo.position.z - p.z).length() > 0.95: # a mao foi embora antes de furar
@@ -282,6 +283,7 @@ func _espeta(n: Palitinho) -> void:
 			n.espeta(alvo, alvo.get_meta("tipo"))
 			_fila.append([n, alvo])
 			alvo = null; calma = 0.24
+			if not m.segura: break # um so: o vizinho ele nao pediu
 	if alvo: alvo.scale = Vector3.ONE
 	if n.nos.size() >= Palitinho.CABE: m.larga(); await espera(0.25)
 	_devolve_palito(n)
@@ -320,10 +322,12 @@ func mexerica() -> void:
 		await pega([b], 0.5)
 		Som.toca("unha", 0.6)
 		var com := -1
-		while m.segura and b.petalas.min() < 1.0:
+		var vem := true # alguma petala ainda vem atras da mao
+		while (m.segura or vem) and b.petalas.min() < 1.0:
 			var dt: float = await quadro
 			var p := m.plano(0.8) - MEXERICA
 			var d := Vector2(p.x, p.z).length()
+			if not m.segura and not m.soltou: com = -1; d = 0.0 # soltou: cada petala termina o que a mao ja tinha pedido
 			if com < 0 or b.petalas[com] >= 1.0: # qual petala a mao esta puxando
 				com = -1
 				var ma := 0.80
@@ -333,9 +337,11 @@ func mexerica() -> void:
 			elif absf(angle_difference(atan2(p.z, p.x), Mexerica.rumo(com))) > 1.0 and b.petalas[com] < 0.5: com = -1
 			if com >= 0: quer[com] = maxf(quer[com], clampf((d - 0.40) / 1.25, 0.0, 1.04))
 			var maior := 0.0
+			vem = false
 			for i in Mexerica.PET:
 				var a: float = b.petalas[i]
 				if a >= 1.0 or quer[i] - a < 0.002: continue
+				vem = vem or quer[i] - a > 0.01
 				var x := minf(lerpf(a, quer[i], 1.0 - exp(-dt * 10.0)), a + dt * 2.6)
 				maior = maxf(maior, (x - a) / maxf(dt, 0.0001))
 				if x > 0.985: x = 1.0; Som.toca("solta_casca", 0.8, 0.95 + 0.05 * i); m.treme(0.3, 0.04); j.quica(b._dentro, 0.04)
@@ -378,19 +384,20 @@ func preparou() -> void:
 	await traz(b, casa_tira, 1.6, "gomo")
 	j.hud.mostra("ABRE_GOMOS")
 	var k := 0.0
-	var tic := 0
+	var tic := [0]
 	while k < 1.0:
 		guia(b, meio_de(b), meio_de(b) + Vector3(3.4, 0, 0))
 		await pega([b], 0.4)
 		Som.toca("pega", 0.6)
 		var x0 := m.plano(0.8).x
 		var k0 := k
-		while m.segura and k < 1.0:
-			var dt: float = await quadro
-			k = maxf(k, lerpf(k, clampf(k0 + absf(m.plano(0.8).x - x0) / 2.5, 0.0, 1.03), 1.0 - exp(-dt * 11.0)))
-			if k > 0.985: k = 1.0
-			b.dispoe(1.0 - smoothstep(0.20, 1.0, k), 1.0 - smoothstep(0.0, 0.34, k))
-			if int(k * 8.0) > tic: tic = int(k * 8.0); Som.toca("gomo", 0.55, 0.92 + 0.03 * tic); m.treme(0.12, 0.03)
+		var quer := [k]
+		k = await acompanha(k, 0.985, 11.0, INF, func() -> float: quer[0] = maxf(quer[0], clampf(k0 + absf(m.plano(0.8).x - x0) / 2.5, 0.0, 1.03)); return quer[0],
+			func(x: float, _d: float, _dt: float) -> void:
+				if x > 0.985: x = 1.0
+				b.dispoe(1.0 - smoothstep(0.20, 1.0, x), 1.0 - smoothstep(0.0, 0.34, x))
+				if int(x * 8.0) > tic[0]: tic[0] = int(x * 8.0); Som.toca("gomo", 0.55, 0.92 + 0.03 * tic[0]); m.treme(0.12, 0.03))
+		if k > 0.985: k = 1.0
 	b.dispoe(0.0, 0.0)
 	Som.toca("solta_casca", 0.7, 1.2)
 	var d := nova("mexerica", b, Mexerica.N, 2, 2, casa_tira)

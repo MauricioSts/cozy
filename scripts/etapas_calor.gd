@@ -96,7 +96,7 @@ func rolinho() -> void:
 		await pega([c, vidro], 0.10, [[p]])
 		Som.toca("pote", 0.5, 1.3); Som.toca("geleia", 0.7)
 		var ant := m.plano(topo)
-		while m.segura and p.coberta() < 0.93:
+		while m.ainda(0.25) and p.coberta() < 0.93:
 			var dt: float = await quadro
 			var q := m.plano(topo)
 			var l := q - p.position
@@ -133,7 +133,7 @@ func _volta_colher(c: Node3D) -> void:
 func _enrola(p: Rolinho) -> void:
 	j.hud.mostra("ENROLA")
 	var r := 0.0
-	var tic := 0.0
+	var tic := [0.0]
 	while r < Rolinho.COMP - 0.01:
 		var e := p.eixo()
 		guia(p, e + Vector3(0, 0.2, 0.1), e + Vector3(0, 0.2, -1.4 - (Rolinho.COMP - r)))
@@ -141,14 +141,11 @@ func _enrola(p: Rolinho) -> void:
 		Som.toca("pega", 0.6)
 		var z0 := m.plano(0.8).z
 		var r0 := r
-		while m.segura and r < Rolinho.COMP - 0.01:
-			var dt: float = await quadro
-			var a := r
-			r = lerpf(a, clampf(r0 + (z0 - m.plano(0.8).z) * 1.15, 0.0, Rolinho.COMP + 0.05), 1.0 - exp(-dt * 9.0))
-			r = minf(a + dt * 6.5, r)
-			p.enrola(r)
-			tic += absf(r - a)
-			if tic > 0.34: tic = 0.0; Som.toca("rolinho", 0.5, 0.92 + 0.10 * r / Rolinho.COMP); m.treme(0.10, 0.03)
+		r = await acompanha(r, Rolinho.COMP - 0.01, 9.0, 6.5, func() -> float: return clampf(r0 + (z0 - m.plano(0.8).z) * 1.15, 0.0, Rolinho.COMP + 0.05),
+			func(x: float, d: float, _dt: float) -> void:
+				p.enrola(x)
+				tic[0] += absf(d)
+				if tic[0] > 0.34: tic[0] = 0.0; Som.toca("rolinho", 0.5, 0.92 + 0.10 * x / Rolinho.COMP); m.treme(0.10, 0.03))
 		if r < Rolinho.COMP - 0.01: # solta antes do fim: a massa e macia e volta um pouco
 			var de := r
 			r = maxf(0.0, r - 0.30 * (1.0 - r / Rolinho.COMP) - 0.05)
@@ -180,7 +177,7 @@ func ovo() -> void:
 		guia(o, meio_de(o), null, 0.45)
 		await pega([o], 0.25)
 		Som.toca("pega", 0.6)
-		while m.segura:
+		while m.segura or o.position.y < 0.6: # um toque depressa tambem vale: ele sobe o que falta e so entao cai
 			var dt: float = await quadro
 			var q := m.plano(1.2)
 			var al := Vector3(clampf(q.x, OVO.x - 1.0, OVO.x + 1.0), 1.15, clampf(q.z, OVO.z - 0.7, OVO.z + 0.6))
@@ -238,22 +235,21 @@ func _placa(o: Ovo, i: int) -> void:
 	var p := o.placas[i]
 	var ru := Ovo.rumo(i)
 	var s := 0.0
-	var tic := 0.0
+	var tic := [0.0]
 	while s < 1.0:
 		var c := o._corpo.global_transform * (ru * Ovo.RAIO)
 		guia(p, c, c + Vector3(1.9, 0.2, -0.4))
 		await pega([p, o], 0.35)
 		Som.toca("unha", 0.7)
 		var p0 := m.plano(1.0)
+		var quer := [s] # a casca que soltou nao gruda de novo: so vale ir para a frente
 		var s0 := s
-		while m.segura and s < 1.0:
-			var dt: float = await quadro
-			var a := s
-			s = maxf(a, lerpf(a, clampf(s0 + m.plano(1.0).distance_to(p0) / 1.15, 0.0, 1.03), 1.0 - exp(-dt * 12.0)))
-			tic += s - a
-			if tic > 0.16: tic = 0.0; Som.toca("trinca", 0.7, 0.8 + 0.25 * s); m.treme(0.12, 0.03)
-			p.position = ru * 0.42 * s * s
-			p.rotation.x = 0.30 * s * s
+		s = await acompanha(s, 1.0, 12.0, INF, func() -> float: quer[0] = maxf(quer[0], clampf(s0 + m.plano(1.0).distance_to(p0) / 1.15, 0.0, 1.03)); return quer[0],
+			func(x: float, d: float, _dt: float) -> void:
+				tic[0] += d
+				if tic[0] > 0.16: tic[0] = 0.0; Som.toca("trinca", 0.7, 0.8 + 0.25 * x); m.treme(0.12, 0.03)
+				p.position = ru * 0.42 * x * x
+				p.rotation.x = 0.30 * x * x)
 	Som.toca("solta_casca", 0.8, 1.25); m.treme(0.3, 0.04)
 	var b := p.global_transform
 	p.reparent(j); p.global_transform = b
@@ -350,6 +346,7 @@ func manga() -> void:
 			vez[4] = minf(1.0, vez[4] + dt * 7.0) # encosta antes de cortar
 			var a: float = vez[2]
 			if vez[4] >= 1.0: vez[2] = move_toward(a, t, dt * 5.0)
+			_feito = vez[4] >= 1.0 and is_equal_approx(vez[2], t)
 			f.rotation = Vector3(lerp_angle(f.rotation.x, 0.16, k), lerp_angle(f.rotation.y, PI / 2 if x == 0 else PI, k), lerp_angle(f.rotation.z, -0.30, k))
 			var ponta := g.global_transform * Manga.linha(x, vez[1], vez[2]) + Vector3(0, 0.5 * (1.0 - vez[4]) - 0.10, 0)
 			f.global_position = f.global_position.lerp(ponta - f.global_basis * PONTA, 1.0 - exp(-dt * 26.0))
@@ -359,11 +356,12 @@ func manga() -> void:
 				if g.risca(x, vez[1], vez[2]):
 					Som.toca("unha", 0.6, 1.2); m.treme(0.25, 0.04)
 					if g.riscada(): m.larga()
+					_feito = true # solta, ela termina este risco e nao comeca outro sozinha
 			if not g.riscada():
 				var y := g.eixo()
 				var r2: int = vez[1] if y == x and not g.feito(x, vez[1]) else range(3).filter(func(w: int) -> bool: return not g.feito(y, w))[0]
 				j.guia["para"] = fim.call(y, r2)
-			return true)
+			return true, 0.7)
 		anda(f, f.global_position + Vector3(0, 1.0, 0.3), 0.14)
 		await espera(0.15)
 		anda(f, casa[0], 0.35, casa[1]).chain().tween_callback(func() -> void: j.fis.poe(f, "metal", 1.0))
@@ -383,20 +381,24 @@ func _vira_manga(g: Manga) -> void:
 		Som.toca("pega", 0.6)
 		var y0 := m.pos.y
 		var k0 := k
+		var quer := k
 		while m.segura and k < 0.5:
 			var dt: float = await quadro
 			var a := k
-			k = lerpf(a, clampf(k0 + (y0 - m.pos.y) / (h * 0.30), 0.0, 0.54), 1.0 - exp(-dt * 8.0)) # a pele resiste
+			quer = clampf(k0 + (y0 - m.pos.y) / (h * 0.30), 0.0, 0.54)
+			k = lerpf(a, quer, 1.0 - exp(-dt * 8.0)) # a pele resiste
 			g.vira(k)
 			tic += absf(k - a)
 			if tic > 0.09: tic = 0.0; Som.toca("manga", 0.4 + k * 0.6, 0.9 + k * 0.3); m.treme(0.15, 0.03)
+		if quer >= 0.40: break # a mao empurrou o bastante: a pele cede e ela termina de virar
 		if k < 0.5: # ainda nao passou do ponto: volta
 			j.create_tween().tween_method(g.vira, k, 0.0, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 			k = 0.0
 			await espera(0.26)
-	j.create_tween().tween_method(g.vira, k, 1.0, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var falta := 0.24 + 0.24 * maxf(0.0, 0.5 - k)
+	j.create_tween().tween_method(g.vira, k, 1.0, falta).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Som.toca("vira_manga", 1.0); m.treme(0.6, 0.06)
-	await espera(0.26)
+	await espera(falta + 0.02)
 	g.vira(1.0)
 	mesa.erase("manga")
 	j.fis.tira(g)
@@ -446,15 +448,19 @@ func suco() -> void:
 			await pega([n, es], 0.35)
 			var ant := m.plano(1.4)
 			var v := 0.0
-			while m.segura and g < 1.0:
+			var deve := Vector2.ZERO # quanto a mao ja andou, e girou, e a laranja ainda nao: ela tem peso, mas nada se perde
+			while (m.segura or deve.x > 0.05) and g < 1.0:
 				var dt: float = await quadro
 				var q := m.plano(1.4)
-				var d := q - ant
+				var d := q - ant if m.segura or m.soltou else Vector3.ZERO
 				ant = q
 				var r := Vector2(q.x - es.position.x, q.z - es.position.z)
 				var roda := d.x if r.length() < 0.5 else (r.x * d.z - r.y * d.x) / r.length() * -1.0 if absf(r.x * d.z - r.y * d.x) > absf(d.x) * 0.6 else d.x
-				var quanto := minf(d.length(), dt * 16.0)
-				gi += clampf(roda, -dt * 16.0, dt * 16.0) * 1.1
+				deve = (deve + Vector2(d.length(), roda)).clamp(Vector2(0, -3.2), Vector2(3.2, 3.2))
+				var quanto := minf(deve.x, dt * 16.0)
+				var gira := deve.y * (quanto / deve.x if deve.x > 0.0 else 0.0)
+				deve -= Vector2(quanto, gira)
+				gi += gira * 1.1
 				n.rotation = Vector3(PI, -gi, 0)
 				g = minf(1.0, g + quanto * 0.052)
 				tem = maxf(tem, (vez + g) * 0.5)

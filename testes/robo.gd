@@ -17,6 +17,8 @@ func _ready() -> void:
 	if j.arg.has("clique"): _clique(); return
 	if j.arg.has("noites"): _noites(); return
 	if j.arg.has("peitoril"): _peitoril(); return
+	if j.arg.has("trombada"): _trombada(); return
+	if j.arg.has("casa"): _casa(); return
 	if j.arg.has("recarrega") and _voltas < 2: _recarrega()
 	_roda()
 	if j.arg.has("fotos"): _fotos()
@@ -87,6 +89,94 @@ func _recarrega() -> void: ## --recarrega=segundos: troca lingua e lancheira no 
 	TranslationServer.set_locale(["en", "pt_BR"][_voltas - 1])
 	print("ROBO recarrega com ", Salvo.dados.lancheira, " no dia ", Salvo.dados.fase, ", nos soltos ", int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)))
 	j.hud.recarrega()
+func _casa() -> void: ## --casa: nenhuma coisa da cozinha encosta na outra. So diz tudo com um progresso de verdade guardado: o mel, o barco e o feijao so existem depois dos dias deles
+	for i in 40: await get_tree().physics_frame
+	var l: Array = j.fis.c.keys().filter(func(n: Variant) -> bool: return is_instance_valid(n) and (j.fis.c[n].corpo as RigidBody3D).mass == 8.0)
+	var ruim := 0
+	for n: Node3D in l:
+		for s in (j.fis.c[n].corpo as Node).get_children():
+			if not s is CollisionShape3D: continue
+			var qp := PhysicsShapeQueryParameters3D.new()
+			qp.shape = (s as CollisionShape3D).shape; qp.transform = (s as CollisionShape3D).global_transform
+			qp.margin = 0.05; qp.exclude = [(j.fis.c[n].corpo as RigidBody3D).get_rid()]
+			for x: Dictionary in j.fis.get_world_3d().direct_space_state.intersect_shape(qp, 8):
+				if (x.collider as Node).has_meta("no") and x.collider.get_meta("no") in l: ruim += 1; print("FALHA ", n.name, " em ", n.global_position.snappedf(0.01), " encosta em ", x.collider.get_meta("no").name, " em ", (x.collider.get_meta("no") as Node3D).global_position.snappedf(0.01))
+	print("ROBO TERMINOU casa: ", l.size(), " coisas (", ", ".join(l.map(func(n: Node3D) -> String: return n.name)), "), ", ruim, " encostadas"); get_tree().quit(1 if ruim > 0 else 0)
+func _trombada() -> void: ## --trombada --etapa=2: poe cada alimento no mesmissimo ponto de outro, e face com face, e puxa. Nessas horas o motor as vezes responde um numero invalido, e o objeto sumiria da mao
+	for i in 60: await get_tree().physics_frame
+	var ps: Array = j.etapas.pecas.map(func(d: Dictionary) -> Node3D: return d.no)
+	var casas: Array = ps.map(func(n: Node3D) -> Transform3D: return n.global_transform)
+	for n: Node3D in ps: j.fis.modo(n, Fisica.FIXO)
+	var ruim := 0
+	var vezes := 0
+	var normais := 0
+	for ia in ps.size(): for ib in ps.size():
+		if ia == ib: continue
+		var a: Node3D = ps[ia]
+		var b: Node3D = ps[ib]
+		var ca := j.fis.caixa(a)
+		var cb := j.fis.caixa(b)
+		var face := Vector3((ca.size.x + cb.size.x) * 0.5, (ca.size.y + cb.size.y) * 0.5, (ca.size.z + cb.size.z) * 0.5)
+		for de: Vector3 in [Vector3.ZERO, Vector3(face.x, 0, 0), Vector3(0, 0, face.z), Vector3(0, face.y, 0), Vector3(0.0001, 0, 0)]:
+			for solta: bool in [false, true]: # o outro parado, ou solto no balcao
+				vezes += 1
+				a.global_transform = casas[ib]; b.global_transform = casas[ib]
+				a.global_position += de
+				await get_tree().physics_frame
+				j.fis.modo(a, Fisica.MAO)
+				if solta: j.fis.modo(b, Fisica.SOLTO)
+				for i in 4:
+					j.fis.puxa(a, b.global_position + (Vector3.ZERO if i < 2 else Vector3(-de.x, 0, -de.z) if de != Vector3.ZERO else Vector3(1, 0, 0)))
+					var co: RigidBody3D = j.fis.c[a].corpo
+					var ba := co.move_and_collide(co.linear_velocity / 120.0, true, 0.02, true, 4)
+					if ba: for k in ba.get_collision_count(): if not ba.get_normal(k).is_finite() or not ba.get_travel().is_finite(): normais += 1
+					await get_tree().physics_frame
+					await q()
+					for n: Node3D in [a, b]:
+						if n.global_position.is_finite() and (j.fis.c[n].corpo as RigidBody3D).linear_velocity.is_finite(): continue
+						ruim += 1; print("FALHA sumiu ", n.name, " na trombada de ", a.name, " com ", b.name, " a ", de, " solto=", solta); break
+				j.fis.modo(a, Fisica.FIXO); j.fis.modo(b, Fisica.FIXO)
+				a.global_transform = casas[ia]; b.global_transform = casas[ib]
+	# em massa e sem esperar a fisica: lugares redondos em volta dos outros, da lancheira e do balcao, e passos que terminam exatamente na face
+	seed(7)
+	var tentou := 0
+	var exemplos := []
+	for n: Node3D in ps: j.fis.modo(n, Fisica.FIXO)
+	await get_tree().physics_frame
+	for a: Node3D in ps:
+		j.fis.modo(a, Fisica.MAO)
+		var co: RigidBody3D = j.fis.c[a].corpo
+		for i in 2500:
+			var alvo: Node3D = ([j.base] + ps).pick_random()
+			var passo: float = [1.0, 0.5, 0.25, 0.1, 0.01].pick_random()
+			var p := alvo.global_position + (Vector3(randf_range(-4, 4), randf_range(-0.2, 1.6), randf_range(-3, 3)) if i % 3 else Vector3.ZERO)
+			p = (p / passo).round() * passo
+			if i % 4 == 0: p.y = 0.0 # exatamente no balcao
+			var v := Vector3([-1.0, 0.0, 1.0].pick_random(), [-1.0, 0.0, 0.0].pick_random(), [-1.0, 0.0, 1.0].pick_random()) * float([0.0, 0.02, 0.1, 0.25, 0.8].pick_random())
+			co.global_transform = Transform3D(Basis(Vector3.UP, (randi() % 4) * PI / 2), p)
+			var ba := co.move_and_collide(v, true, 0.02, true, 4)
+			tentou += 1
+			if ba == null: continue
+			for k in ba.get_collision_count():
+				if ba.get_normal(k).is_finite() and ba.get_travel().is_finite() and ba.get_normal(k).length_squared() > 0.5: continue
+				normais += 1
+				if exemplos.size() < 6: exemplos.append("%s em %s passo %s contra %s: direcao %s, andou %s" % [a.name, p, v, (ba.get_collider(k) as Node).get_meta("no").name if ba.get_collider(k).has_meta("no") else "balcao", ba.get_normal(k), ba.get_travel()])
+		j.fis.modo(a, Fisica.FIXO)
+	for x: String in exemplos: print("  invalido: ", x)
+	# e se acontecer mesmo assim: a peca com velocidade invalida tem de continuar na mao
+	var a0: Node3D = ps[0]
+	a0.global_transform = casas[0]
+	await get_tree().physics_frame
+	j.fis.modo(a0, Fisica.MAO)
+	for i in 20:
+		j.fis.puxa(a0, casas[0].origin + Vector3(0, 1.5, 0))
+		if i == 8: (j.fis.c[a0].corpo as RigidBody3D).linear_velocity = Vector3(NAN, 0, 0)
+		if i == 14: j.fis.puxa(a0, Vector3(0, NAN, 0))
+		await get_tree().physics_frame
+		await q()
+		if not a0.global_position.is_finite(): ruim += 1; print("FALHA sumiu com velocidade invalida, passo ", i); break
+	if a0.global_position.distance_to(casas[0].origin + Vector3(0, 1.5, 0)) > 0.6: ruim += 1; print("FALHA nao voltou para a mao: ", a0.global_position)
+	print("ROBO TERMINOU trombada: ", vezes, " trombadas e ", tentou, " passos exatos, ", normais, " respostas invalidas do motor, ", ruim, " objetos perdidos"); get_tree().quit(1 if ruim > 0 else 0)
 func _devolve() -> void: ## --devolve --etapa=2: erra o encaixe de cada alimento em cada vao e confere que ele volta sem atravessar nada
 	for i in 90: await get_tree().physics_frame
 	var ruim := 0
@@ -423,7 +513,7 @@ func _perf_etapa() -> void:
 	_p.l = []
 func _exit_tree() -> void: ## a ultima etapa nao muda de numero: mostra ao sair
 	if j.arg.has("perf"): _perf_etapa()
-	else: print("ROBO trava mais funda ", snappedf(_fundo_trava, 0.001))
+	else: print("ROBO trava mais funda ", snappedf(_fundo_trava, 0.001), ", louca na pia ", _fundo_louca); _conta_gestos()
 	if _orfaos > 0: print("ROBO ORFAOS ", _orfaos, ": objetos criados e esquecidos. A versao exportada quebra ao fechar")
 var _orfaos := 0
 var _visto := {}
@@ -438,7 +528,7 @@ func _vigia() -> void: ## nenhum objeto pode entrar em outro
 		for i in cada:
 			await get_tree().physics_frame
 			if not is_inside_tree(): return # a cena recarregou
-		_ve_travas()
+		_ve_travas(); _ve_louca()
 		var sem_corpo: Array = [] if j.etapa != 1 else j.etapas.sem_corpo()
 		for x: String in j.fis.cruzados(0.14, sem_corpo):
 			var k := "%d %s" % [j.etapa + 1, x.substr(0, x.rfind(" "))]
@@ -485,6 +575,7 @@ func _roda() -> void:
 	var ult := {}
 	var tropecos := {}
 	if j.arg.has("desajeitado"): seed(int(j.arg.desajeitado))
+	elif _pressa: seed(int(j.arg.apressado))
 	while true:
 		var dt := await q()
 		_orfaos = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)) # so conta no Godot de desenvolvimento
@@ -497,16 +588,19 @@ func _roda() -> void:
 		if (j.arg.has("perfeito") or j.arg.has("alto")) and j.etapa in [2, 4] and j.olhar[0] != Cartoes.VISTA[0] and not j.hud._chave in ["TRAVA", "ALTO"]: g = _perfeita()
 		if g.is_empty(): continue
 		parado += dt
-		if parado < 0.25 / v: continue
+		if parado < (0.08 if _pressa else 0.25) / v: continue
 		parado = 0.0
 		if g.has("botao") and j.arg.has("trava") and j.hud._chave == "ARRUMOU": g = {"no": j.travas[1], "de": j.etapas.meio_de(j.travas[1])} # --trava: em vez do botao "Pronto", toca direto na trava
 		if g.has("botao"): j.hud.clicou = true; j.guia = {}; continue
 		if g.has("desfaz"): j.etapas.pediu_desfazer = true; j.guia = {}; continue
-		if str(g.get("no")) + str(j.etapa) == str(ult.get("no")) + str(ult.get("e", -1)): tentativas += 1
+		if str(g.get("no")) + str(j.etapa) + j.hud._chave == str(ult.get("no")) + str(ult.get("e", -1)) + str(ult.get("dica", "")): tentativas += 1 # a mesma panela serve a dois gestos: a dica nova recomeca a conta
 		else: tentativas = 0
-		ult = {"no": g.get("no"), "e": j.etapa}
+		ult = {"no": g.get("no"), "e": j.etapa, "dica": j.hud._chave}
 		if tentativas > 0 and tentativas % 6 == 0: print("ROBO insistindo etapa ", j.etapa + 1, " em ", g.get("no"), " vez ", tentativas, " dica=", j.hud._chave, " de=", (g.de as Vector3).snappedf(0.1), " tela=", j.na_tela(g.de).round() if g.has("de") else Vector2.ZERO, " de ", get_viewport().get_visible_rect().size, " vista=", j.vista, " anda=", j.camera_anda(), " mao=", j.mao.segura)
-		if tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1, " guia ", g); _pecas(); get_tree().quit(1); return
+		var teima := 30 if g.get("esfrega", false) else 8
+		var pressa := _pressa and tentativas < teima
+		if _pressa and tentativas == teima: print("PRESSA falhou etapa ", j.etapa + 1, " em ", j.hud._chave, ": ", teima, " puxoes rapidos seguidos nao valeram. Agora vai com calma") # anota e segue, para uma partida so mostrar todos os gestos ruins
+		if tentativas > teima + 18 if _pressa else tentativas > 18: print("ROBO TRAVOU etapa ", j.etapa + 1, " guia ", g); _pecas(); get_tree().quit(1); return
 		if j.arg.has("desajeitado") and j.hud.desfaz.visible and randf() < 0.12: j.etapas.pediu_desfazer = true; continue # cola a banana de volta
 		if j.arg.has("beira") and g.get("no") is Node3D and is_instance_valid(g.no):
 			var qual_ := "%s %d %s" % [g.no, j.etapa, j.hud._chave]
@@ -522,11 +616,14 @@ func _roda() -> void:
 			j.mao.forca(j.mao.pos, false)
 			for i in randi_range(2, 30): await q()
 			continue
-		await move(func() -> Vector2: return j.na_tela(g.de), 0.25, false)
+		await move(func() -> Vector2: return j.na_tela(g.de), 0.08 if pressa else 0.25, false)
 		j.mao.forca(j.na_tela(g.de), false)
 		await q()
 		j.mao.forca(j.na_tela(g.de), true)
-		await q(); await q()
+		var conta := "%02d %s" % [j.etapa + 1, j.hud._chave]
+		_gestos[conta] = _gestos.get(conta, 0) + 1
+		await q()
+		if not pressa or int(g.get("gira", 0)) > 0: await q() # so gira o que ja esta na mao
 		var alvo := "%s %d %s" % [g.get("no"), j.etapa, j.hud._chave]
 		if j.arg.has("desajeitado") and tropecos.get(alvo, 0) < 3 and randf() < 0.7: # como gente: solta no meio, larga no lugar errado, tenta de novo
 			tropecos[alvo] = tropecos.get(alvo, 0) + 1; tentativas = 0; ult = {}
@@ -540,18 +637,27 @@ func _roda() -> void:
 		for k in int(g.get("gira", 0)): j.mao.gira = 1; await q()
 		if g.get("esfrega", false):
 			var t := 0.0
-			while t < 14.0 and j.mao.segura and not j.guia.is_empty() and j.guia.get("esfrega", false) and j.guia.no == g.no:
+			while t < (0.6 if pressa else 14.0) and j.mao.segura and not j.guia.is_empty() and j.guia.get("esfrega", false) and j.guia.no == g.no:
 				t += await q()
 				if not j.guia.has("para"): break
 				var c: Vector2 = j.na_tela(j.guia.para)
-				j.mao.forca(j.mao.pos.lerp(c + Vector2(sin(t * 15.0) * 26.0, cos(t * 11.0) * 14.0), 0.22), true)
-		elif g.has("para"): await move(func() -> Vector2: return j.na_tela(g.para), 0.75, true)
+				var roda := Vector2(sin(t * 19.0) * 60.0, cos(t * 14.0) * 34.0) if pressa else Vector2(sin(t * 15.0) * 26.0, cos(t * 11.0) * 14.0) # quem tem pressa esfrega largo
+				j.mao.forca(j.mao.pos.lerp(c + roda, 0.22), true)
+		elif g.has("para"): await move(func() -> Vector2: return j.na_tela(g.para), randf_range(0.05, 0.15) if pressa else 0.75, true)
 		var s := 0.0
 		var nq := 0
-		while s < maxf(g.get("segura", 0.0), 0.35) or nq < 7:
+		var fica: float = g.get("segura", 0.0)
+		if pressa and fica < 1.0: fica = -1.0 # so espera onde o gesto e segurar: derramar, ler. No resto, solta assim que chega
+		while s < (fica if pressa else maxf(fica, 0.35)) or nq < 7 and not pressa:
 			s += await q() * minf(v, 1.0); nq += 1
 		j.mao.forca(j.mao.pos, false)
 		await q()
+@onready var _pressa: bool = j.arg.has("apressado") ## --apressado=N: como quem tem pressa, puxa depressa e solta no mesmo instante, sem esperar o objeto chegar. N muda o sorteio
+var _gestos := {} ## etapa e dica -> quantas vezes a mao precisou apertar
+func _conta_gestos() -> void:
+	var l: Array = _gestos.keys().filter(func(k: String) -> bool: return _gestos[k] > 2)
+	l.sort_custom(func(a: String, b: String) -> bool: return _gestos[a] > _gestos[b])
+	print("ROBO GESTOS ", _gestos.values().reduce(func(a: int, b: int) -> int: return a + b, 0), " no dia. Os mais repetidos: ", ", ".join(l.map(func(k: String) -> String: return "%s x%d" % [k, _gestos[k]])))
 var _beiras := {}
 func _beira(n: Node3D) -> void: ## --beira: antes de cada gesto, pega o objeto pela beirada e o larga na borda da tela, varias vezes. Ninguem pode parar onde a mao nao alcanca
 	for k in 5:
@@ -658,3 +764,19 @@ func _ve_travas() -> void: ## as travas contra a malha desenhada do balcao, da c
 			var k := "%d trava" % (j.etapa + 1)
 			if pior > 0.06 and not _visto.has(k): _visto[k] = 1; print("SOBREPOE etapa ", j.etapa + 1, " trava entra ", snappedf(pior, 0.01), " em ", onde.snappedf(0.01), " giro ", snappedf(t.rotation.x, 0.01), " dica=", j.hud._chave)
 var _fundo_trava := 0.0
+var _fundo_louca := {}
+func _ve_louca() -> void: ## parada na pia, a peca inteira, com as abas, contra a malha desenhada da cuba e do balcao
+	if j.etapa != 10 or not j.hud._chave in ["ESFREGA", "ENXAGUA", "DETERGENTE"]: return
+	for me: MeshInstance3D in j.etapas.lavadas():
+		if not is_instance_valid(me) or absf(me.global_position.x - Pia.MEIO.x) > 5.5: continue
+		var pts := me.mesh.get_faces()
+		var pior := 0.0
+		var onde := Vector3.ZERO
+		for i in range(0, pts.size(), 7):
+			var p: Vector3 = me.global_transform * pts[i]
+			var h := _altura("cuba", Vector3(Pia.MEIO.x, 0, 0), p)
+			if h < -99.0: h = 0.0
+			if h - p.y > pior: pior = h - p.y; onde = p
+		var nome := "tampa" if me == j.tampa_m else "base" if me == j.base else "pote"
+		if pior > _fundo_louca.get(nome, [-1.0])[0]: _fundo_louca[nome] = [snappedf(pior, 0.001), onde.snappedf(0.01)]
+		if pior > 0.06 and not _visto.has("louca" + nome): _visto["louca" + nome] = 1; print("SOBREPOE etapa 11 ", nome, " entra na pia ", snappedf(pior, 0.01), " em ", onde.snappedf(0.01), " dica=", j.hud._chave)

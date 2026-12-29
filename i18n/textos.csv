@@ -625,3 +625,105 @@ SOM_AMARRA,o barbante aperta,the twine tightens
 SOM_DESAMARRA,o barbante se solta,the twine comes undone
 SOM_SANFONA,"uma sanfona, ao longe","an accordion, far away"
 SOM_FOGUEIRA,"uma fogueira, ao longe","a bonfire, far away"
+DIA_7,Dia de vento,Windy day
+METADES,Duas metades,Two halves
+PISTAS,Duas pistas,Two lanes
+ASAS,Asas,Wings
+N_TRANCA,queijo trança,braided cheese
+N_ARROZ,bolinho de arroz,rice ball
+N_MELAO,melão,melon
+N_VITAMINA,vitamina de abacate,avocado smoothie
+TRANCA,"Leve a tira da ponta por cima da do meio, uma de cada lado","Take the outside strip over the middle one, first one side, then the other"
+ARROZ,Pegue um punhado de arroz,Take a handful of rice
+APERTA_ARROZ,"Segure e aperte. Três vezes, girando","Hold and squeeze. Three times, turning it"
+ALGA,Abrace o bolinho com a tira de alga,Wrap the strip of seaweed around it
+MELAO,Afunde a colherzinha e gire,Sink the little scoop in and turn it
+COMEU_MELAO,Uma é de quem cozinha.,One is for the cook.
+ABACATE,"Leve o abacate até o leite, às colheradas","Carry the avocado to the milk, a spoonful at a time"
+MANIVELA,"Gire a manivela, como quem pedala","Turn the crank, like pedalling"
+VIRA_VITAMINA,Vire a jarra na garrafa,Tip the jug into the bottle
+CORTA_TRANCA,A faca passa entre dois nós. Corte onde quiser,The knife slips between two knots. Cut wherever you like
+CAMPAINHA,A campainha da minha bicicleta também vai,The bell from my bicycle is coming along too
+ABA,Dobre a aba por cima da bolsa,Fold the flap down over the bag
+ABRE_ABA,Jogue a aba para trás,Throw the flap back
+CADEADO,Aperte o arco para trancar,Press the shackle down to lock it
+SENHA,É o número da casa da Bia,It's the number of Bia's house
+MENSAGEIRO,"Pendure no varão da cortina, onde o vento passa","Hang it on the curtain rod, where the wind comes through"
+MENSAGEIRO_LIDO,A vela é o seu bilhete. É ele que faz a música.,The sail is your note. That's what makes the music.
+L_CAMPAINHA,A campainha da minha bicicleta. Ainda diz trim-trim.,The bell from my old bicycle. It still goes ring-ring.
+L_PAPEL_BIJU,O moço do biju passou. Ele toca a matraca e a rua inteira sai.,The wafer man came by. He shakes his rattle and the whole street comes out.
+L_TRANCA,Foi com o queijo que ela aprendeu a trançar. Agora faz o próprio cabelo.,She learned to braid on this cheese. Now she does her own hair.
+L_ARROZ,"A receita é da dona Kimiko, da esquina: mão molhada e uma pitada de sal.",The recipe is from Dona Kimiko on the corner: wet hands and a pinch of salt.
+L_ALGA,Alga de comer. Ela disse que tem gosto de praia.,Seaweed you can eat. She says it tastes like the beach.
+L_MELAO,Ela bate no melão com o dedo e escuta. Diz que ele responde.,She taps the melon and listens. She says it answers.
+L_BOLEADOR,Uma colher que só sabe fazer bola.,A spoon that only knows how to make balls.
+L_JARRA_LEITE,O leite espera quieto. Daqui a pouco fica verde.,The milk is waiting quietly. Soon it will be green.
+L_BATEDOR,O batedor da avó não usa tomada. Usa quem estiver por perto.,Grandma's beater doesn't need plugging in. It runs on whoever is around.
+L_ABACATE,O caroço ela quer plantar. É o terceiro.,She wants to plant the stone. This will be the third.
+L_CARAMANHOLA,A garrafa de bicicleta. Dá para beber sem tirar os olhos da rua.,A bicycle bottle. You can drink without taking your eyes off the road.
+L_BIJU,Biju é quase só ar. Por isso conta para onde a lata foi.,Wafers are almost all air. That's why they can tell which way the tin was leaning.
+L_BOLINHO,Três lados e nenhuma pressa.,Three sides and no hurry at all.
+L_BOLINHA_MELAO,"Se deixar, ela sai rolando.",Turn your back and it rolls away.
+L_CADEADO,"Ela escolheu a senha sozinha. Não contou para ninguém, só desenhou.","She chose the number herself. She didn't tell anyone, she only drew it."
+L_MENSAGEIRO,"Cinco canos, um disco de madeira e uma vela de papel. O resto é com o vento.","Five pipes, a wooden disc and a paper sail. The wind does the rest."
+L_SOBRA_ALGA,"Um pedacinho de alga, para mostrar que comeu.","A scrap of seaweed, to prove she ate it."
+L_SOBRA_MELAO,Uma mordida só. Ela devia estar com pressa de voltar para a bicicleta.,Just one bite. She must have been in a hurry to get back to her bicycle.
+L_SOBRA_BIJU,Virou farelo. A lata deve ter ido pendurada de um lado só.,It's all crumbs. The tin must have hung to one side all the way.
+L_SOBRA_TRANCA,Uns fiapos. Ela come desmanchando a trança.,A few strands. She eats it by undoing the braid.
+L_CALENDARIO_7,Agosto. Na data de hoje ela escreveu: sozinha.,August. On today's date she wrote: by myself.
+L_REGUA_7,Dez anos. O risco já está na altura do meu queixo.,Ten. The line is already up to my chin.
+L_CAPA_7,O corta-vento. Por dentro ela escreveu o nome e o número daqui de casa.,Her windbreaker. Inside she wrote her name and our house number.
+L_GALOCHA_7,"O capacete. Os adesivos fazem ele andar mais rápido, ela garante.","Her helmet. The stickers make it go faster, she promises."
+L_JANELA1_7,O vento leva as nuvens todas para o lado da escola.,The wind is carrying all the clouds towards the school.
+L_JANELA2_7,"Já chegou, sim. É que eu ainda estou na janela.","She's there by now, of course. It's just that I'm still at the window."
+L_JANELA3_7,Tem pipa em cima de todas as casas.,There are kites above every house.
+L_JANELA4_7,O vento cansou. A bicicleta dorme na varanda.,The wind has worn itself out. The bicycle is asleep on the porch.
+L_PLANTA_7,Ela deu bom-dia para a planta e pediu para cuidar de mim.,She said good morning to the plant and asked it to look after me.
+L_CHALEIRA_7,Fiz café com leite para duas. Uma já tinha saído.,I made milky coffee for two. One of us had already left.
+L_FRUTEIRA_7,A preferida agora é melão. Ela escolhe pelo cheiro.,Melon is the favourite now. She picks them by smell.
+L_MOCHILA_7,Uma bolsa que se prende na bicicleta. A mochila ficou pequena para o que ela carrega.,A bag that clips to the bicycle. The backpack got too small for all she carries.
+L_PILHA_7,Seis anos de desenhos. Num deles ela já andava sem rodinha.,Six years of drawings. In one of them she was already riding without training wheels.
+PEDIDO_7_METADES,"Um veleiro: a vela em pé, o casco deitado e o mar embaixo. Bicicleta não gosta de lado pesado.","A sailing boat: the sail standing up, the hull lying down and the sea below. Bicycles don't like a heavy side."
+PEDIDO_7_PISTAS,Uma pipa de arroz com a rabiola que faz crec. Bicicleta não gosta de lado pesado.,A rice kite with a tail that goes crunch. Bicycles don't like a heavy side.
+PEDIDO_7_ASAS,Um cata-vento: quatro correndo em volta de um. Bicicleta não gosta de lado pesado.,A pinwheel: four of them running round one. Bicycles don't like a heavy side.
+VOLTA_7_METADES,Fui até o fim sem pôr o pé no chão. Ninguém segurou o selim.,I went the whole way without putting a foot down. Nobody was holding the seat.
+VOLTA_7_PISTAS,A pipa do menino enroscou no fio. A gente resolveu com a minha bicicleta e uma vassoura.,A boy's kite got caught on the line. We sorted it out with my bicycle and a broom.
+VOLTA_7_ASAS,Toquei a campainha na esquina para você saber que era eu.,I rang the bell at the corner so you'd know it was me.
+TUDO_7,"Domingo, nós duas. O lanche é por minha conta.","Sunday, the two of us. Lunch is on me."
+G_NIVEL,A lancheira foi retinha até a escola!,My lunchbox stayed level all the way to school!
+G_VELEIRO,Tinha um veleiro na minha lancheira!,There was a sailing boat in my lunchbox!
+G_PIPA,Tinha uma pipa na minha lancheira!,There was a kite in my lunchbox!
+G_CATAVENTO,Tinha um cata-vento na minha lancheira!,There was a pinwheel in my lunchbox!
+SOM_QUEIJO_TRANCA,a trança de queijo pousa,the braided cheese is set down
+SOM_BOLINHO_DE_ARROZ,um bolinho de arroz pousa,a rice ball is set down
+SOM_MELAO,uma bolinha de melão rola,a melon ball rolls
+SOM_BIJU,um biju pousa,a wafer is set down
+SOM_ESTICA_QUEIJO,a tira de queijo estica,a strip of cheese stretches
+SOM_NO_QUEIJO,o nó se fecha,the knot closes
+SOM_CORTA_TRANCA,a faca passa pela trança,the knife goes through the braid
+SOM_PEGA_ARROZ,a mão entra no arroz,a hand goes into the rice
+SOM_APERTA_ARROZ,as mãos apertam o arroz,hands squeeze the rice
+SOM_ALGA,a alga estala,the seaweed crackles
+SOM_FURA_MELAO,a colherzinha entra no melão,the scoop goes into the melon
+SOM_GIRA_MELAO,a colherzinha gira,the scoop turns
+SOM_SOLTA_MELAO,a bolinha se solta,the melon ball comes loose
+SOM_ABACATE,o abacate cai no leite,the avocado drops into the milk
+SOM_QUEBRA_BIJU,um biju se quebra,a wafer breaks
+SOM_LATA_TONC,a lata bate na madeira,the tin knocks on the wood
+SOM_LATA_SOSSEGA,a lata sossega,the tin settles
+SOM_LATA_POUSA,a lata pousa,the tin is set down
+SOM_PRESILHA_ABRE,a presilha se solta,the clasp springs open
+SOM_PRESILHA_FECHA,a presilha se fecha,the clasp snaps shut
+SOM_LATA_TAMPA,a tampa de ferro se fecha,the iron lid closes
+SOM_LONA,a lona se dobra,the canvas folds
+SOM_CADEADO_TIQUE,um número do cadeado,a number clicks by
+SOM_CADEADO_ABRE,o cadeado se abre,the padlock opens
+SOM_CADEADO_FECHA,o cadeado se fecha,the padlock closes
+SOM_CAMPAINHA,a campainha da bicicleta,the bicycle bell
+SOM_CAMPAINHA_LONGE,"trim-trim, lá da esquina","ring-ring, from the corner"
+SOM_CATRACA,a bicicleta se afasta,the bicycle rolls away
+SOM_MATRACA,a matraca do moço do biju,the wafer man's rattle
+SOM_MANIVELA,a manivela gira,the crank turns
+SOM_BATE_VITAMINA,a vitamina engrossa,the smoothie thickens
+SOM_VENTANIA,o vento na janela,wind at the window
+L_GIZ_7,A lancheira antiga virou caixa de giz. Ela não deixou dar.,Her old lunchbox is where the crayons live now. She wouldn't let me give it away.

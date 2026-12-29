@@ -41,6 +41,7 @@ Todo o resto é síntese feita em `audio/gera_audio2.py`, sem gravação de terc
 - toques de objeto: `toque_mole`, `toque_plastico`, `toque_madeira`, `toque_metal`;
 - limpeza: `espuma`, `esguicho`, `bolha`, `respingo`, `rangido_limpo`, `crosta`, `ralo`, `registro` e os laços `pano_seco` e `pano_umido` (o jogo mistura os dois conforme o pano encharca);
 - a casa e a escola: `passos`, `porta`, `mochila_chao`, `sino`, `lapis`, `amb_geladeira` e os grilos de `noite`;
+- dia de vento: a comida na lata, o preparo, a lata, a bolsa, a rua, o mensageiro dos ventos (`tubo_0` a `tubo_4`), os laços `manivela`, `bate_vitamina` e `ventania` e o tema `tema_vento`;
 - notas, frases (`musica_0` a `musica_7`) e temas (`tema_dia`, `tema_desenho`, `tema_fim`): instrumentos sintetizados, e a melodia é composição própria do projeto.
 
 `audio/gera_audio.py` é o gerador antigo. Fica só como registro de como as gravações foram recortadas.

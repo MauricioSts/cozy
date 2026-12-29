@@ -45,6 +45,7 @@ static func _faz() -> ArrayMesh:
 	var r := ArrayMesh.new()
 	r.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, m)
 	return r
+func setas() -> void: _s.set_shader_parameter("seta", 1.0); cores(Color(0.985, 0.955, 0.89), Color(0.16, 0.42, 0.56)) ## a estampa do dia de vento
 func cores(a: Color, b: Color) -> void: _s.set_shader_parameter("cor", a); _s.set_shader_parameter("cor2", b)
 func refaz() -> void:
 	var l := []

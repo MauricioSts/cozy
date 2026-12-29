@@ -13,9 +13,14 @@ const SO := { ## o que so aparece num dia: os outros nem carregam
 	5: ["amora", "aveia", "bone", "cenoura", "cenoura_meio", "cenoura_mordida", "cenoura_ponta", "cenoura_topo", "chaleira", "colher", "cracha", "descascador", "forma_barra", "jarrinha", "lupa", "maracuja_meia", "maracuja_polpa", "maracuja_sementes", "maracuja_vazio",
 		"palito_cenoura0", "palito_cenoura1", "pegador", "peneira", "pera", "pera_miolo", "prato"],
 	6: ["barbante", "bolo", "botao_fogareiro", "camisa_xadrez", "canela", "casquinha_da_fisalis", "chaleira", "concha", "copinho_milho", "fisalis", "fisalis_aberta", "fogareiro", "forma_bolo", "laranja_rodela", "lenco", "palha_da_pamonha", "pamonha",
-		"panela_pipoca", "panela_tampa", "panelinha", "peneira", "pipoca0", "pipoca1", "pipoca2", "pires", "pirua", "saco_amassado", "saco_pipoca"]}
+		"panela_pipoca", "panela_tampa", "panelinha", "peneira", "pipoca0", "pipoca1", "pipoca2", "pires", "pirua", "saco_amassado", "saco_pipoca"],
+	7: ["abacate_colherada", "abacate_meia", "abacate_vazio", "alga_resto", "alga_tira", "arroz_monte", "arroz_punhado", "arroz_tigela", "batedor_corpo", "batedor_pa", "batedor_roda", "biju", "biju_quebrado", "boleador", "bolinho_de_arroz", "bolinho_sem_alga",
+		"cadeado_arco", "cadeado_corpo", "cadeado_roda", "campainha", "campainha_alavanca", "capacete", "caramanhola", "caramanhola_tampa", "caroco", "chaleira", "colher", "corta_vento", "jarra", "melao_bola", "melao_meia", "melao_mordido", "melao_tampao",
+		"papel_de_biju", "riscado_antigo", "riscado_novo", "tampa_lata", "trava_lata"]}
+const ATE_OS_NOVE: Array[String] = ["garrafa", "garrafa_tampa", "puxador", "tampa", "trava"] ## no dia da lata, estas ficaram para tras
 const DO_FEIJAO: Array[String] = ["algodao", "broto1", "broto2", "broto3", "vidro_geleia"] ## depois do dia de calor, o feijao mora na janela
 const DO_MEL: Array[String] = ["vidro_mel", "vidro_mel_tampa"] ## depois do dia de passeio, o mel dela mora no balcao
+const DO_VENTO: Array[String] = ["mensageiro_badalo", "mensageiro_disco", "mensageiro_tubo0", "mensageiro_tubo1", "mensageiro_tubo2", "mensageiro_tubo3", "mensageiro_tubo4"] ## depois do dia de vento, o mensageiro toca na janela
 static var _guarda := {} ## arquivo -> recurso: quem esta aqui continua na memoria ao recomecar a cena
 static var _pecas: Array[String] = []
 var alvo := 0.0 ## quanto da lancheira ja encheu, 0 a 1
@@ -77,13 +82,15 @@ func traz(peca: String, fase: int) -> void:
 		if f != fase: fora.append_array((SO[f] as Array).filter(func(n: String) -> bool: return not n in SO[fase]))
 	if fase != 3 and int(Salvo.dados.feijao) <= 0: fora.append_array(DO_FEIJAO)
 	if fase != 5 and not Salvo.dados.get("mel", false): fora.append_array(DO_MEL)
+	if fase != 7 and (Salvo.dados.mensageiro as Array).is_empty(): fora.append_array(DO_VENTO)
+	if fase == 7: fora.append_array(ATE_OS_NOVE)
 	for f: String in _guarda.keys(): # mudou o dia: o que era so do outro sai da memoria
 		if _nome(f) in fora: _guarda.erase(f)
 	for n in fora: Pecas.esquece(n)
 	_pecas = _pecas.filter(func(n: String) -> bool: return not n.begins_with("base") and not n in fora)
 	for f in ResourceLoader.list_directory("res://arte"):
 		var n := _nome(f)
-		if n in fora or n.begins_with("base") and n != peca: continue
+		if n in fora or n.begins_with("base") and n != peca and not (fase == 7 and n == "base"): continue # no dia da lata, a de plastico tambem vem: guarda os lapis
 		if f.get_extension() == "glb" and not n in _pecas: _pecas.append(n)
 		if f.get_extension() in ["glb", "webp", "png", "hdr"]: l.append("res://arte/" + f)
 	for f in ResourceLoader.list_directory("res://shaders"):
@@ -140,7 +147,7 @@ func aquece(j: Jogo) -> void:
 	e.global_transform = j.cam.global_transform * Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 0.04), Vector3(0, 0, -9.0))
 	var l: Array[Callable] = []
 	for n in _pecas:
-		if not n.begins_with("base") and n != "tampa": l.append(Pecas.criar.bind(n))
+		if not n.begins_with("base") and not n.begins_with("tampa"): l.append(Pecas.criar.bind(n))
 	l.append_array(j.etapas.aquece())
 	l.append(func() -> Node3D: return Agua.new())
 	l.append(func() -> Node3D: return Bolhas.new())
@@ -174,6 +181,12 @@ func aquece(j: Jogo) -> void:
 	j.etapas.relevos()
 	alvo = 1.0
 	for i in 3: await get_tree().process_frame
+	for v: String in Jogo.EST: # e a cozinha inteira: o que so entra no quadro quando a camera vira parava o jogo ali, por mais de um segundo, na primeira vez
+		j.vai(v, 0.0)
+		await get_tree().process_frame
+	for v: Array in [Cartoes.VISTA, [Vector3(-3.2, 12.2, 25.5), Vector3(-3.2, 6.6, -8), 45.0], [Vector3(2.3, 9.6, 12.6), Vector3(2.3, 8.4, -8), 43.0], [Vector3(0.0, 9.4, 14.0), Vector3(-1.0, 7.9, -8), 47.0]]: # a geladeira, a janela de longe, de dia e de noite
+		j.olha(v[0], v[1], v[2], 0.0)
+		await get_tree().process_frame
 	e.queue_free()
 static func _com(sombreador: String, peca: String) -> Node3D:
 	var m := MeshInstance3D.new()

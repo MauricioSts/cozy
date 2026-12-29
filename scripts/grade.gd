@@ -3,6 +3,7 @@ class_name Grade extends RefCounted
 var comps: Array = []
 var max_alt := 3
 var plana := false ## dia em que nada se empilha: toda comida e alta demais para ter outra em cima
+var equilibra := false ## dia da lata que balanca: so fica quieta com os dois lados pesando igual
 var apoia := false ## dia em que nada fica pendurado: quem sobe precisa de comida da mesma altura embaixo dela inteira
 var pecas := {} ## id -> {c, pos, w, h, alt, base, fragil}
 func _init(fase: Dictionary) -> void:
@@ -10,6 +11,7 @@ func _init(fase: Dictionary) -> void:
 	max_alt = int(fase.altura_max)
 	plana = not fase.get("empilha", true)
 	apoia = fase.get("apoia", false)
+	equilibra = fase.get("equilibra", false)
 static func forma_banana(n: int) -> Vector3i: ## colunas, linhas, altura
 	if n <= 1: return Vector3i(2, 2, 2)
 	return Vector3i(n, 2 if n <= 5 else 3, 2)
@@ -18,6 +20,7 @@ static func forma_paes(n: int) -> Vector3i: return Vector3i(n * 2, 2, 1) ## paes
 static func forma_barra(n: int) -> Vector3i: return Vector3i(n, 2, 1) ## a barrinha de aveia, cortada em qualquer casa
 static func forma_rolo(n: int) -> Vector3i: return Vector3i(n, 2, 3) if n > 1 else Vector3i(2, 2, 2) ## a fatia sozinha tomba e mostra o caracol
 static func forma_bolo(n: int) -> Vector3i: return Vector3i(n / 10, n % 10, 2) ## o pedaco do bolo, que se corta para os dois lados: n = dez vezes as colunas, mais as linhas
+static func forma_tranca(n: int) -> Vector3i: return Vector3i(n, 2, 2) ## a tranca de queijo, cortada entre dois nos
 static func canto(k: int) -> Vector2i: return Vector2i(k / 10, k % 10) ## um canto do pedaco, no mesmo codigo
 static func quanto(tipo: String, n: int) -> int: return n / 10 * (n % 10) if tipo == "bolo_de_fuba" else n ## quanta comida ha num pedaco: os de uma mesma somam a inteira
 ## o molhado estraga o crocante que encosta nele
@@ -35,6 +38,16 @@ static func murchas(ps: Array) -> Array: ## as crocantes que encostam em algo mo
 	return ps.filter(func(d: Dictionary) -> bool: return d.get("classe", 0) == CROCANTE and ps.any(func(o: Dictionary) -> bool: return o.get("classe", 0) == MOLHADO and encosta(d, o)))
 static func quentes(ps: Array) -> Array: ## os meios ovos longe do gelo
 	return ps.filter(func(d: Dictionary) -> bool: return d.tipo == "ovo" and not ps.any(func(o: Dictionary) -> bool: return o.tipo == "pinguim" and encosta(d, o)))
+## o que cada comida pesa, na lata que balanca. A tranca pesa por no, e por isso o corte tambem e um jeito de acertar
+const PESO := {"queijo_tranca": 2, "bolinho_de_arroz": 6, "melao": 2, "biju": 1}
+const NIVEL := 3.0 ## ate aqui a lata fica quieta: um biju a tres casas do meio
+static func peso(d: Dictionary) -> int: return int(PESO.get(d.tipo, 0)) * (maxi(d.pw, d.ph) if d.tipo == "queijo_tranca" else 1)
+## para que lado a lata pende, e quanto: peso vezes a distancia do meio, em casas. Menos e para a esquerda
+static func desnivel(ps: Array, espacos: Array) -> float:
+	var t := 0.0
+	for d: Dictionary in ps: t += peso(d) * _braco(d.c, d.pos.x + d.pw * 0.5, espacos)
+	return t
+static func _braco(c: int, x: float, espacos: Array) -> float: return float(espacos[c].x) / 0.6 + x - int(espacos[c].colunas) * 0.5
 const ABERTAS := ["milho", "kiwi", "colherzinha", "pera"] ## nada pousa em cima delas
 ## os pedacos de pao de queijo fora do vapor. So conta quem esta em cima do pote quente, e cada pao da tira precisa estar sobre ele
 static func frias(ps: Array) -> Array:
@@ -216,8 +229,14 @@ var _passos := 0
 var _quero := 1
 var _frio: Array = [] ## com junto: [espaco, casas vizinhas do gelo]
 var _fila: Array[int] = [] ## em que ordem os espacos sao preenchidos
-## ate quantas arrumacoes diferentes para as pecas que faltam. junto = so valem as que deixam o ovo encostado no gelo
+var _ja: Array = [] ## no dia da lata: o que ja esta dentro, e quem ainda nao tem nada pode ser virado de lado
+var _nivela := false
+## ate quantas arrumacoes diferentes para as pecas que faltam. junto = so valem as que respeitam a regra do dia: o ovo encostado no gelo, ou a lata nivelada
 func arrumacoes(ps: Array, quero := 1, limite := 6000, junto := false) -> Array:
+	_nivela = junto and equilibra
+	if _nivela:
+		junto = false
+		_ja = pecas.values().map(func(a: Dictionary) -> Dictionary: return {"tipo": a.tipo, "c": a.c, "pos": a.pos, "pw": a.w, "ph": a.h})
 	_oc = []; _ch = []; _em = []; _falta = []; _tipos = []; _feito = []; _achadas = []; _resta = ps.size(); _passos = limite; _quero = quero; _frio = []
 	var area := 0
 	for d: Dictionary in ps:
@@ -254,6 +273,7 @@ func arrumacoes(ps: Array, quero := 1, limite := 6000, junto := false) -> Array:
 		if _em.all(func(p: Array) -> bool: return p[i].is_empty()): return []
 	if area > 0: return []
 	_fila.assign(range(comps.size()))
+	if equilibra: _sorteia(-area, limite); return _achadas
 	if not junto: _cobre(0, 0, -area, null); return _achadas
 	var ovos: Array = []
 	for id: Variant in pecas:
@@ -327,6 +347,103 @@ func _anota_achada() -> bool:
 		var k: int = usou.get(f[0], 0)
 		usou[f[0]] = k + 1
 		var cols := int(comps[f[1]].colunas)
-		r[t.ids[k]] = {"c": f[1], "pos": Vector2i(f[2] % cols, f[2] / cols), "pw": t.h if f[3] else t.w, "ph": t.w if f[3] else t.h, "base": 0, "rot": f[3]}
+		r[t.ids[k]] = {"c": f[1], "pos": Vector2i(f[2] % cols, f[2] / cols), "pw": t.h if f[3] else t.w, "ph": t.w if f[3] else t.h, "base": 0, "rot": f[3], "tipo": t.tipo}
+	if _nivela and not _acerta(r): return false
+	if equilibra:
+		var cara := r.values().map(func(d: Dictionary) -> String: return "%s%d%s%d" % [d.tipo, d.c, d.pos, d.rot])
+		cara.sort()
+		if _vistas.has(cara): return false # duas procuras podem chegar na mesma
+		_vistas[cara] = true
 	_achadas.append(r)
 	return _achadas.size() >= _quero
+## Na lata as pecas sao grandes e os espacos, estreitos: quem comeca mal so descobre no fim. Varias procuras curtas, cada uma noutra ordem, acham o que uma comprida nao acha.
+## A sorte sai da propria mesa: a mesma mesa tem sempre a mesma resposta
+var _ordens: Array = []
+var _vistas := {}
+const CURTA := 1000
+func _sorteia(folga: int, limite: int) -> void:
+	var sorte := RandomNumberGenerator.new()
+	sorte.seed = hash([_oc, _tipos.map(func(t: Dictionary) -> Array: return [t.tipo, t.w, (t.ids as Array).size()])])
+	var mistura := func(l: Array) -> Array:
+		for i in range(l.size() - 1, 0, -1):
+			var k := sorte.randi_range(0, i)
+			var x: Variant = l[i]
+			l[i] = l[k]; l[k] = x
+		return l
+	_vistas = {}
+	var naturais := _fila.duplicate()
+	while limite > 0 and _achadas.size() < _quero:
+		_ordens = []
+		for k in 11: # -1 e deixar a casa vazia: quase sempre a ultima ideia
+			var l: Array = mistura.call(range(_tipos.size()))
+			if sorte.randf() < 0.3: l.insert(sorte.randi_range(0, l.size()), -1)
+			else: l.append(-1)
+			_ordens.append(l)
+		_fila.assign(mistura.call(naturais.duplicate()))
+		_passos = mini(CURTA, limite)
+		var tinha := _passos
+		_tenta(0, 0, folga)
+		limite -= tinha - maxi(_passos, 0)
+		if _passos >= 0 and _achadas.size() < _quero: return # olhou tudo: nao ha mais nenhuma
+func _tenta(n: int, casa: int, folga: int) -> bool: ## como _cobre, com a ordem sorteada
+	_passos -= 1
+	if _passos < 0: return true
+	if _resta == 0: return _anota_achada()
+	while _oc[_fila[n]] == _ch[_fila[n]]:
+		n += 1; casa = 0
+		if n == _fila.size(): return false
+	var c := _fila[n]
+	var o := _oc[c]
+	while (o >> casa) & 1: casa += 1
+	var acaso := casa * 5 + n * 3 + _passos
+	for i: int in _ordens[acaso % _ordens.size()]:
+		if i < 0:
+			if folga == 0: continue
+			_oc[c] = o | (1 << casa) # esta casa fica vazia
+			var fim := _tenta(n, casa, folga - 1)
+			_oc[c] = o
+			if fim: return true
+			continue
+		if _falta[i] == 0: continue
+		var jeitos: Array = _em[c][i].get(casa, [])
+		for g in jeitos.size():
+			var l: Array = jeitos[(g + acaso) % jeitos.size()]
+			var mk: int = l[0]
+			if o & mk: continue
+			_falta[i] -= 1; _resta -= 1; _oc[c] = o | mk; _feito.append([i, c, casa, l[1]])
+			var chega := _tenta(n, casa, folga)
+			_falta[i] += 1; _resta += 1; _oc[c] = o; _feito.pop_back()
+			if chega: return true
+	return false
+## A mesma arrumacao no espelho cabe do mesmo jeito e pesa para o outro lado. Vira de lado, um por um, os espacos que ainda estavam vazios, e troca os iguais entre si:
+## quase toda arrumacao tem assim uma irma nivelada. Falso se nenhuma serve
+func _acerta(r: Dictionary) -> bool:
+	var fixo := desnivel(_ja, comps)
+	var livres: Array = range(comps.size()).filter(func(c: int) -> bool: return not _ja.any(func(d: Dictionary) -> bool: return d.c == c))
+	var pesa: Array[float] = [] # de cada espaco: quanta comida, e quanto ela pende dentro dele
+	var pende: Array[float] = []
+	for c in comps.size(): pesa.append(0.0); pende.append(0.0)
+	for d: Dictionary in r.values():
+		pesa[d.c] += peso(d)
+		pende[d.c] += peso(d) * (d.pos.x + d.pw * 0.5 - int(comps[d.c].colunas) * 0.5)
+	for c in comps.size():
+		if not c in livres: fixo += pesa[c] * float(comps[c].x) / 0.6 + pende[c]
+	var trocas: Array = [[]]
+	for a: int in livres:
+		for b: int in livres:
+			if b > a and comps[a].colunas == comps[b].colunas and comps[a].linhas == comps[b].linhas and comps[a].x != comps[b].x: trocas.append([a, b])
+	var melhor := [INF]
+	for tr: Array in trocas:
+		for vira in 1 << livres.size():
+			var t := fixo
+			for i in livres.size():
+				var c: int = livres[i]
+				var de: int = c if not c in tr else tr[0] if c == tr[1] else tr[1]
+				t += pesa[de] * float(comps[c].x) / 0.6 + pende[de] * (-1.0 if vira >> i & 1 else 1.0)
+			if absf(t) < absf(melhor[0]) - 0.01: melhor = [t, tr, vira]
+	if absf(melhor[0]) > NIVEL: return false
+	for d: Dictionary in r.values():
+		if d.c in melhor[1]: d.c = melhor[1][0] if d.c == melhor[1][1] else melhor[1][1]
+		var i := livres.find(d.c)
+		if i >= 0 and melhor[2] >> i & 1: d.pos = Vector2i(int(comps[d.c].colunas) - d.pos.x - d.pw, d.pos.y)
+	return true

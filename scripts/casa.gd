@@ -1,6 +1,7 @@
 class_name Casa extends Node3D
 ## A cozinha: balcao, parede, janela, geladeira, prateleiras e as coisas da familia.
 const LUM := Vector3(3.6, 14.6, -1.4) ## teto da luminaria
+const CABIDE := [Vector3(17.35, 11.78, -7.45), Vector3(19.0, 11.78, -7.45), Vector3(20.65, 11.78, -7.45)] ## os tres ganchos ao lado da porta
 const PORTA := 14.3 ## batente com a altura dela riscada
 var j: Jogo
 var lampada := OmniLight3D.new()
@@ -10,6 +11,7 @@ var capa: MeshInstance3D
 var galocha: MeshInstance3D
 var caneca: MeshInstance3D
 var ventilador: Ventilador ## so no dia de calor
+var mensageiro: Node3D ## o mensageiro dos ventos, no varao, depois do dia de vento
 var _ph: MeshInstance3D
 var _pm: MeshInstance3D
 var _bulbo: StandardMaterial3D
@@ -140,6 +142,11 @@ func _entrada() -> void: ## porta de casa: altura riscada, capa e galocha dela
 	var frio := int(j.fase.id) == 4
 	var passeio := int(j.fase.id) == 5
 	var festa := int(j.fase.id) == 6
+	if int(j.fase.id) == 7: # vai de bicicleta: o capacete, o corta-vento e, entre os dois, o cadeado (etapas_vento.gd)
+		capa = _poe("capacete", CABIDE[0]); galocha = _poe("corta_vento", CABIDE[2])
+		_brinca(capa, "toque_plastico", "L_CAPA"); _brinca(galocha, "pano", "L_GALOCHA")
+		_poe("prateleira", Vector3(19.0, 4.9, -8.05))
+		return
 	capa = _poe("camisa_xadrez" if festa else "bone" if passeio else "gorro" if frio else "chapeu" if sol else "capa", Vector3(18.1, 11.78, -7.45))
 	_brinca(capa, "pano", "L_CAPA")
 	_poe("prateleira", Vector3(19.0, 4.9, -8.05))
@@ -171,7 +178,7 @@ func _bancada() -> void:
 		var vm := VidroMel.new(0.86, true)
 		add_child(vm)
 		vm.rotula(Salvo.le_imagem("bilhete_05"))
-		vm.position = Vector3(4.95, 0, -6.6); vm.rotation.y = -0.10
+		vm.position = Vector3(5.0, 0, -6.7); vm.rotation.y = -0.10
 		_brinca(vm, "toque_plastico", "L_MEL_MAMAE"); _solido(vm, AABB(Vector3(-0.85, 0, -0.85), Vector3(1.7, 1.1, 1.7)), "plastico")
 	var ponta: Array = Salvo.dados.varal
 	if ponta.size() == 2 and int(j.fase.id) != 6: # as bandeirinhas da festa, penduradas como a mao deixou
@@ -179,7 +186,13 @@ func _bancada() -> void:
 		add_child(vl)
 		vl.pendura(ponta[0], ponta[1])
 		_brinca(vl, "papel", "L_VARAL_CASA", true)
-	var p2 := _poe("planta", Vector3(7.0, 0, -5.9), 1.0, 0.95)
+	var onde: Array = Salvo.dados.mensageiro
+	if onde.size() == 1 and int(j.fase.id) != 7: # o mensageiro dos ventos, onde a mao o pendurou
+		mensageiro = (load("res://scripts/mensageiro.gd") as GDScript).new(Salvo.le_imagem("bilhete_07"))
+		add_child(mensageiro)
+		mensageiro.position = Vector3(float(onde[0]), Varal.VARAO.x, Varal.VARAO.y)
+		_brinca(mensageiro, "", "L_MENSAGEIRO", true)
+	var p2 := _poe("planta", Vector3(7.3, 0, -5.9), 1.0, 0.95)
 	_brinca(p2, "folha", "L_PLANTA2"); _solido(p2, AABB(Vector3(-1.12, 0, -1.12), Vector3(2.24, 1.6, 2.24)), "madeira")
 	var rd := _poe("radio", Vector3(-17.45, 0, -6.35), 0.06) # entre o escorredor e a banana, fora do caminho da lancheira molhada
 	_brinca(rd, "interruptor"); _solido(rd, AABB(Vector3(-1.6, 0, 0), Vector3(3.2, 2.0, 1.2)), "plastico", false)
@@ -190,17 +203,39 @@ func _bancada() -> void:
 		ventilador.position = Vector3(11.0, 0, -5.9); ventilador.rotation.y = -0.42
 		_brinca(ventilador, "interruptor", "L_VENTILADOR"); _solido(ventilador, AABB(Vector3(-1.55, 0, -1.2), Vector3(3.1, 4.3, 2.4)))
 	elif int(j.fase.id) != 4: # no dia de frio ela trabalha: esta na bancada
-		var ch := _poe("chaleira", Vector3(11.3, 0, -6.2), 0.5)
+		var ch := _poe("chaleira", Vector3(11.5, 0, -6.2), 0.5)
 		_brinca(ch, "toque_metal", "L_CHALEIRA"); _solido(ch, AABB(Vector3(-1.5, 0, -1.5), Vector3(3.0, 2.4, 3.0)))
-	var fr := _poe("fruteira", Vector3(2.3, 0, -5.85), 0.4)
+	var fr := _poe("fruteira", Vector3(2.1, 0, -5.85), 0.4) # com o mel ao lado, os dois precisam de folga: antes se encostavam
 	_brinca(fr, "toque_madeira", "L_FRUTEIRA"); _solido(fr, AABB(Vector3(-1.9, 0, -1.9), Vector3(3.8, 1.5, 3.8)), "madeira")
 	var ut := _poe("utensilios", Vector3(-31.4, 0, -6.3), 0.4)
 	_brinca(ut, "toque_madeira")
 	_brinca(_poe("pratos", Vector3(-45.6, 0, -5.4)), "toque_metal")
 	_solido_parado()
+## no varao, o x livre mais perto de onde a mao quer: longe da luminaria e das bandeirinhas da festa
+func livre_no_varao(x: float) -> float:
+	const MEIA := 1.5
+	var cheios: Array[Vector2] = [Vector2(LUM.x - 2.2, LUM.x + 2.2)]
+	var v: Array = Salvo.dados.varal
+	if v.size() == 2 and int(j.fase.id) != 6: cheios.append(Vector2(minf(v[0], v[1]) - 0.3, maxf(v[0], v[1]) + 0.3))
+	var melhor := clampf(x, -9.4, 11.4); var perto := INF
+	var tenta: Array[float] = [melhor]
+	for c in cheios: tenta.append(c.x - MEIA); tenta.append(c.y + MEIA)
+	for t in tenta:
+		if t < -9.4 or t > 11.4 or cheios.any(func(c: Vector2) -> bool: return t > c.x - MEIA + 0.001 and t < c.y + MEIA - 0.001): continue
+		if absf(t - x) < perto: perto = absf(t - x); melhor = t
+	return melhor
 func _process(_dt: float) -> void:
-	if ventilador:
-		for c in _cort: c.set_shader_parameter("brisa", 1.0 + 1.5 * ventilador.vento())
+	var v := vento()
+	if v > 0.0:
+		for c in _cort: c.set_shader_parameter("brisa", 1.0 + 1.5 * v)
+	if is_instance_valid(mensageiro): mensageiro.vento = maxf(v, 0.10) # nos outros dias basta a brisa de sempre: um toque de vez em quando
+## quanto vento entra na cozinha agora, 0 a 1: do ventilador, ou da janela no dia em que ele nao para
+func vento() -> float:
+	if ventilador: return ventilador.vento()
+	if j.fase.janela != "dia_de_vento": return 0.0
+	if Salvo.op("reduzir"): return 0.0
+	var t := Time.get_ticks_msec() * 0.001
+	return clampf(0.55 + 0.30 * sin(t * 0.63) + 0.25 * sin(t * 1.71 + 1.0) * sin(t * 0.29), 0.10, 1.0) * (1.0 - 0.6 * smoothstep(0.80, 0.98, j.agora)) # rajadas; de noite ele cansa
 func _solido_parado() -> void:
 	j.fis.bloco(Vector3(-13.6, 7.5, -8.0), Vector3(9.0, 15.0, 2.4)); j.fis.bloco(Vector3(PORTA, 10, -7.6), Vector3(1.3, 20, 0.9))
 func _lampada() -> void:

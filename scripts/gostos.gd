@@ -7,7 +7,8 @@ const DE := {"tres": ["mandou", "lua", "janelas"], "quatro": ["mandou", "casas",
 	"3_tres": ["mandou", "fresquinho", "caracois"], "3_quatro": ["mandou", "fresquinho", "ventiladores"], "3_colunas": ["mandou", "fresquinho", "picole"],
 	"4_tres": ["mandou", "quentinho", "janelinha"], "4_quatro": ["mandou", "quentinho", "amarelinha"], "4_colunas": ["mandou", "quentinho", "bicicleta"],
 	"5_tres": ["mandou", "abracada", "onibus"], "5_quatro": ["mandou", "abracada", "fila"], "5_colunas": ["mandou", "abracada", "abelha"],
-	"6_tres": ["mandou", "lugar", "fogueira"], "6_quatro": ["mandou", "lugar", "sanfona"], "6_colunas": ["mandou", "lugar", "tunel"]}
+	"6_tres": ["mandou", "lugar", "fogueira"], "6_quatro": ["mandou", "lugar", "sanfona"], "6_colunas": ["mandou", "lugar", "tunel"],
+	"7_metades": ["mandou", "nivel", "veleiro"], "7_pistas": ["mandou", "nivel", "pipa"], "7_asas": ["mandou", "nivel", "catavento"]}
 const FILAS := [[0, 2], [1, 3]] ## na de quatro espacos, os do fundo e os da frente
 const PREDIO := {"estrela": 0, "banana": 1, "iogurte": 2, "polvilho": 3} ## a janela de cada um, como no desenho
 static func da_fase(f: int) -> Array: return DE.keys().filter(func(k: String) -> bool: return k.get_slice("_", 0) == str(f) if f > 1 else not "_" in k)
@@ -44,6 +45,10 @@ static func conta(l: String, ps: Array, espacos: Array, inteira: bool) -> Dictio
 			"fogueira": q = _fogueira(ps)
 			"sanfona": q = _sanfona(ps)
 			"tunel": q = _tunel(ps)
+			"nivel": if inteira: q = _nivel(ps, espacos)
+			"veleiro": q = _veleiro(ps)
+			"pipa": q = _pipa(ps)
+			"catavento": q = _catavento(ps)
 		if not q.is_empty(): r[g] = q
 	return r
 static func _de(ps: Array, tipo: String) -> Array: return ps.filter(func(d: Dictionary) -> bool: return d.tipo == tipo and _a_vista(d, ps))
@@ -300,4 +305,43 @@ static func _tunel(ps: Array) -> Array:
 		var a: Array = par.call(m.pos.y - 2)
 		var b: Array = par.call(m.pos.y + m.ph)
 		if a.size() == 2 and b.size() == 2: return a + [m] + b
+	return []
+# ---------------------------------------------------------------- dia de vento
+## a lata sem pender para nenhum lado: brilha do meio para fora, um lado de cada vez
+static func _nivel(ps: Array, espacos: Array) -> Array:
+	if absf(Grade.desnivel(ps, espacos)) > Grade.NIVEL: return []
+	var longe := func(d: Dictionary) -> float: return absf(float(espacos[d.c].x) / 0.6 + d.pos.x + d.pw * 0.5 - int(espacos[d.c].colunas) * 0.5)
+	var r := ps.duplicate()
+	r.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return longe.call(a) < longe.call(b))
+	return r
+## o bolinho de arroz de ponta para cima e a vela, a tranca deitada embaixo dela e o casco, e o biju deitado embaixo do casco e o mar
+static func _veleiro(ps: Array) -> Array:
+	for v: Dictionary in _de(ps, "bolinho_de_arroz"):
+		if posmod(v.rot, 4) != 0: continue
+		for t: Dictionary in _de(ps, "queijo_tranca"):
+			if t.c != v.c or t.pw < 4 or t.pw <= t.ph or not t.pos.y - v.pos.y - v.ph in [0, 1] or v.pos.x < t.pos.x or v.pos.x + v.pw > t.pos.x + t.pw: continue
+			for b: Dictionary in _de(ps, "biju"):
+				if b.c == t.c and b.pw > b.ph and b.pos.y - t.pos.y - t.ph in [0, 1] and _cruza(b.pos.x, b.pw, t.pos.x, t.pw): return [v, t, b]
+	return []
+## dois bolinhos de arroz de costas um para o outro, cada um com a ponta para fora, e um biju saindo de uma das pontas: a pipa e a rabiola
+static func _pipa(ps: Array) -> Array:
+	var l := _de(ps, "bolinho_de_arroz")
+	for a: Dictionary in l:
+		if posmod(a.rot, 4) != 3: continue
+		for b: Dictionary in l:
+			if b.c != a.c or posmod(b.rot, 4) != 1 or b.pos != a.pos + Vector2i(3, 0): continue
+			for r: Dictionary in _de(ps, "biju"):
+				if r.c == a.c and r.pw > r.ph and r.pos.y == a.pos.y + 1 and (r.pos.x - b.pos.x - 3 in [0, 1] or a.pos.x - r.pos.x - 3 in [0, 1]): return [a, b, r]
+	return []
+## uma bolinha de melao e quatro bijus correndo em volta dela, cada um atras do outro. Vale girar para os dois lados
+static func _catavento(ps: Array) -> Array:
+	var l := _de(ps, "biju")
+	for m: Dictionary in _de(ps, "melao"):
+		for lado: Array in [[[-1, -1, 3], [2, -1, 1], [0, 2, 3], [-1, 0, 1]], [[0, -1, 3], [2, 0, 1], [-1, 2, 3], [-1, -1, 1]]]:
+			var r: Array = [m]
+			for p: Array in lado:
+				var q := l.filter(func(b: Dictionary) -> bool: return b.c == m.c and b.pos == m.pos + Vector2i(p[0], p[1]) and b.pw == p[2])
+				if q.is_empty(): break
+				r.append(q[0])
+			if r.size() == 5: return r
 	return []

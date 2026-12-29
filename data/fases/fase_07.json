@@ -1,0 +1,13 @@
+{
+ "id": 7, "idade": 10, "titulo": "Dia de vento", "roteiro": "etapas_vento", "conquista": "DIA_DE_VENTO",
+ "altura_max": 3, "empilha": false, "equilibra": true,
+ "lancheiras": ["metades", "pistas", "asas"],
+ "alimentos": [["queijo_tranca", 1], ["bolinho_de_arroz", 3], ["melao", 4], ["biju", 4], ["vitamina_de_abacate", 1]],
+ "troca": {"tampa": "tampa_lata", "trava": "trava_lata", "garrafa": "caramanhola", "garrafa_tampa": "caramanhola_tampa", "mochila": "bolsa"},
+ "sons": {"clec": "presilha_abre", "clac": "presilha_fecha", "tampa_bate": "lata_tampa", "assenta": "lata_pousa", "mochila": "lona"},
+ "transformacao_principal": "queijo_tranca",
+ "precisa_dividir": ["metades", "asas"],
+ "volta": {"inesperado": "mensageiro", "objeto": "mensageiro"},
+ "sujeira": "vitamina de abacate", "janela": "dia_de_vento",
+ "novidades": ["trançar", "apertar com as duas mãos", "boleador", "batedor de manivela", "equilibrar", "bolsa e cadeado", "mensageiro dos ventos"]
+}

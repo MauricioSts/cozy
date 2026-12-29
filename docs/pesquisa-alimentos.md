@@ -94,4 +94,25 @@ Fontes consultadas em 25/12/2026 (lidas pelo resultado de busca, não os documen
 
 Não encontrei orientação sobre pamonha em lancheira. Ela é perecível e no jogo viaja sem gelo, numa manhã fria: um nutricionista deve dizer se passa.
 
-Fase 4 e fases 7 a 12: ainda não pesquisadas.
+## Fase 7: 10 anos
+| Alimento | Entra porque | Cuidado aplicado no jogo |
+|---|---|---|
+| Queijo trança | queijo aparece entre as opções de lanche para a idade escolar, em porção moderada | a trança é dividida: nem sempre vai inteira |
+| Bolinho de arroz com alga | comida de mão, sem embalagem | **é o ponto fraco do dia.** Arroz cozido não deve passar de umas 2 horas fora do frio, ou 1 hora no calor forte: esporos de *Bacillus cereus* resistem ao cozimento, e reaquecer não resolve. No jogo ele viaja sem gelo, numa manhã fresca |
+| Melão em bolinhas | fruta fresca | fruta cortada também é perecível |
+| Biju | quase só farinha e açúcar, comprado de quem passa na rua | quatro canudinhos finos |
+| Vitamina de abacate | leite e fruta, sem açúcar à vista | feita na hora, com leite frio. As fontes mandam beber logo; não achei orientação para levar por horas |
+
+A bicicleta: a ONG Criança Segura não recomenda que menores de 10 anos andem desacompanhados na rua, e ela tem dez. A Sociedade Brasileira de Pediatria trata o capacete como obrigatório em qualquer idade e deixa aos pais avaliar se a criança já consegue. O Código de Trânsito, no artigo 105, põe a campainha entre os itens obrigatórios da bicicleta: é o que vai na trouxa.
+
+Fontes consultadas em 29/12/2026 (lidas pelo resultado de busca, não os documentos inteiros; vale a mesma conferência com nutricionista):
+- Arroz cozido fora da geladeira: https://www.tudogostoso.com.br/noticias/voce-deixa-arroz-cozido-fora-da-geladeira-qual-a-maneira-correta-de-armazena-lo-em-ate-24-horas-a30837.htm
+- Lanches para a idade escolar, com porção de queijo: https://www.cm-mgrande.pt/cmmgrande/uploads/writer_file/document/2860/ebook__lanches_idade_escolar_1.pdf
+- Vitamina de abacate, preparo e consumo: https://www.receiteria.com.br/receita/vitamina-de-abacate/
+- Sociedade Brasileira de Pediatria, segurança do ciclista: https://www.sbp.com.br/pediatria-para-familias/seguranca-e-prevencao/seguranca-do-ciclista/
+- Criança Segura, criança e mobilidade: https://criancasegura.org.br/publicacoes/materiais-educativos/cartaz-crianca-e-mobilidade
+- Equipamentos obrigatórios da bicicleta: https://www.portaldotransito.com.br/noticias/mobilidade-e-tecnologia/seguranca/voce-acha-que-o-ciclista-deve-ou-nao-usar-o-capacete-2/
+
+O bolinho de arroz e a vitamina pedem frio. Um nutricionista deve dizer se passam assim ou se a lata precisa de um gelo, como a do dia de calor.
+
+Fase 4 e fases 8 a 12: ainda não pesquisadas.

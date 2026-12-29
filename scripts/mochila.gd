@@ -6,6 +6,9 @@ const ALT := 6.8
 const PROF := 2.25
 ## onde cada coisa viaja, sem encostar uma na outra
 const LUGAR := {"lancheira": [Vector3(0, 3.30, -1.05), Vector3(PI / 2, 0, 0)], "garrafa": [Vector3(2.75, 0.10, 1.42), Vector3.ZERO], "trouxa": [Vector3(-1.15, -0.30, 0.74), Vector3(PI / 2, 0, 0)]}
+func lugar(qual: String) -> Array: return LUGAR[qual] ## onde ele fica dentro dela, e com que giro. A bolsa de lona responde pelas mesmas perguntas (bolsa.gd)
+func topo() -> float: return ALT
+func meia() -> float: return MX
 var ziper := -1.0
 var puxador: MeshInstance3D
 var _mat: ShaderMaterial

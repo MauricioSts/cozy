@@ -4,13 +4,13 @@ class_name Cartoes extends Node3D
 const Z := -6.735 ## face da porta
 const FOLHA := Vector2(5.0, 3.8)
 const VISTA := [Vector3(-13.3, 9.5, 6.0), Vector3(-13.3, 9.15, -8.0), 40.0]
-const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima
-	"pedido_tres": [Vector2(-15.9, 12.15), 0.045, 0.50, "ad_caju"],
-	"pedido_quatro": [Vector2(-13.25, 12.30), -0.030, 0.50, "ad_peixe"],
-	"pedido_colunas": [Vector2(-10.65, 12.12), 0.025, 0.50, "ad_concha"],
-	"volta_tres": [Vector2(-15.85, 9.70), -0.030, 0.50, "bottom_c"],
-	"volta_quatro": [Vector2(-13.25, 9.85), 0.035, 0.50, "bottom_b"],
-	"volta_colunas": [Vector2(-10.65, 9.68), -0.020, 0.50, "ad_flor"],
+const LUGAR := { # centro na porta, giro, tamanho em relacao a folha, ima. O numero e a vez da lancheira em Gostos: cada dia tem as suas tres
+	"pedido_0": [Vector2(-15.9, 12.15), 0.045, 0.50, "ad_caju"],
+	"pedido_1": [Vector2(-13.25, 12.30), -0.030, 0.50, "ad_peixe"],
+	"pedido_2": [Vector2(-10.65, 12.12), 0.025, 0.50, "ad_concha"],
+	"volta_0": [Vector2(-15.85, 9.70), -0.030, 0.50, "bottom_c"],
+	"volta_1": [Vector2(-13.25, 9.85), 0.035, 0.50, "bottom_b"],
+	"volta_2": [Vector2(-10.65, 9.68), -0.020, 0.50, "ad_flor"],
 	"tudo": [Vector2(-12.05, 6.90), 0.030, 0.66, "ad_coracao"]}
 const PILHA := [Vector2(-10.15, 7.35), 0.31] ## os cartoes dos outros dias, um sobre o outro num ima so
 const MAO := [Vector2(-10.15, 5.35), 0.05, 0.46] ## embaixo da pilha, a mao de papel aberta: desde o dia da festa
@@ -54,8 +54,9 @@ func _ready() -> void:
 		_ima_da_mao(ma)
 func fase() -> int: return int(j.fase.id)
 func nome(v: String) -> String: ## o cartao daquela vaga da porta, neste dia
-	return Salvo.chave(v, fase()) if fase() == 1 else ("tudo_%d" % fase() if v == "tudo" else v.get_slice("_", 0) + "_" + Salvo.chave(v.get_slice("_", 1), fase()))
-func qual() -> String: return Salvo.chave(j.arg.get("lancheira", Salvo.dados.get("lancheira", "tres")), fase())
+	if v == "tudo": return v if fase() == 1 else "tudo_%d" % fase()
+	return v.get_slice("_", 0) + "_" + str(Gostos.da_fase(fase())[int(v.get_slice("_", 1))])
+func qual() -> String: return Salvo.chave(Salvo.caixa(fase(), j.arg.get("lancheira", "")), fase())
 ## os desenhos dos outros dias ficam guardados na porta, um por cima do outro
 func _guardados() -> Array[String]:
 	var l: Array[String] = []
@@ -244,11 +245,13 @@ func prende() -> void:
 		j.etapas.guia(i, i.position, casa)
 		await j.etapas.pega([i], 0.3)
 		Som.toca("unha", 1.0)
+		var em := i.position ## onde a mao soltou: vale isto, e nao onde o ima, que vem atras, ja chegou
 		while m.segura:
 			var dt: float = await j.etapas.quadro
-			i.position = i.position.lerp(m.plano_z(Z + 0.16), 1.0 - exp(-dt * 16.0))
+			em = m.plano_z(Z + 0.16)
+			i.position = i.position.lerp(em, 1.0 - exp(-dt * 16.0))
 			i.rotation.y = sin(Time.get_ticks_msec() * 0.01) * 0.1
-		var q := Vector2(i.position.x, i.position.y) - (_lug[n][0] as Vector2)
+		var q := Vector2(em.x, em.y) - (_lug[n][0] as Vector2)
 		if absf(q.x) < FOLHA.x * 0.30 and absf(q.y) < FOLHA.y * 0.34: break
 		Som.toca("iman", 0.5)
 	i.rotation.y = 0.0

@@ -1,9 +1,9 @@
 extends Node
 ## Progresso local. Nunca quebra o jogo se o armazenamento estiver bloqueado.
 const ARQ := "user://salvo.json"
-const FASES := 6 ## quantos dias o jogo tem
+const FASES := 7 ## quantos dias o jogo tem
 var dados := {"versao": 1, "fase": 1, "etapa": 0, "enviado": {}, "adesivos": [], "cor": 0, "bilhete": false, "conquistas": [], "moedas": 0,
-	"pedidos": [], "voltas": {}, "estrelas": {}, "tudo": false, "barco": false, "feijao": 0, "fada": false, "mel": false, "varal": [], "mao": 0, # os cartoes da geladeira: ficam de um dia para o outro
+	"pedidos": [], "voltas": {}, "estrelas": {}, "tudo": false, "barco": false, "feijao": 0, "fada": false, "mel": false, "varal": [], "mao": 0, "mensageiro": [], # os cartoes da geladeira: ficam de um dia para o outro
 	"gostos": [], "arrumo": [], "feito": {}, # a lancheira de hoje: os gostos que ela atendeu, onde ficou cada coisa e como cada uma foi preparada
 	"op": {"efeitos": 1.0, "musica": 0.7, "ambiente": 0.8, "asmr": false, "clicar": false, "reduzir": false, "legendas": false, "leve": false, "nivel": 2, "texto": 1.0, "lingua": ""}}
 func _ready() -> void:
@@ -36,15 +36,22 @@ func amanha(f: int) -> int:
 ## a lancheira vem sozinha: cada dia comeca com uma, a que melhor apresenta o gesto dele, e as outras chegam quando ele volta.
 ## Vistas todas, vem a que tem menos estrelas, sem repetir a ultima
 func vem(f: int) -> String:
-	var l: Array = (JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/fase_%02d.json" % f)) as Dictionary).lancheiras
+	var l := lancheiras(f)
 	for x: String in l:
 		if not (dados.voltas as Dictionary).has(chave(x, f)): return x
-	var i := l.find(dados.get("lancheira", "tres")) + 1
+	var i := l.find(dados.get("lancheira", "")) + 1
 	var r: String = l[i % l.size()]
 	for k in l.size():
 		var x: String = l[(i + k) % l.size()]
 		if estrelas(chave(x, f)).size() < estrelas(chave(r, f)).size(): r = x
 	return r
+static var _caixas := {}
+static func lancheiras(f: int) -> Array: ## as daquele dia, na ordem em que chegam: ate os nove anos sao tres, e aos dez a lancheira e outra
+	if not _caixas.has(f): _caixas[f] = (JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/fase_%02d.json" % f)) as Dictionary).lancheiras
+	return _caixas[f]
+func caixa(f: int, pede := "") -> String: ## a de hoje. Um salvo antigo, ou --lancheira, pode pedir uma que este dia nao tem: vale a primeira dele
+	var q: String = pede if pede != "" else str(dados.get("lancheira", ""))
+	return q if q in lancheiras(f) else str(lancheiras(f)[0])
 func amanhece(f: int, l := "") -> void: ## comeca o dia f do zero
 	zera_fase()
 	dados.lancheira = l if l != "" else vem(f)

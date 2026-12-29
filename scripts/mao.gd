@@ -14,6 +14,10 @@ var parada := 0.0
 var imas: Array[Vector2] = []
 var _ant := Vector2.ZERO
 var _p := false
+var _solta := INF ## ha quanto tempo a mao soltou
+var _onde := Vector2.ZERO ## e onde
+var _fixa := false ## a mira esta presa ali: ver ainda()
+var _pediu := false
 var _toque := false ## apertou desde o ultimo quadro, mesmo que ja tenha soltado: num touchpad ou num computador lento o toque inteiro cabe entre dois quadros
 var _bruto := false
 func _input(e: InputEvent) -> void:
@@ -70,12 +74,24 @@ func atualiza(dt: float) -> void:
 	apertou = p and not segura
 	soltou = segura and not p
 	segura = p
+	if soltou: _solta = 0.0; _onde = pos
+	else: _solta += dt
+	_fixa = _pediu and not segura
+	_pediu = false
 	vel = vel.lerp((pos - _ant) / tam.y / maxf(dt, 0.001), 1.0 - exp(-dt * 25.0))
 	_ant = pos
 	parada += dt
 	if segura and vel.length() > 0.02: parada = 0.0
 func fim_quadro() -> void:
 	gira = 0; desfaz = false
+## o gesto ainda vale? Enquanto a mao segura e, se s > 0, por mais s segundos: quem tem pressa aponta e solta, e a ferramenta termina ali o que ele pediu,
+## em vez de voltar para casa no meio do caminho. Nesse resto a mira fica presa onde a mao soltou, e apertar de novo continua o mesmo gesto
+func ainda(s := 0.0) -> bool:
+	if segura: return true
+	if _solta >= s: return false
+	_pediu = true
+	return true
+func mira() -> Vector2: return _onde if _fixa else pos
 var _dedo := false
 func forca(p: Vector2, b: bool) -> void: ## o robo. Em "clicar para pegar e soltar" ele tambem clica duas vezes
 	pos = p.clamp(Vector2.ZERO, cam.get_viewport().get_visible_rect().size) # como a de gente, a mao dele nao sai da tela
@@ -83,13 +99,13 @@ func forca(p: Vector2, b: bool) -> void: ## o robo. Em "clicar para pegar e solt
 	elif b != _dedo and (b or _p): _aciona(true)
 	_dedo = b
 func plano(y := 0.0) -> Vector3:
-	var o := cam.project_ray_origin(pos)
-	var d := cam.project_ray_normal(pos)
+	var o := cam.project_ray_origin(mira())
+	var d := cam.project_ray_normal(mira())
 	if absf(d.y) < 0.0001: return o
 	return o + d * ((y - o.y) / d.y)
 func plano_z(z: float) -> Vector3:
-	var o := cam.project_ray_origin(pos)
-	var d := cam.project_ray_normal(pos)
+	var o := cam.project_ray_origin(mira())
+	var d := cam.project_ray_normal(mira())
 	return o + d * ((z - o.z) / d.z)
 func treme(forte: float, s: float) -> void:
 	if controle: Input.start_joy_vibration(0, forte * 0.5, forte, s)

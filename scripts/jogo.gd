@@ -7,6 +7,7 @@ const EST := {"abrir": [Vector3(0, 0, 0.2), 23.0], "bancada": [Vector3(-8.9, 0, 
 	"ovo": [Vector3(-13.2, 0, 1.2), 15.5], "suco": [Vector3(-14.8, 0, -1.0), 21.0],
 	"mel": [Vector3(-9.4, 0, 3.0), 18.5], "cenoura": [Vector3(-7.6, 0, -0.2), 16.5], "peneira": [Vector3(-14.9, 0, -1.0), 21.0],
 	"bolo": [Vector3(-10.0, 0, -2.2), 27.0], "neve": [Vector3(-10.5, 0, 0.3), 20.5], "fogareiro": [Vector3(-14.6, 0, -2.3), 24.0], "quentao": [Vector3(-15.2, 0, -1.5), 20.5],
+	"tranca": [Vector3(-7.2, 0, 0.35), 16.0], "arroz": [Vector3(-9.7, 0, -3.3), 18.5], "melao": [Vector3(-10.6, 0, 1.9), 19.5], "vitamina": [Vector3(-15.6, 0, 0.2), 17.0],
 	"mochila": [Vector3(14.0, 0, -1.1), 30.0], "sobras": [Vector3(-2.2, 0, 0.3), 23.0], "pia": [Vector3(-36.6, 0, 0.2), 25.0], "escorre": [Vector3(-23.5, 0, -3.0), 26.0]}
 const ESC := Vector3(-23.5, 0, -4.4) ## escorredor: encostado na parede, deixa a frente do balcao livre para a lancheira passar
 const JANELA := Vector3(1.0, 9.0, -8.1)
@@ -26,7 +27,7 @@ var tampa := Node3D.new()
 var tampa_m: MeshInstance3D
 var travas: Array[Node3D] = []
 var adesivos := Node3D.new()
-var mochila: Mochila
+var mochila: Node3D ## a mochila, ou a bolsa de lona: respondem pelas mesmas perguntas
 var casa: Casa
 var brinq: Array[Node3D] = []
 var cartoes: Cartoes
@@ -49,9 +50,10 @@ func _ready() -> void:
 	for k: String in arg.get("op", "").split(",", false): Salvo.dados.op[k] = true ## --op=reduzir,leve liga opcoes so nesta execucao
 	fase = JSON.parse_string(FileAccess.get_file_as_string("res://data/fases/fase_%02d.json" % clampi(int(arg.get("fase", Salvo.dados.fase)), 1, Salvo.FASES)))
 	fase.id = int(fase.id)
-	lancheira = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))[arg.get("lancheira", Salvo.dados.get("lancheira", "tres"))]
+	lancheira = JSON.parse_string(FileAccess.get_file_as_string("res://data/lancheiras.json"))[Salvo.caixa(fase.id, arg.get("lancheira", ""))]
 	fase["compartimentos"] = lancheira.compartimentos
 	alim = JSON.parse_string(FileAccess.get_file_as_string("res://data/alimentos.json"))
+	Som.troca = fase.get("sons", {})
 	add_child(mao); add_child(cam)
 	mao.cam = cam
 	cam.near = 0.5; cam.far = 90.0
@@ -180,7 +182,7 @@ func hora(h: float) -> void:
 	ceu.set_shader_parameter("chuva", ch); ceu.set_shader_parameter("arco", arco_iris(h))
 	ceu.set_shader_parameter("calor", 1.0 if fase.janela == "dia_de_calor" else 0.0); ceu.set_shader_parameter("treme", 0.0 if Salvo.op("reduzir") else 1.0)
 	var ne := neblina(h)
-	ceu.set_shader_parameter("neblina", ne); ceu.set_shader_parameter("festa", 1.0 if fase.janela == "dia_de_festa" else 0.0)
+	ceu.set_shader_parameter("neblina", ne); ceu.set_shader_parameter("festa", 1.0 if fase.janela == "dia_de_festa" else 0.0); ceu.set_shader_parameter("vento", 1.0 if fase.janela == "dia_de_vento" else 0.0)
 	casa.hora(h); Som.chove = ch
 	sol.rotation = Vector3(lerpf(-0.95, -0.62, clampf(h, 0, 1)), lerpf(-0.62, 0.85, h), 0)
 	var c := Color(1.0, 0.90, 0.76).lerp(Color(1.0, 0.95, 0.88), clampf(h / 0.4, 0, 1)).lerp(Color(1.0, 0.77, 0.57), smoothstep(0.5, 0.82, h)).lerp(Color(0.42, 0.52, 0.90), smoothstep(0.84, 1.0, h))
@@ -202,11 +204,13 @@ var _k_exp := 1.0
 func _cozinha() -> void:
 	casa = Casa.new(self)
 	add_child(casa)
-	mochila = Mochila.new()
+	mochila = (load("res://scripts/%s.gd" % peca("mochila")) as GDScript).new()
 	mochila.position = Vector3(16.4, 0, -0.4)
 	add_child(mochila)
 	mochila.set_meta("som", "mochila"); mochila.set_meta("lembra", "L_MOCHILA"); brinq.append(mochila)
 	fis.poe(mochila, "mole", 6.0, false, [[_cx(9.0, 6.3, 4.5), Transform3D(Basis.IDENTITY, Vector3(0, 3.15, 0))]])
+## neste dia, esta coisa e outra? Aos dez anos a lancheira e de lata, a mochila virou bolsa e a garrafinha e de bicicleta
+func peca(n: String) -> String: return (fase.get("troca", {}) as Dictionary).get(n, n)
 func _lancheira() -> void:
 	add_child(cx)
 	base = Pecas.lavavel(lancheira.peca, Vector2(4.0, 3.1))
@@ -214,7 +218,7 @@ func _lancheira() -> void:
 	cx.add_child(base)
 	tampa.position = Vector3(0, 1.17, -2.9)
 	cx.add_child(tampa)
-	tampa_m = Pecas.lavavel("tampa", Vector2(4.0, 3.1), Vector2(0, 2.9))
+	tampa_m = Pecas.lavavel(peca("tampa"), Vector2(4.0, 3.1), Vector2(0, 2.9))
 	tampa.add_child(tampa_m)
 	(tampa_m.material_override as ShaderMaterial).set_shader_parameter("so_dentro", 1.0)
 	adesivos.position = Vector3(0, 0.50, 2.9)
@@ -222,7 +226,7 @@ func _lancheira() -> void:
 	for x: float in [-2.0, 2.0]:
 		var t := Trava.new()
 		t.position = Vector3(x, 0.42, 2.96)
-		t.add_child(Pecas.criar("trava"))
+		t.add_child(Pecas.criar(peca("trava")))
 		cx.add_child(t)
 		travas.append(t)
 	pinta(int(Salvo.dados.cor))
@@ -242,8 +246,9 @@ func corpos() -> void: ## a lancheira vazia volta a ser solida
 	var f: Array = [[_cx(7.6, 0.2, 5.6), Transform3D(Basis.IDENTITY, Vector3(0, 0.1, 0))]]
 	for r: Array in [[7.6, 0.2, 0.0, -2.68], [7.6, 0.2, 0.0, 2.68], [0.2, 5.6, -3.68, 0.0], [0.2, 5.6, 3.68, 0.0]]:
 		f.append([_cx(r[0], 1.15, r[1]), Transform3D(Basis.IDENTITY, Vector3(r[2], 0.575, r[3]))])
-	fis.poe(base, "plastico", 4.0, false, f)
-	fis.poe(tampa_m, "plastico", 4.0, false, [[_cx(7.6, 0.5, 5.6), Transform3D(Basis.IDENTITY, Vector3(0, 0.2, 2.9))]])
+	var som := "plastico" if peca("tampa") == "tampa" else "metal"
+	fis.poe(base, som, 4.0, false, f)
+	fis.poe(tampa_m, som, 4.0, false, [[_cx(7.6, 0.5, 5.6), Transform3D(Basis.IDENTITY, Vector3(0, 0.2, 2.9))]])
 	tampa_m.set_meta("ignora_topo", true)
 static func _cx(x: float, y: float, z: float) -> BoxShape3D:
 	var b := BoxShape3D.new()
@@ -278,9 +283,10 @@ func olha(de: Vector3, para: Vector3, fov: float, s := 1.1) -> void:
 	_cam_t.tween_property(cam, "position", de, s)
 	_cam_t.tween_property(cam, "quaternion", b.get_rotation_quaternion(), s)
 	_cam_t.tween_property(cam, "fov", fov, s)
+const QUINA := 3.6 ## do meio da lancheira ate a quina em que ela se apoia quando pende para um lado
 func balanca(q := 0.03) -> void:
 	if Salvo.op("reduzir"): return
-	var pe := func(r: float) -> void: cx.rotation.x = r; cx.position.y = absf(sin(r)) * 3.03 # balanca sobre a quina: girando no meio, ela entraria no balcao
+	var pe := func(r: float) -> void: cx.rotation.x = r; cx.position.y = absf(sin(r)) * 3.03 + absf(sin(cx.rotation.z)) * QUINA # balanca sobre a quina: girando no meio, ela entraria no balcao
 	var t := create_tween()
 	t.tween_method(pe, 0.0, q, 0.05)
 	t.tween_method(pe, q, -q * 0.4, 0.09)
@@ -298,7 +304,7 @@ func sobre(n: Node3D, folga := 0.12) -> float:
 	if not n.is_visible_in_tree(): return -1.0
 	var o := cam.project_ray_origin(mao.pos)
 	var d := cam.project_ray_normal(mao.pos)
-	if n is Varal: return (n as Varal).sobre(o, d, folga) # fino e comprido: a caixa dele taparia a janela inteira
+	if n.has_method("sobre"): return n.call("sobre", o, d, folga) # finos e vazados: a caixa deles taparia a janela inteira
 	var l := Pecas.limites(n).grow(folga)
 	var inv := n.global_transform.affine_inverse()
 	var p: Variant = l.intersects_ray(inv * o, inv.basis * d)
